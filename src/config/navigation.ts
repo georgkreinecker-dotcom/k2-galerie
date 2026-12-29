@@ -23,6 +23,17 @@ export const HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE = '/projects/100-generation/
 /** APf-Projekt: Yoga-Lehrgänge sichtbar (Akademie, Pilot) – Werkzeug, nicht Galerie-Kern */
 export const K2_YOGA_ROUTE = '/projects/k2-yoga' as const
 
+/** Eigenes Projekt: Entwurf für den Pächter. Keine Galerie-Daten. */
+export const RISTORANTE_ANTONIO_ROUTE = '/projects/ristorante-antonio' as const
+export const RISTORANTE_ANTONIO_HOMEPAGE = `${RISTORANTE_ANTONIO_ROUTE}/homepage` as const
+export const RISTORANTE_ANTONIO_KUNDE = `${RISTORANTE_ANTONIO_ROUTE}/kunde` as const
+export const RISTORANTE_ANTONIO_ADMIN = `${RISTORANTE_ANTONIO_ROUTE}/admin` as const
+export const RISTORANTE_ANTONIO_DRUCK = `${RISTORANTE_ANTONIO_ROUTE}/druck` as const
+export const RISTORANTE_ANTONIO_GALERIE = `${RISTORANTE_ANTONIO_ROUTE}/galerie` as const
+export const RISTORANTE_ANTONIO_ABHOLEN = `${RISTORANTE_ANTONIO_ROUTE}/abholen` as const
+export const RISTORANTE_ANTONIO_TISCH = `${RISTORANTE_ANTONIO_ROUTE}/tisch` as const
+export const RISTORANTE_ANTONIO_SPEISEKARTE = `${RISTORANTE_ANTONIO_ROUTE}/speisekarte` as const
+
 /** Willkommensseite für Werbung/Flyer: Zugangsbereich (Anmelden / Zur Ansicht / Erster Entwurf) */
 export const WILLKOMMEN_ROUTE = '/willkommen'
 
@@ -282,6 +293,20 @@ export const PROJECT_ROUTES = {
     k2Markt: '/projects/k2-markt/mappe',
     k2MarktOberflaeche: '/projects/k2-markt',
     k2MarktTor: '/projects/k2-markt/tor',
+  },
+  /** Ristorante Antonio – Entwurf für den Pächter. Eigenständig, keine Galerie-Daten. */
+  'ristorante-antonio': {
+    id: 'ristorante-antonio',
+    name: 'Ristorante Antonio',
+    home: RISTORANTE_ANTONIO_ROUTE,
+    homepage: RISTORANTE_ANTONIO_HOMEPAGE,
+    kunde: RISTORANTE_ANTONIO_KUNDE,
+    admin: RISTORANTE_ANTONIO_ADMIN,
+    druck: RISTORANTE_ANTONIO_DRUCK,
+    galerie: RISTORANTE_ANTONIO_GALERIE,
+    abholen: RISTORANTE_ANTONIO_ABHOLEN,
+    tisch: RISTORANTE_ANTONIO_TISCH,
+    speisekarte: RISTORANTE_ANTONIO_SPEISEKARTE,
   },
   /** K2 YOGA – eigenes APf-Projekt (Lehrgang bleibt sichtbar). Nicht K2-Galerie-Kern. */
   'k2-yoga': {

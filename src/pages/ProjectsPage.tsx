@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import '../App.css'
-import { PLATFORM_ROUTES, MOK2_ROUTE, PROJECT_ROUTES, HUNDRED_GENERATION_ROUTE } from '../config/navigation'
+import { PLATFORM_ROUTES, MOK2_ROUTE, PROJECT_ROUTES, HUNDRED_GENERATION_ROUTE, RISTORANTE_ANTONIO_ROUTE } from '../config/navigation'
 import { getProjectCards } from '../config/projectsDisplay'
 
 const projects = getProjectCards()
@@ -16,6 +16,46 @@ export default function ProjectsPage() {
           </div>
           <Link to={PLATFORM_ROUTES.home} className="meta">← Zur Plattform</Link>
         </header>
+
+        {/* Ristorante Antonio – Entwurf für den Pächter */}
+        <div
+          style={{
+            marginBottom: '2rem',
+            padding: '1.5rem 1.75rem',
+            background: 'linear-gradient(135deg, rgba(196, 92, 38, 0.2) 0%, rgba(69, 32, 18, 0.24) 100%)',
+            border: '1px solid rgba(232, 168, 120, 0.45)',
+            borderRadius: 16,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+            <div>
+              <h2 style={{ margin: '0 0 0.35rem', fontSize: '1.25rem', color: '#f3c7a4', fontWeight: 600 }}>Ristorante Antonio</h2>
+              <p style={{ margin: 0, fontSize: '0.95rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1.5 }}>
+                Admin für Fotos und Speisekarte, Kundenseite und Bildergalerie für Gäste. Dazu Einladung, Flyer, Tischkarte, Social Media. Noch nicht öffentlich.
+              </p>
+            </div>
+            <Link
+              to={RISTORANTE_ANTONIO_ROUTE}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.75rem 1.5rem',
+                background: 'linear-gradient(135deg, #c45c26 0%, #7c2d12 100%)',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 12,
+                fontSize: '1.05rem',
+                textDecoration: 'none',
+                fontWeight: 600,
+                boxShadow: '0 2px 12px rgba(196, 92, 38, 0.35)',
+              }}
+            >
+              Marketing öffnen →
+            </Link>
+          </div>
+        </div>
 
         {/* 100 Generationen – künstlerisches Projekt */}
         <div

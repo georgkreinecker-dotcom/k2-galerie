@@ -123,6 +123,36 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (29.12.26, Abend):** Georg: Schluss für heute. Alles sichern und committen. Der Antonio-Entwurf bleibt lokal auf der APf, noch nicht öffentlich.
+
+**Session-Reflexion (29.12.26, Abend):** Die Lokalnummer ist Festnetz und kann kein WhatsApp. WhatsApp geht nur an die Handys der eingetragenen Admins. Anrufen bleibt bei der Festnetznummer. Lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Der Gast soll ein Restaurant lesen, kein lockeres Plaudern. Alle sichtbaren Sätze sind jetzt klar und höflich, der Ablauf bleibt gleich. Lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** QR, Reservierung und Bestellung haben funktioniert. Die Gasttexte sind jetzt einladender, der Ablauf bleibt gleich. Lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Listen, Protokoll und alle Karten lassen sich drucken oder als PDF sichern. Ein Druckweg, ein Knopf. Lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Reservierung und Bestellung haben ein Protokoll. Wer arbeitet, steht zuerst. Löschen der Reservierung löscht die Kontrolle nicht. Probe danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Tischreservierung kann Speisen und Getränke mitnehmen. Die Küche sieht die Vorbestellung, der Gast wartet weniger. Testdaten danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Aktionen, Spezialangebote und Empfehlungen: Gast sieht nur Gültiges, Admin pflegt. Start nur aus der echten Karte, keine erfundenen Aktionspreise. Probe danach wieder weg.
+
+**Session-Reflexion (29.12.26, Abend):** Feedback ist jetzt eine kleine Datenbank mit Auswertung: Durchschnitt, Wiederkommen, schwächster Punkt. Testdaten danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Feedback vom Tisch fragt jetzt nach Besuch, Essen, Service, Ambiente und Wiederkommen – gastrobezogen, trotzdem freiwillig. Testdaten danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Neue Reservierung und Bestellung gehen im Admin von selbst auf; am Handy zusätzlich Nachricht, wenn erlaubt. Testdaten danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Tisch und Bestellung gelten erst nach Bestätigen im Admin. Der Gast sieht Warten, dann bestätigt. Testdaten danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Am Tisch reicht ein QR: Seiten öffnen, Daten hinterlassen, Feedback geben. Admin sieht es, Testdaten danach wieder weg, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26, Abend):** Anfragen und Bestellungen sollen über die Zeit eine Kundenliste füllen – einfach, eine Telefonnummer, Verlauf und Notiz im Admin, lokal im Entwurf.
+
+**Session-Reflexion (29.12.26):** Nach dem ersten Homepage-Schritt wollte Georg das ganze Marketing-Paket – Bilder, Einladung, Flyer, Tisch, Social Media – an einem Menü, lokal auf der APf, noch nicht öffentlich.
+
 **Session-Reflexion (11.10.26):** Die eine Weltmaschine bleibt Illusion. Die Brandmauer (Norm, Recht, offene Netze) ist die Form, die sich in Ton sagen lässt – Schnitt, Leere, Kugel, ohne die alten Muster.
 
 **Session-Reflexion (08.10.26):** Time-Machine-Ordner nie mit `rm -rf` (Hardlinks = Tage); bei vollem BACKUPMICRO Ziel auf Partition Backup. Meisterstück-Mappe = fertige Form auf dem Schreibtisch.
@@ -297,6 +327,8 @@ Wenn nein: wir lassen es.
 
 ---
 
+**Session-Reflexion (29.12.26):** Georg: Galerie trägt, Programmversionen nicht. Neues Vorhaben = einem bestehenden Lokal in der Schlossergasse helfen, nah am Wirklichen, ohne zweiten Markt-Traum.
+
 **Session-Reflexion (22.05.26):** Testuser-Pilot: Status „gesendet“ erst nach **📧 Senden** (12–14 nachgeholt, alle erledigt); Georg nutzt Outlook-Web + Mail für mailto – Desktop-Outlook optional, kein Blocker.
 
 **Session-Reflexion (20.05.26):** Agentur-Anfrage DACH: PDF mit **Gesamtbild** in Teil A, **Shortlist**, Vergütung **ohne Agentur-Fixkosten** (nur CPA/%; Medien Modell A oder B). Georg: Schluss für heute – nächstes Mal CPA eintragen, dann erste Agentur ansprechen.
@@ -310,6 +342,34 @@ Wenn nein: wir lassen es.
 **Session-Reflexion (09.05.26):** Lizenz-Mandant: **`saveDynamicTenantStateToServer`** hatte **`flyerMaster` nie im JSON** – jeder Sync hat den Blob ohne Master-Bild überschrieben → öffentlicher Event-Flyer fiel auf Willkommens-Fallback; Fix = gleiche Leselogik wie Veröffentlichen + Server-Erhalt.
 
 **Session-Reflexion (06.05.26):** K2 Familie = **kein** Empfehlungsprogramm (nicht nur UI): Checkout/Webhook/Verlängerung ignorieren `empfehlerId` bei Familie-Lizenzen. Georg kann schließen ohne offenen lokalen Stand – Rest mit `qs:local` + Push.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Zum Testen mit eigener Nummer kommt das Programm per QR aufs Handy. Mac bleibt an, gleiches WLAN, Gast und Admin im selben Handy-Browser.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Im Lokal zählt das Handy und die Telefonnummer. Admin: Anrufen, WhatsApp an den Gast, Hinweis bei neuer Reservierung.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Der Admin war eine lange Liste. Jetzt vier Kacheln – Heute, Gäste, Lokal, Karte – und immer nur ein Bereich. So bleibt der Wirt beim Tagesgeschäft.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Im Admin heißt der Knopf Löschen statt Weg. Am Mac geht WhatsApp nicht von selbst aufs Handy, der Text wird nur kopiert.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Mehrere Leute im Lokal – Team mit Admin und Handy im Admin. Bestätigen geht am Mac und am Handy. Bei der Speise-Vorbestellung bleibt Abschicken unten stehen.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Reservierung las den leeren Tag, obwohl Safari das heutige Datum zeigte. Tag startet jetzt mit heute, Abschicken liest den sichtbaren Formularwert.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: WhatsApp mit fertigem Text für Reservierung, Bestellung und Bestätigung. Am Mac bleibt der Klick auf diesem Rechner, der Text wird kopiert.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Sichtbare Texte sagen Reservieren statt Anfragen – Gast, Tisch, Tischkarte, Admin und Marketing.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Gastauftritt auf den heutigen Lokal-Stand – großes Foto, wenige Knöpfe, Speisekarte eigene Seite, Anrufen/Tisch/Mitnehmen immer greifbar, Karte auf der Seite.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Unten dieselben zwei Copyright-Zeilen wie bei K2, eine Quelle für alle Seiten. Auf der Abholseite bleibt der Fuß über der unteren Leiste sichtbar.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Gründliche Fehlerprüfung des ganzen Entwurfs. Echte Fehler an der Quelle behoben, Probe-Daten danach wieder entfernt, Build erst nach dem TypeScript-Fix grün.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Abholung online, Pizza zuerst. Probebestellung nach der Prüfung wieder entfernt, damit keine Testdaten stehen bleiben.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Die gedruckte Speisekarte liegt im Admin mit Nummer, Preis und Suche. Abgeschnittene Foto-Ränder nicht als Gasttext stehen lassen; fehlende Zeilen bleiben im Admin ergänzbar.
+
+**Session-Reflexion (29.12.26):** Ristorante Antonio: Urlaub und Feiertag im Admin schließen das Lokal; Hinweis bleibt Text. Testdaten nach der Prüfung wieder entfernt, damit keine erfundenen Termine stehen bleiben.
 
 **Session-Reflexion (02.05.26):** Epson-Bon „trotz richtiger IP“: die Blockade ist **Browser Mixed Content** (https-App ↔ http-Print-Server), nicht die Druckeradresse – in App und Doku so benannt, konkreter Ausweg **http-Kasse im LAN** (`npm run dev` + Mac-IP).
 

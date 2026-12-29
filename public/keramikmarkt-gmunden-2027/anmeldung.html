@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Anmeldung Töpfermarkt Gmunden 2027 · K2 Galerie</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e7e2da;
+      color: #1c1a18;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    }
+    .bar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.7rem 1rem;
+      background: #1c1a18;
+      color: #f5efe6;
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+    }
+    .bar button {
+      appearance: none;
+      border: 0;
+      background: #d4a017;
+      color: #1c1a18;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 1rem auto;
+      background: #fffefb;
+      padding: 14mm 16mm 16mm;
+      box-shadow: 0 8px 28px rgba(0,0,0,.12);
+    }
+    h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      margin: 0 0 0.2rem;
+    }
+    .sub { margin: 0 0 0.8rem; font-size: 1.05rem; }
+    .meta, .fine, .sign p, li { font-size: 0.92rem; line-height: 1.45; }
+    .meta { color: #5c5650; margin: 0 0 1rem; }
+    .row {
+      display: grid;
+      grid-template-columns: 11.5rem 1fr;
+      gap: 0.25rem 0.6rem;
+      margin: 0.28rem 0;
+      font-size: 1rem;
+    }
+    .row span { color: #5c5650; }
+    h2 {
+      font-size: 1rem;
+      margin: 1rem 0 0.35rem;
+      color: #7a4e08;
+    }
+    .wahl { margin: 0.2rem 0; }
+    .on { font-weight: 700; }
+    .ware {
+      margin: 0.3rem 0 0;
+      line-height: 1.5;
+    }
+    .erklaerung {
+      margin-top: 0.8rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .sign {
+      margin-top: 1.6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .line {
+      border-bottom: 1px solid #1c1a18;
+      height: 2.2rem;
+    }
+    .photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm;
+    }
+    figure { margin: 0; }
+    img { width: 100%; height: 78mm; object-fit: cover; background: #f4efe8; }
+    figcaption { font-family: system-ui, sans-serif; font-size: 0.78rem; margin-top: 0.25rem; }
+    .mark { color: #7a4e08; font-weight: 700; }
+    .leer {
+      border: 1px dashed #5c5650;
+      height: 90mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      color: #5c5650;
+    }
+    .hinweis {
+      width: 210mm;
+      margin: 1rem auto 0;
+      background: #fff8e8;
+      border-left: 4px solid #b54a1e;
+      padding: 0.8rem 1rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .hinweis strong { color: #b54a1e; }
+    @media print {
+      body { background: white; }
+      .no-print { display: none !important; }
+      .sheet { margin: 0; box-shadow: none; width: auto; min-height: auto; }
+      .seitenfuss {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 9pt;
+        color: #5c5650;
+        font-family: system-ui, sans-serif;
+      }
+      .seitenfuss::after { content: "Seite " counter(page); }
+      @page { margin: 12mm 14mm 14mm 14mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar no-print">
+    <div>Töpfermarkt Gmunden 2027 · Entwurf zum Unterschreiben</div>
+    <button type="button" onclick="window.print()">Drucken</button>
+  </div>
+
+  <div class="hinweis no-print">
+    <strong>Vor dem Absenden noch vier Dinge.</strong>
+    Die Kreuze sind ein Vorschlag. Unterschrift fehlt. Standfoto fehlt.
+    Die Gemeinde will drei Werkfotos und ein Foto vom aufgebauten Stand.
+    Schick die unterschriebene Anmeldung und die Fotos an
+    toepfermarkt@gmunden.ooe.gv.at bis 31. Dezember 2026.
+    Markt: 27. bis 29. August 2027.
+  </div>
+
+  <article class="sheet">
+    <p class="meta">
+      Verein zur Förderung europäischer Keramikkünstler · Rathausplatz 1, 4810 Gmunden<br />
+      toepfermarkt@gmunden.ooe.gv.at
+    </p>
+    <h1>ANMELDEFORMULAR</h1>
+    <p class="sub">zum 39. Österreichischen Töpfermarkt<br />27. bis 29. August 2027</p>
+    <p class="fine">Ausgefüllt nach dem Formular der Gemeinde. Kreuze sind Vorschlag, vor der Unterschrift prüfen.</p>
+
+    <div class="row"><span>Firma</span><strong>K2 Galerie Kunst&amp;Keramik</strong></div>
+    <div class="row"><span>ATU-Nummer, UID</span><strong>auf der Galerie nicht eingetragen</strong></div>
+    <div class="row"><span>Gewerbe</span><strong>freie Kunstschaffende</strong></div>
+    <div class="row"><span>Vorname / Nachname</span><strong>Georg Kreinecker</strong></div>
+    <div class="row"><span>Anschrift</span><strong>Schlossergasse 4</strong></div>
+    <div class="row"><span>Ort</span><strong>4070 Eferding, Österreich</strong></div>
+    <div class="row"><span>Telefon</span><strong>0664 1046337</strong></div>
+    <div class="row"><span>E-Mail</span><strong>info@kgm.at</strong></div>
+    <div class="row"><span>Homepage</span><strong>—</strong></div>
+    <div class="row"><span>Instagram</span><strong>—</strong></div>
+    <div class="row"><span>Facebook</span><strong>—</strong></div>
+
+    <h2>1 · Art der Töpferware</h2>
+    <p class="ware">
+      Gefäße, Vasen und Skulpturen aus eigener Werkstatt.
+      Steingut und Steinzeug, Oberfläche in Mischtechnik.
+      Technisches Können und Liebe zum Detail. Kein Schmuck.
+    </p>
+
+    <h2>2 · Stand</h2>
+    <p class="wahl">Eigener Stand vorhanden: Nein</p>
+    <p class="wahl on">Anmietung eines Standes, Verkaufsfläche 1 × 2,5 m: Ja</p>
+    <p class="fine">Zelt und Schirm: nein. Länge und Tiefe entfallen, weil kein eigener Stand.</p>
+
+    <h2>3 · Strom</h2>
+    <p class="wahl">Wird benötigt: Nein</p>
+
+    <h2>4 · Wasser</h2>
+    <p class="wahl">Wird benötigt: Nein</p>
+
+    <h2>5 · Teilnahme</h2>
+    <p class="wahl">Bereits in den vergangenen Jahren dabei: Nein</p>
+    <p class="wahl on">Heuer das erste Mal: Ja</p>
+
+    <h2>6 · Töpfermarktpreis 2027</h2>
+    <p class="wahl">Ich nehme teil: Nein</p>
+
+    <h2>7 · Wünsche</h2>
+    <p class="ware">Keine.</p>
+  </article>
+
+  <article class="sheet">
+    <h2>Erklärung</h2>
+    <p class="erklaerung">
+      Ich erkläre hiermit ausdrücklich, für die von mir her- und ausgestellten Keramikprodukte
+      die entsprechende Gewerbeberechtigung als Keramiker oder eine bescheidmäßige Anerkennung
+      meiner künstlerischen Tätigkeit zu besitzen beziehungsweise für die vorübergehende und
+      gelegentliche Ausübung der Keramikertätigkeit in Österreich in das Dienstleistungsregister
+      beim Bundesministerium für Wirtschaft und Arbeit eingetragen zu sein.
+    </p>
+    <p class="erklaerung">
+      Ich nehme zur Kenntnis, dass nur vollständig ausgefüllte und rechtzeitig eingelangte
+      Anmeldeformulare der Jury vorgelegt werden. Mit den vorstehenden Ausführungen und
+      Einzelpunkten, die mich betreffen, als auch der beigefügten Marktordnung, erkläre ich mich
+      einverstanden. Des Weiteren bin ich mit der Veröffentlichung meiner persönlichen Daten und
+      Fotos zu Werbezwecken einverstanden.
+    </p>
+    <p class="erklaerung">
+      Ich erkläre mich mit den beigefügten elektronischen Geschäftsbedingungen einverstanden.
+    </p>
+    <div class="sign">
+      <div>
+        <div class="line"></div>
+        <p>Datum</p>
+      </div>
+      <div>
+        <div class="line"></div>
+        <p>Unterschrift Georg Kreinecker</p>
+      </div>
+    </div>
+    <p class="fine">
+      Zurück an Eva Fürtbauer, Verein zur Förderung europäischer Keramikkünstler,
+      Rathausplatz 1, 4810 Gmunden, oder an toepfermarkt@gmunden.ooe.gv.at.
+      Spätestens 31. Dezember 2026.
+    </p>
+  </article>
+
+  <article class="sheet">
+    <h1>WERKFOTOS</h1>
+    <p class="sub">Drei Stücke, die in der K2 Galerie ausgestellt sind. Das erste Foto ist für den Prospekt vorgeschlagen.</p>
+    <div class="photos">
+      <figure>
+        <img src="/img/k2/werk-K2-K-0017.jpg" alt="Gefäß K2-K-0017" />
+        <figcaption class="mark">1 · K2-K-0017 · Gefäß · für den Prospekt</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0002.jpg" alt="Gefäß K2-K-0002" />
+        <figcaption>2 · K2-K-0002 · Gefäß</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0006.jpg" alt="Skulptur K2-K-0006" />
+        <figcaption>3 · K2-K-0006 · Skulptur</figcaption>
+      </figure>
+      <figure>
+        <div class="leer">Standfoto steht auf der Galerie-Startseite nicht.<br />Die Gemeinde verlangt ein Foto vom aufgebauten Stand.</div>
+        <figcaption>4 · Verkaufsstand</figcaption>
+      </figure>
+    </div>
+  </article>
+  <div class="seitenfuss" aria-hidden="true"></div>
+</body>
+</html>

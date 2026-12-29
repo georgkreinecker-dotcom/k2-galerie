@@ -8,7 +8,7 @@ const HANDBUCH_DOC_QUERY = 'doc' as const
 const HANDBUCH_DOC_KOMPASS = '24-TEXTE-BRIEFE-KOMPASS.md'
 const HANDBUCH_DOC_ZENTRALE_THEMEN = '16-ZENTRALE-THEMEN-FUER-NUTZER.md'
 const HANDBUCH_DOC_NOTFALL = '23-NOTFALL-CHECKLISTE.md'
-import { PROJECT_ROUTES, PLATFORM_ROUTES, MOK2_ROUTE, ENTDECKEN_ROUTE, HUNDRED_GENERATION_ROUTE, HUNDRED_GENERATION_FLAECHE_ROUTE, HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, K2_YOGA_ROUTE, K2_APF_HANDY_QR_URL } from '../config/navigation'
+import { PROJECT_ROUTES, PLATFORM_ROUTES, MOK2_ROUTE, ENTDECKEN_ROUTE, HUNDRED_GENERATION_ROUTE, HUNDRED_GENERATION_FLAECHE_ROUTE, HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, K2_YOGA_ROUTE, K2_APF_HANDY_QR_URL, RISTORANTE_ANTONIO_ROUTE, RISTORANTE_ANTONIO_KUNDE, RISTORANTE_ANTONIO_ADMIN, RISTORANTE_ANTONIO_DRUCK, RISTORANTE_ANTONIO_GALERIE, RISTORANTE_ANTONIO_ABHOLEN, RISTORANTE_ANTONIO_TISCH } from '../config/navigation'
 import { YOGA_AKADEMIE_LIZENZ } from '../config/licencePricing'
 import { K2_FAMILIE_APP_SHORT_PATH } from '../utils/k2FamiliePwaBranding'
 import { prepareFreshOek2VisitorSession } from '../utils/oek2FreshStart'
@@ -115,6 +115,17 @@ const DEFAULT_ITEMS: PanelItem[] = [
   { id: '100-generation', label: '🏺 Keramik – Konzept', page: '100-generation', url: HUNDRED_GENERATION_ROUTE, color: 'linear-gradient(135deg, rgba(161,98,7,0.22), rgba(120,53,15,0.12))', border: 'rgba(212,160,23,0.45)' },
   { id: '100-generation-entwurfsmappe', label: '🗂️ Entwurfsmappe', page: '100-generation-entwurfsmappe', url: HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, color: 'linear-gradient(135deg, rgba(212,160,23,0.25), rgba(120,53,15,0.14))', border: 'rgba(212,160,23,0.55)' },
   { id: '100-generation-flaeche', label: '🖼️ Fläche – Bild', page: '100-generation-flaeche', url: HUNDRED_GENERATION_FLAECHE_ROUTE, color: 'linear-gradient(135deg, rgba(143,168,200,0.2), rgba(71,85,105,0.12))', border: 'rgba(143,168,200,0.45)' },
+  { id: 'ristorante-antonio', label: '🍝 Marketing-Menü', page: 'ristorante-antonio', url: RISTORANTE_ANTONIO_ROUTE, color: 'linear-gradient(135deg, rgba(196,92,38,0.28), rgba(120,53,15,0.14))', border: 'rgba(232,168,120,0.55)' },
+  { id: 'ristorante-antonio-admin', label: '🛠️ Admin', page: 'ristorante-antonio-admin', url: RISTORANTE_ANTONIO_ADMIN, color: 'linear-gradient(135deg, rgba(196,92,38,0.28), rgba(120,53,15,0.14))', border: 'rgba(232,168,120,0.55)' },
+  { id: 'ristorante-antonio-kunde', label: '🏠 Kundenseite', page: 'ristorante-antonio-kunde', url: RISTORANTE_ANTONIO_KUNDE, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-galerie', label: '🖼️ Bildergalerie', page: 'ristorante-antonio-galerie', url: RISTORANTE_ANTONIO_GALERIE, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-abholen', label: '🍕 Zum Mitnehmen', page: 'ristorante-antonio-abholen', url: RISTORANTE_ANTONIO_ABHOLEN, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-tisch', label: '💬 Am Tisch', page: 'ristorante-antonio-tisch', url: RISTORANTE_ANTONIO_TISCH, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-speisekarte', label: '📋 Speisekarte', page: 'ristorante-antonio-speisekarte', url: `${RISTORANTE_ANTONIO_DRUCK}?art=speisekarte`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-einladung', label: '✉️ Einladungskarte', page: 'ristorante-antonio-einladung', url: `${RISTORANTE_ANTONIO_DRUCK}?art=einladung`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-flyer', label: '📄 Flyer', page: 'ristorante-antonio-flyer', url: `${RISTORANTE_ANTONIO_DRUCK}?art=flyer`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-tischkarte', label: '📱 Tischkarte mit QR', page: 'ristorante-antonio-tischkarte', url: `${RISTORANTE_ANTONIO_DRUCK}?art=tischkarte`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
+  { id: 'ristorante-antonio-social', label: '📣 Social Media', page: 'ristorante-antonio-social', url: `${RISTORANTE_ANTONIO_DRUCK}?art=social`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
   { id: 'presse', label: '📰 Events, Medien & Öffentlichkeit (K2)', page: 'presse', url: '/admin?tab=eventplan&eventplan=öffentlichkeitsarbeit', color: 'linear-gradient(135deg, rgba(59,130,246,0.15), rgba(37,99,235,0.08))', border: 'rgba(59,130,246,0.35)' },
   { id: 'notizen', label: '📝 Notizen', page: 'notizen', url: PROJECT_ROUTES['k2-galerie'].notizen, color: 'linear-gradient(135deg, rgba(196,181,253,0.15), rgba(139,92,246,0.08))', border: 'rgba(196,181,253,0.35)' },
   { id: 'handbuch', label: '🧠 Handbuch', page: 'handbuch', url: '/k2team-handbuch', color: 'rgba(95,251,241,0.08)', border: 'rgba(95,251,241,0.2)' },
@@ -146,7 +157,7 @@ function loadOrder(): string[] {
       return mergePanelOrderWithDefaults(base)
     }
   } catch { /* ignore */ }
-  return ['k2', 'oek2', 'k2-familie', 'vk2', 'mok2', 'k2-agentur', 'kampagne', 'k2-welt-strategie', 'k2-markt', 'k2-yoga', 'k2-yoga-willkommen', 'k2-yoga-admin', 'k2-yoga-akademie', 'k2-yoga-kurs', 'k2-yoga-mappe', 'k2-yoga-gespraechsmappe', 'k2-yoga-detailplan', '100-generation', '100-generation-entwurfsmappe', '100-generation-flaeche', 'presse', 'notizen', 'handbuch']
+  return ['k2', 'oek2', 'k2-familie', 'vk2', 'mok2', 'k2-agentur', 'kampagne', 'k2-welt-strategie', 'k2-markt', 'k2-yoga', 'k2-yoga-willkommen', 'k2-yoga-admin', 'k2-yoga-akademie', 'k2-yoga-kurs', 'k2-yoga-mappe', 'k2-yoga-gespraechsmappe', 'k2-yoga-detailplan', '100-generation', '100-generation-entwurfsmappe', '100-generation-flaeche', 'ristorante-antonio', 'presse', 'notizen', 'handbuch']
 }
 
 function saveOrder(order: string[]) {
@@ -182,6 +193,7 @@ const MAPPEN: SmartPanelMappe[] = [
   { id: 'vk2-mappe', label: 'VK2 Vereinsplattform', icon: '🏛️', itemIds: ['vk2'], parent: 'k2-ordner' },
   { id: 'mok2-mappe', label: 'mök2 – Vertrieb & Promotion', icon: '📋', itemIds: ['mok2'], parent: 'k2-ordner' },
   { id: '100-generation', label: '100 Generationen', icon: '🏺', itemIds: ['100-generation', '100-generation-entwurfsmappe', '100-generation-flaeche'] },
+  { id: 'ristorante-antonio', label: 'Ristorante Antonio', icon: '🍝', itemIds: ['ristorante-antonio', 'ristorante-antonio-admin', 'ristorante-antonio-kunde', 'ristorante-antonio-abholen', 'ristorante-antonio-tisch', 'ristorante-antonio-galerie', 'ristorante-antonio-speisekarte', 'ristorante-antonio-einladung', 'ristorante-antonio-flyer', 'ristorante-antonio-tischkarte', 'ristorante-antonio-social'] },
   { id: 'notizen', label: 'Notizen', icon: '📝', itemIds: ['notizen'] },
   { id: 'vermaechtnis', label: 'Vermächtnis', icon: '🏛️', itemIds: ['handbuch'] },
 ]
@@ -201,6 +213,7 @@ function loadMappenOpen(): Record<string, boolean> {
     'k2-markt': true,
     'k2-yoga': true,
     '100-generation': true,
+    'ristorante-antonio': true,
     familie: true,
     'vk2-mappe': true,
     'mok2-mappe': true,
@@ -299,6 +312,7 @@ export default function SmartPanel({ currentPage, onNavigate }: SmartPanelProps)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   const activePage = useMemo(() => {
+    if (browserPath.startsWith('/projects/ristorante-antonio')) return 'ristorante-antonio'
     if (browserPath.startsWith('/projects/vk2')) return 'vk2'
     if (browserPath.startsWith('/projects/k2-familie')) return 'k2-familie'
     if (browserPath.startsWith('/projects/k2-galerie/uebersicht')) return 'uebersicht'
@@ -1246,6 +1260,61 @@ export default function SmartPanel({ currentPage, onNavigate }: SmartPanelProps)
                               border: `1px solid ${item.border}`,
                               borderRadius: '8px',
                               color: '#ddd6fe',
+                              fontWeight: 600,
+                              fontSize: '0.88rem',
+                              textAlign: 'center',
+                              textDecoration: 'none',
+                              fontFamily: 'inherit',
+                              display: 'block',
+                            }}
+                          >
+                            {item.label}
+                          </Link>
+                        )}
+                      </div>
+                    ))}
+                  </>
+                )}
+                {mappe.id === 'ristorante-antonio' && (
+                  <>
+                    <p style={{ margin: '0 0 0.4rem 0', fontSize: '0.72rem', color: 'rgba(255,255,255,0.55)', lineHeight: 1.45 }}>
+                      Admin pflegt Fotos und Speisekarte. Kundenseite ist für Gäste.
+                    </p>
+                    {items.map(item => (
+                      <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        {onNavigate ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => onNavigate(item.page)}
+                            onKeyDown={e => e.key === 'Enter' && onNavigate(item.page)}
+                            style={{
+                              flex: 1,
+                              padding: '0.65rem 0.85rem',
+                              background: item.color,
+                              border: `1px solid ${item.border}`,
+                              borderRadius: '8px',
+                              color: '#f3c7a4',
+                              fontWeight: 600,
+                              fontSize: '0.88rem',
+                              textAlign: 'center',
+                              cursor: 'pointer',
+                              fontFamily: 'inherit',
+                              display: 'block',
+                            }}
+                          >
+                            {item.label}
+                          </span>
+                        ) : (
+                          <Link
+                            to={item.url}
+                            style={{
+                              flex: 1,
+                              padding: '0.65rem 0.85rem',
+                              background: item.color,
+                              border: `1px solid ${item.border}`,
+                              borderRadius: '8px',
+                              color: '#f3c7a4',
                               fontWeight: 600,
                               fontSize: '0.88rem',
                               textAlign: 'center',

@@ -20,6 +20,7 @@ export const PROJECT_COLORS: Record<string, string> = {
   'k2-markt': '#22c55e', // Grün – K2 Markt (eigenständig, Datenquelle ök2)
   'k2-yoga': '#7c3aed', // Violett – Yoga-Lehrgänge / Akademie
   '100-generation': '#a16207', // Ocker / Ton – künstlerische Keramikserie
+  'ristorante-antonio': '#c45c26', // Terrakotta – Ristorante Antonio
 }
 
 /** Fallback-Palette für Projekte ohne Eintrag in PROJECT_COLORS */
@@ -111,6 +112,7 @@ function getDefaultDescription(projectId: ProjectId): string {
     'k2-familie': 'Familienstammbaum modern – jeder sichtbar, vernetzt, mit eigener Seite. Raumschiff.',
     'k2-markt': 'Eigenständiges Projekt. Datenquelle: ök2. Homepage = Arbeitsoberfläche (Leitvision, Ablauf, Studio, Tor) – manuell arbeiten; netzfähig.',
     'k2-yoga': 'Nach dem Lehrgang eigene Galerie im Netz – dieselbe Form wie K2, wenig Aufwand.',
+    'ristorante-antonio': 'Admin für Fotos, Speisekarte, Reservierungen, Bestellungen, Kunden und Feedback. Tischkarte mit QR. Noch nicht öffentlich.',
   }
   return descriptions[projectId] ?? 'Projekt öffnen.'
 }

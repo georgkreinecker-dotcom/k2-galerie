@@ -61,6 +61,13 @@ type Bereich = {
 /** Immer sichtbar oben – ohne Schublade suchen */
 const SCHNELLZUGRIFF: Zettel[] = [
   {
+    id: 'sq-expose-taetigkeit',
+    titel: 'Exposé Tätigkeit',
+    zweck: 'Mappe lesen · Word zum Ändern',
+    to: '/keramikmarkt-gmunden-2027/expose.html',
+    showDruckWeiterleiten: true,
+  },
+  {
     id: 'sq-gruppen',
     titel: 'Gruppeneinladung (Sie)',
     zweck: 'Formell · Verein + Name eintragen',

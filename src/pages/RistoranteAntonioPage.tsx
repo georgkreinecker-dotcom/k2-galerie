@@ -1,0 +1,614 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  ANTONIO_FOTO_HINWEIS,
+  RISTORANTE_ANTONIO_ABHOLEN,
+  RISTORANTE_ANTONIO_GALERIE,
+  RISTORANTE_ANTONIO_SPEISEKARTE,
+  RISTORANTE_ANTONIO_TISCH,
+  antonioGerichtZeile,
+  antonioHeute,
+  antonioSondertageSichtbar,
+  antonioSondertagText,
+  antonioTagIso,
+} from '../config/ristoranteAntonio'
+import AntonioAngeboteListe from '../components/AntonioAngeboteListe'
+import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
+import AntonioGastLeiste from '../components/AntonioGastLeiste'
+import AntonioKarteOrt from '../components/AntonioKarteOrt'
+import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
+import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
+import { useAntonioInhalt } from '../hooks/useAntonioInhalt'
+import { antonioHandyZiele } from '../utils/antonioInhalt'
+import {
+  ANTONIO_ANFRAGE_EVENT,
+  antonioAnfrageStandText,
+  antonioAnfrageVorbestellHinweis,
+  antonioGastAnfrageZuruecksetzen,
+  antonioNeueAnfrageId,
+  antonioTischAnfrageFehler,
+  loadAntonioGastAnfrage,
+  saveAntonioAnfrage,
+  type AntonioAnfrage,
+} from '../utils/antonioAnfrage'
+import {
+  antonioGerichtSchluessel,
+  antonioTischSumme,
+  antonioTischVorbestellKarte,
+  antonioZeileAusGericht,
+  type AntonioBestellzeile,
+} from '../utils/antonioBestellung'
+import { antonioFormularWert } from '../utils/antonioFormular'
+import { antonioReservierungAnLokalText, antonioWhatsAppSenden } from '../utils/antonioWhatsApp'
+
+/**
+ * Kundenseite für Gäste. Liest den Stand aus dem Admin.
+ * Reservierung bleibt auf diesem Gerät – es geht noch nichts raus.
+ */
+export default function RistoranteAntonioPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { inhalt, bilder } = useAntonioInhalt()
+  const [jetzt, setJetzt] = useState(() => new Date())
+  const heute = useMemo(() => antonioHeute(jetzt, inhalt), [jetzt, inhalt])
+  const sondertage = useMemo(() => antonioSondertageSichtbar(inhalt.urlaube, jetzt), [inhalt, jetzt])
+  const [name, setName] = useState('')
+  const [telefon, setTelefon] = useState('')
+  const [datum, setDatum] = useState(() => antonioTagIso())
+  const [uhrzeit, setUhrzeit] = useState('18:30')
+  const [personen, setPersonen] = useState('2')
+  const [notiz, setNotiz] = useState('')
+  const [anfrage, setAnfrage] = useState<AntonioAnfrage | null>(() => loadAntonioGastAnfrage())
+  const [fehler, setFehler] = useState('')
+  const [whatsappStand, setWhatsappStand] = useState('')
+  const [vorbestellen, setVorbestellen] = useState(false)
+  const [korb, setKorb] = useState<AntonioBestellzeile[]>([])
+  const vorbestellKarte = useMemo(() => antonioTischVorbestellKarte(inhalt.karte), [inhalt.karte])
+  const korbSumme = useMemo(() => antonioTischSumme(korb), [korb])
+  const handyZiele = useMemo(() => antonioHandyZiele(inhalt), [inhalt])
+  useAntonioGastTitel()
+
+  useEffect(() => {
+    const takt = window.setInterval(() => setJetzt(new Date()), 60_000)
+    return () => window.clearInterval(takt)
+  }, [])
+
+  useEffect(() => {
+    const heuteIso = antonioTagIso(jetzt)
+    if (!datum || datum < heuteIso) setDatum(heuteIso)
+  }, [jetzt, datum])
+
+  useEffect(() => {
+    const id = location.hash.replace('#', '')
+    if (!id) return
+    if (id === 'karte') {
+      navigate(RISTORANTE_ANTONIO_SPEISEKARTE, { replace: true })
+      return
+    }
+    const ziel = document.getElementById(id)
+    if (ziel) ziel.scrollIntoView({ block: 'start' })
+  }, [location.hash, location.pathname, navigate])
+
+  useEffect(() => {
+    const laden = () => setAnfrage(loadAntonioGastAnfrage())
+    window.addEventListener(ANTONIO_ANFRAGE_EVENT, laden)
+    window.addEventListener('storage', laden)
+    return () => {
+      window.removeEventListener(ANTONIO_ANFRAGE_EVENT, laden)
+      window.removeEventListener('storage', laden)
+    }
+  }, [])
+
+  function anfragen(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const nameWert = (antonioFormularWert(form, 'name') || name).trim()
+    const telefonWert = (antonioFormularWert(form, 'telefon') || telefon).trim()
+    const datumWert = antonioFormularWert(form, 'tag') || datum
+    const uhrzeitWert = antonioFormularWert(form, 'uhrzeit') || uhrzeit
+    const personenWert = antonioFormularWert(form, 'personen') || personen
+    const notizWert = (antonioFormularWert(form, 'notiz') || notiz).trim()
+    setName(nameWert)
+    setTelefon(telefonWert)
+    setDatum(datumWert)
+    setUhrzeit(uhrzeitWert)
+    setPersonen(personenWert)
+    setNotiz(notizWert)
+    if (!nameWert) {
+      setFehler('Bitte den Namen eintragen.')
+      return
+    }
+    if (!telefonWert) {
+      setFehler('Bitte die Telefonnummer eintragen.')
+      return
+    }
+    if (!datumWert) {
+      setFehler('Bitte den gewünschten Tag wählen.')
+      return
+    }
+    const zeitFehler = antonioTischAnfrageFehler(inhalt, datumWert, uhrzeitWert, jetzt)
+    if (zeitFehler) {
+      setFehler(zeitFehler)
+      return
+    }
+    if (vorbestellen && korb.length === 0) {
+      setFehler('Bitte eine Speise oder ein Getränk wählen oder die Vorbestellung abwählen.')
+      return
+    }
+    const zeilen = vorbestellen ? korb : []
+    const gespeichert = saveAntonioAnfrage({
+      id: antonioNeueAnfrageId(),
+      erstellt: new Date().toISOString(),
+      name: nameWert,
+      telefon: telefonWert,
+      tag: datumWert,
+      uhrzeit: uhrzeitWert,
+      personen: personenWert,
+      notiz: notizWert,
+      status: 'neu',
+      zeilen,
+      summe: zeilen.length ? antonioTischSumme(zeilen).text : '',
+    })
+    setFehler('')
+    setKorb([])
+    setVorbestellen(false)
+    setAnfrage(gespeichert)
+    const ziel = handyZiele[0]?.telefon
+    if (ziel) {
+      void antonioWhatsAppSenden(ziel, antonioReservierungAnLokalText(gespeichert, inhalt.name)).then((ergebnis) => {
+        if (ergebnis === 'kopiert') setWhatsappStand('Der WhatsApp-Text wurde kopiert. Am Handy öffnet sich WhatsApp.')
+        else if (ergebnis === 'whatsapp') setWhatsappStand('WhatsApp ist geöffnet. Bitte die Nachricht dort senden.')
+      })
+    }
+  }
+
+  function anzahlVon(schluessel: string): number {
+    return korb.find((z) => antonioGerichtSchluessel(z) === schluessel)?.anzahl ?? 0
+  }
+
+  function setzen(gericht: { nr: string; name: string; preis: string }, anzahl: number) {
+    const schluessel = antonioGerichtSchluessel(gericht)
+    setKorb((prev) => {
+      const ohne = prev.filter((z) => antonioGerichtSchluessel(z) !== schluessel)
+      if (anzahl < 1) return ohne
+      return [...ohne, antonioZeileAusGericht({ ...gericht, note: '', menge: '' }, Math.min(20, anzahl))]
+    })
+    setFehler('')
+  }
+
+  return (
+    <div className={`antonio-page${vorbestellen ? ' vor-offen' : ''}`}>
+      <style>{`
+        .antonio-page {
+          min-height: 100vh;
+          background: #1a120e;
+          color: #f6efe6;
+          font-family: "Palatino Linotype", Palatino, Georgia, serif;
+        }
+        .antonio-page.vor-offen { padding-bottom: 5.4rem; }
+        .antonio-hero {
+          position: relative;
+          min-height: min(78vh, 640px);
+          display: flex;
+          align-items: flex-end;
+          margin: 0;
+          background: #2a1812;
+        }
+        .antonio-hero-bild {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+        .antonio-hero-text {
+          position: relative;
+          width: 100%;
+          padding: 5.2rem 1.2rem 1.5rem;
+          background: linear-gradient(180deg, transparent, rgba(26,18,14,0.94));
+          text-align: center;
+        }
+        .antonio-fotos {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.6rem;
+          margin-top: 0.8rem;
+        }
+        .antonio-fotos img {
+          width: 100%;
+          height: 120px;
+          object-fit: cover;
+          border-radius: 12px;
+        }
+        .antonio-foto-hinweis {
+          margin: 0.55rem 0 0;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-size: 0.75rem;
+          color: #7a6a5c;
+        }
+        .antonio-kicker {
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          letter-spacing: 0.18em;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: #e8c9a8;
+          margin: 0 0 0.6rem;
+        }
+        .antonio-hero h1 {
+          margin: 0;
+          font-size: clamp(2.2rem, 6vw, 3.4rem);
+          font-weight: 500;
+          letter-spacing: 0.02em;
+        }
+        .antonio-hero p { margin: 0.45rem 0 0; color: #f0dcc8; font-size: 1.15rem; }
+        .antonio-status {
+          display: inline-block;
+          margin-top: 1rem;
+          padding: 0.35rem 0.8rem;
+          border-radius: 999px;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-weight: 700;
+          font-size: 0.85rem;
+          max-width: 100%;
+          white-space: normal;
+        }
+        .antonio-status.offen { background: #1f6b3a; color: #fff; }
+        .antonio-status.zu { background: #5c4033; color: #f6efe6; }
+        .antonio-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.6rem;
+          justify-content: center;
+          margin-top: 1.2rem;
+        }
+        .antonio-actions a, .antonio-actions button, .antonio-mehr a, .antonio-neben a {
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-weight: 700;
+          font-size: 1rem;
+          border: 0;
+          border-radius: 999px;
+          padding: 0.75rem 1.2rem;
+          text-decoration: none;
+          cursor: pointer;
+        }
+        .antonio-call { background: #f6efe6; color: #1a120e; }
+        .antonio-book { background: #c45c26; color: #fff; }
+        .antonio-shell { max-width: 42rem; margin: 0 auto; padding: 0 1.1rem 1.4rem; }
+        .antonio-card {
+          background: #fffaf4;
+          color: #1c1a18;
+          border-radius: 16px;
+          padding: 1.15rem 1.2rem 1.25rem;
+          margin-top: 1rem;
+        }
+        .antonio-card h2 {
+          margin: 0 0 0.55rem;
+          font-size: 1.35rem;
+          font-weight: 500;
+        }
+        .antonio-meta { margin: 0.2rem 0; font-family: ui-sans-serif, system-ui, sans-serif; }
+        .antonio-hours { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+        .antonio-hours li {
+          display: flex;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 0.35rem 0;
+          border-bottom: 1px solid #eadfd2;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+        }
+        .antonio-neben {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.7rem 1rem;
+          justify-content: center;
+          margin: 0.9rem 0 0;
+        }
+        .antonio-neben a {
+          background: transparent;
+          color: #1a120e;
+          padding: 0.2rem 0;
+          font-size: 0.95rem;
+          text-decoration: underline;
+          text-underline-offset: 0.18em;
+        }
+        .antonio-form { display: grid; gap: 0.65rem; }
+        .antonio-form label { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; font-weight: 700; }
+        .antonio-form input, .antonio-form textarea, .antonio-form select {
+          width: 100%;
+          box-sizing: border-box;
+          margin-top: 0.2rem;
+          padding: 0.65rem 0.7rem;
+          border: 1px solid #d7c8b8;
+          border-radius: 10px;
+          font: 1rem ui-sans-serif, system-ui, sans-serif;
+          background: #fff;
+          color: #1c1a18;
+        }
+        .antonio-form input:-webkit-autofill {
+          -webkit-text-fill-color: #1c1a18;
+          box-shadow: 0 0 0 1000px #fff inset;
+        }
+        .antonio-form input[type="date"],
+        .antonio-form input[type="time"] {
+          color: #1c1a18;
+          color-scheme: light;
+        }
+        .antonio-ok { background: #e8f6ee; border-radius: 12px; padding: 0.9rem 1rem; }
+        .antonio-vorwahl {
+          display: flex;
+          gap: 0.65rem;
+          align-items: flex-start;
+          padding: 0.75rem 0.8rem;
+          border-radius: 12px;
+          background: #f3e6d8;
+        }
+        .antonio-vorwahl input { width: auto; margin-top: 0.25rem; }
+        .antonio-vorwahl strong { display: block; }
+        .antonio-vorwahl span { display: block; margin-top: 0.2rem; color: #5c5650; font-weight: 500; }
+        .antonio-vor-sprung { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0 0.2rem; }
+        .antonio-vor-sprung a {
+          font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.78rem; font-weight: 700;
+          color: #1a120e; background: #efe6db; border-radius: 999px; padding: 0.28rem 0.6rem; text-decoration: none;
+        }
+        .antonio-vor-zeile { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid #eadfd2; }
+        .antonio-vor-zeile strong { display: block; font-size: 1.02rem; }
+        .antonio-vor-zeile span { color: #5c5650; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.88rem; }
+        .antonio-vor-menge { display: flex; align-items: center; gap: 0.35rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+        .antonio-vor-menge button { width: 2.1rem; height: 2.1rem; border: 0; border-radius: 999px; background: #c45c26; color: #fff; font-weight: 700; cursor: pointer; }
+        .antonio-vor-menge button.leer { background: #efe6db; color: #1a120e; }
+        .antonio-vor-leiste {
+          position: fixed;
+          left: 0.7rem;
+          right: 0.7rem;
+          bottom: calc(4.6rem + env(safe-area-inset-bottom));
+          z-index: 20;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.6rem;
+          padding: 0.65rem 0.75rem;
+          border-radius: 16px;
+          background: #2a1812;
+          color: #fff;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+        }
+        .antonio-vor-leiste span { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; }
+        .antonio-vor-leiste button {
+          border: 0;
+          border-radius: 999px;
+          background: #c45c26;
+          color: #fff;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-weight: 700;
+          padding: 0.7rem 0.95rem;
+          cursor: pointer;
+        }
+        .antonio-foot {
+          text-align: center;
+          color: #cbb8a4;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-size: 0.78rem;
+          margin-top: 1.4rem;
+        }
+      `}</style>
+
+      <div className="antonio-hero">
+        <img className="antonio-hero-bild" src={bilder.hero} alt="Gastraum im Ristorante Antonio" />
+        <div className="antonio-hero-text">
+          <p className="antonio-kicker">{inhalt.city}</p>
+          <h1>{inhalt.name}</h1>
+          <p>{inhalt.tagline}</p>
+          <div className={`antonio-status ${heute.offen ? 'offen' : 'zu'}`}>
+            {heute.offen ? '● ' : '○ '}
+            {heute.hinweis}
+          </div>
+          <div className="antonio-actions">
+            <a className="antonio-call" href={`tel:${inhalt.phoneTel}`}>Anrufen</a>
+            <a className="antonio-book" href="#tisch">Tisch reservieren</a>
+            <Link className="antonio-book" to={RISTORANTE_ANTONIO_ABHOLEN}>Zum Mitnehmen</Link>
+          </div>
+        </div>
+      </div>
+
+      <main className="antonio-shell">
+        <section className="antonio-card">
+          <h2>Heute</h2>
+          <p className="antonio-meta">{heute.wochentag} · {inhalt.address}, {inhalt.city}</p>
+          <p className="antonio-meta">Telefon {inhalt.phoneDisplay}</p>
+          <ul className="antonio-hours">
+            <li><span>{['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][inhalt.ruhetag]}</span><strong>Ruhetag</strong></li>
+            {inhalt.slots.map((s) => (
+              <li key={s.name}><span>{s.name}</span><strong>{s.von}–{s.bis}</strong></li>
+            ))}
+          </ul>
+          {sondertage.length > 0 ? (
+            <ul className="antonio-hours">
+              {sondertage.map((eintrag, i) => (
+                <li key={`${eintrag.von}-${eintrag.bis}-${i}`}><span>{antonioSondertagText(eintrag)}</span></li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="antonio-meta">Garten, kinderfreundlich, Gerichte auch zum Mitnehmen.</p>
+          <nav className="antonio-neben" aria-label="Weitere Seiten">
+            <Link to={RISTORANTE_ANTONIO_SPEISEKARTE}>Speisekarte</Link>
+            <a href="#angebote">Angebote</a>
+            <Link to={RISTORANTE_ANTONIO_GALERIE}>Bildergalerie</Link>
+            <Link to={RISTORANTE_ANTONIO_TISCH}>Rückmeldung</Link>
+          </nav>
+          <div className="antonio-fotos">
+            <img src={bilder.pizza} alt="Pizza im Lokal" loading="lazy" />
+            <img src={bilder.pasta} alt="Pasta im Lokal" loading="lazy" />
+            <img src={bilder.gewoelbe} alt="Gastraum" loading="lazy" />
+            <img src={bilder.garten} alt="Außenansicht in der Schlossergasse" loading="lazy" />
+            <img src={bilder.fassade} alt="Fassade in der Schlossergasse" loading="lazy" />
+            <img src={bilder.eingang} alt="Eingang" loading="lazy" />
+          </div>
+          <p className="antonio-foto-hinweis">{ANTONIO_FOTO_HINWEIS}</p>
+        </section>
+
+        <section className="antonio-card" id="angebote">
+          <h2>Aktionen, Spezialangebote, Empfehlungen</h2>
+          <AntonioAngeboteListe angebote={inhalt.angebote} />
+        </section>
+
+        <section className="antonio-card">
+          <h2>Speisekarte</h2>
+          <p className="antonio-meta">Die vollständige Speisekarte finden Sie auf einer eigenen Seite.</p>
+          <p className="antonio-mehr" style={{ margin: '0.7rem 0 0' }}>
+            <Link className="antonio-book" to={RISTORANTE_ANTONIO_SPEISEKARTE} style={{ display: 'inline-block', background: '#c45c26', color: '#fff', textDecoration: 'none', borderRadius: 999, padding: '0.55rem 1rem', fontFamily: 'ui-sans-serif, system-ui, sans-serif', fontWeight: 700 }}>
+              Speisekarte ansehen
+            </Link>
+          </p>
+        </section>
+
+        <section className="antonio-card" id="tisch">
+          <h2>Tisch reservieren</h2>
+          {anfrage ? (
+            <div className="antonio-ok">
+              <strong>{antonioAnfrageStandText(anfrage.status)}</strong>
+              <p className="antonio-meta">
+                {anfrage.name}, {anfrage.personen} Personen, {anfrage.tag} um {anfrage.uhrzeit}.
+                {anfrage.notiz ? ` ${anfrage.notiz}` : ''}
+                {anfrage.zeilen.length ? ` ${antonioAnfrageVorbestellHinweis(anfrage)}.` : ''}
+                {anfrage.status === 'bestaetigt'
+                  ? ' Wir freuen uns auf Ihren Besuch.'
+                  : ' Das Lokal bestätigt die Reservierung in Kürze.'}
+                {handyZiele.length > 0
+                  ? ' Bitte senden Sie die WhatsApp-Nachricht an das Lokal.'
+                  : ` Bitte rufen Sie uns unter ${inhalt.phoneDisplay} an.`}
+              </p>
+              {whatsappStand ? <p className="antonio-meta">{whatsappStand}</p> : null}
+              {handyZiele.map((ziel) => (
+                <AntonioWhatsAppKnopf
+                  key={`${ziel.name}-${ziel.telefon}`}
+                  telefon={ziel.telefon}
+                  text={antonioReservierungAnLokalText(anfrage, inhalt.name)}
+                  label={`Per WhatsApp an ${ziel.name}`}
+                />
+              ))}
+              <button
+                className="antonio-book"
+                type="button"
+                style={{ marginTop: '0.7rem' }}
+                onClick={() => {
+                  antonioGastAnfrageZuruecksetzen()
+                  setAnfrage(null)
+                  setWhatsappStand('')
+                }}
+              >
+                Neue Reservierung
+              </button>
+            </div>
+          ) : (
+            <form className="antonio-form" onSubmit={anfragen}>
+              <p className="antonio-meta">Bitte tragen Sie Ihre Angaben für die Tischreservierung ein.</p>
+              <label>
+                Name
+                <input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+              </label>
+              <label>
+                Telefon
+                <input name="telefon" value={telefon} onChange={(e) => setTelefon(e.target.value)} autoComplete="tel" />
+              </label>
+              <label>
+                Tag
+                <input name="tag" type="date" min={antonioTagIso(jetzt)} value={datum} onChange={(e) => setDatum(e.target.value)} />
+              </label>
+              <label>
+                Uhrzeit
+                <input name="uhrzeit" type="time" value={uhrzeit} onChange={(e) => setUhrzeit(e.target.value)} />
+              </label>
+              <label>
+                Personen
+                <select name="personen" value={personen} onChange={(e) => setPersonen(e.target.value)}>
+                  {['1', '2', '3', '4', '5', '6', '8', '10'].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Notiz
+                <textarea name="notiz" rows={2} value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Kinderstuhl, Gartenplatz, Geburtstag oder Getränkegröße" />
+              </label>
+              <label className="antonio-vorwahl">
+                <input
+                  type="checkbox"
+                  checked={vorbestellen}
+                  onChange={(e) => {
+                    setVorbestellen(e.target.checked)
+                    if (!e.target.checked) setKorb([])
+                    setFehler('')
+                  }}
+                />
+                <span>
+                  <strong>Speisen und Getränke vorbestellen</strong>
+                  <span>Die Küche kann die Gerichte vorbereiten. So verkürzt sich die Wartezeit am Tisch.</span>
+                </span>
+              </label>
+              {vorbestellen ? (
+                <div>
+                  <div className="antonio-vor-leiste">
+                    <span>{korb.length ? `${korb.reduce((n, z) => n + z.anzahl, 0)} gewählt · ${korbSumme.text}` : 'Noch keine Auswahl'}</span>
+                    <button type="submit">Tisch reservieren</button>
+                  </div>
+                  <p className="antonio-meta">Bitte Speisen und Getränke wählen. Die Reservierung lässt sich unten absenden. Getränke mit zwei Größen bitte in der Notiz angeben.</p>
+                  <nav className="antonio-vor-sprung" aria-label="Vorbestellung">
+                    {vorbestellKarte.map((block, i) => (
+                      <a key={`${block.titel}-${i}`} href={`#vor-${i}`}>{block.titel}</a>
+                    ))}
+                  </nav>
+                  {vorbestellKarte.map((block, i) => (
+                    <div key={`${block.titel}-${i}`} id={`vor-${i}`}>
+                      <h3 style={{ margin: '0.9rem 0 0.2rem', fontWeight: 500 }}>{block.titel}</h3>
+                      {block.gerichte.filter((g) => g.name.trim()).map((g, gi) => {
+                        const schluessel = antonioGerichtSchluessel(g)
+                        const anzahl = anzahlVon(schluessel)
+                        return (
+                          <div className="antonio-vor-zeile" key={`${schluessel}-${gi}`}>
+                            <div>
+                              <strong>{antonioGerichtZeile(g)}</strong>
+                              {g.note ? <span>{g.note}</span> : null}
+                            </div>
+                            <div className="antonio-vor-menge">
+                              <button type="button" className={anzahl ? '' : 'leer'} onClick={() => setzen(g, anzahl - 1)} aria-label={`${g.name} weniger`}>−</button>
+                              <strong>{anzahl}</strong>
+                              <button type="button" onClick={() => setzen(g, anzahl + 1)} aria-label={`${g.name} dazu`}>+</button>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  ))}
+                  {korb.length === 0 ? <p className="antonio-meta">Noch keine Auswahl. Bitte die gewünschten Gerichte hinzufügen.</p> : (
+                    <ul className="antonio-meta">
+                      {korb.map((z) => (
+                        <li key={antonioGerichtSchluessel(z)}>{z.anzahl} × {z.nr ? `${z.nr} ` : ''}{z.name} · {z.preis}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="antonio-meta">
+                    <strong>Summe {korbSumme.text}</strong>
+                    {korbSumme.zweiGroessen ? ' · Getränke mit zwei Größen gesondert' : ''}
+                  </p>
+                </div>
+              ) : null}
+              {fehler ? <p className="antonio-meta" style={{ color: '#b54a1e' }}>{fehler}</p> : null}
+              <button className="antonio-book" type="submit">Tisch reservieren</button>
+            </form>
+          )}
+        </section>
+
+        <div className="antonio-card">
+          <AntonioKarteOrt address={inhalt.address} city={inhalt.city} />
+        </div>
+
+        <p className="antonio-foot">
+          {inhalt.address} · {inhalt.city} · {ANTONIO_FOTO_HINWEIS}
+        </p>
+        <AntonioCopyrightFuss />
+      </main>
+      <AntonioGastLeiste telefon={inhalt.phoneTel} />
+    </div>
+  )
+}

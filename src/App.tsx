@@ -33,6 +33,14 @@ import K2MarktTorPage from './pages/K2MarktTorPage'
 import HundredGenerationPage from './pages/HundredGenerationPage'
 import HundredGenerationFlaechePage from './pages/HundredGenerationFlaechePage'
 import HundredGenerationEntwurfsmappePage from './pages/HundredGenerationEntwurfsmappePage'
+import RistoranteAntonioPage from './pages/RistoranteAntonioPage'
+import RistoranteAntonioMarketingPage from './pages/RistoranteAntonioMarketingPage'
+import RistoranteAntonioDruckPage from './pages/RistoranteAntonioDruckPage'
+import RistoranteAntonioAdminPage from './pages/RistoranteAntonioAdminPage'
+import RistoranteAntonioGaleriePage from './pages/RistoranteAntonioGaleriePage'
+import RistoranteAntonioAbholenPage from './pages/RistoranteAntonioAbholenPage'
+import RistoranteAntonioTischPage from './pages/RistoranteAntonioTischPage'
+import RistoranteAntonioSpeisekartePage from './pages/RistoranteAntonioSpeisekartePage'
 import K2YogaPage from './pages/K2YogaPage'
 import K2YogaWillkommenPage from './pages/K2YogaWillkommenPage'
 import K2YogaAdminPage from './pages/K2YogaAdminPage'
@@ -885,6 +893,15 @@ function App() {
       <Route path={HUNDRED_GENERATION_ROUTE} element={<HundredGenerationPage />} />
       <Route path={HUNDRED_GENERATION_FLAECHE_ROUTE} element={<HundredGenerationFlaechePage />} />
       <Route path={HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE} element={<HundredGenerationEntwurfsmappePage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].home} element={<RistoranteAntonioMarketingPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].admin} element={<RistoranteAntonioAdminPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].kunde} element={<RistoranteAntonioPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].homepage} element={<RistoranteAntonioPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].druck} element={<RistoranteAntonioDruckPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].galerie} element={<RistoranteAntonioGaleriePage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].abholen} element={<RistoranteAntonioAbholenPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].tisch} element={<RistoranteAntonioTischPage />} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].speisekarte} element={<RistoranteAntonioSpeisekartePage />} />
       <Route path={PROJECT_ROUTES['k2-yoga'].willkommen} element={<K2YogaWillkommenPage />} />
       <Route path={PROJECT_ROUTES['k2-yoga'].admin} element={<K2YogaAdminPage />} />
       <Route path={PROJECT_ROUTES['k2-yoga'].praesentationsmappe} element={<YogaPraesentationsmappePage />} />

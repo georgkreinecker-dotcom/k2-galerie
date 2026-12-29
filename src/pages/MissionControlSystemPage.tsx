@@ -75,6 +75,17 @@ export default function MissionControlSystemPage() {
           roadmapHint: null,
         }
       }
+      if (id === 'ristorante-antonio') {
+        return {
+          id,
+          name: project.name,
+          description: 'Marketing-Menü für den Pächter – noch nicht öffentlich',
+          color: '#c45c26',
+          tags: [{ label: 'Intern', style: 'intern' }, { label: 'Entwurf', style: 'intern' }],
+          routes: project,
+          roadmapHint: null,
+        }
+      }
       if (id === 'k2-yoga') {
         return {
           id,

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Exposé · Künstlerische Tätigkeit · Georg Kreinecker</title>
+  <style>
+    @page { size: A4; margin: 14mm 16mm 16mm 16mm; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+      color: #1c1a18;
+      background: #e7e2da;
+      line-height: 1.45;
+    }
+    .bar {
+      position: sticky; top: 0; z-index: 2;
+      background: #1c1a18; color: #fffefb;
+      padding: 0.55rem 1rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      font-family: system-ui, sans-serif; font-size: 0.85rem;
+    }
+    .bar .aktionen { display: flex; gap: 0.45rem; }
+    .bar button, .bar a {
+      background: #fffefb; color: #1c1a18; border: 0;
+      padding: 0.4rem 0.8rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; font: inherit;
+    }
+    .blatt {
+      width: 210mm; min-height: 277mm; margin: 1rem auto;
+      background: #fffefb; padding: 16mm 16mm 18mm;
+    }
+    h1 { font-size: 1.7rem; font-weight: 700; margin: 0 0 0.2rem; letter-spacing: 0.01em; }
+    h2 { font-size: 1.05rem; margin: 1.15rem 0 0.35rem; font-weight: 700; }
+    p { margin: 0 0 0.55rem; font-size: 11pt; }
+    .kicker { font-family: system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #5c5650; margin: 0 0 0.6rem; }
+    .meta { font-family: system-ui, sans-serif; font-size: 0.92rem; color: #3a3632; margin-top: 1.2rem; }
+    .hinweis {
+      font-family: system-ui, sans-serif; font-size: 0.88rem;
+      background: #f6f1e6; border-left: 3px solid #8a5a2b;
+      padding: 0.55rem 0.7rem; margin: 0.8rem 0 0;
+    }
+    .tuer {
+      display: flex; gap: 8mm; align-items: center;
+      margin: 5mm 0 4mm; padding: 5mm;
+      border: 1px solid #e4ddd2; background: #fff;
+    }
+    .tuer a.qr { flex: none; line-height: 0; color: inherit; }
+    .tuer svg { width: 36mm; height: 36mm; display: block; }
+    .tuer h2 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+    .tuer a.text { color: #1c1a18; font-weight: 700; }
+    .tuer .url { font-family: system-ui, sans-serif; font-size: 0.82rem; color: #3a3632; word-break: break-all; margin: 0.25rem 0 0; }
+    ul { margin: 0.2rem 0 0.6rem; padding-left: 1.1rem; }
+    li { margin: 0.15rem 0; font-size: 11pt; }
+    .fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 4mm; }
+    .fotos.zehn { gap: 3mm 6mm; }
+    figure { margin: 0; }
+    img { width: 100%; height: 78mm; object-fit: contain; background: #f3f0ea; display: block; }
+    .fotos.zehn img { height: 34mm; }
+    figcaption { font-family: system-ui, sans-serif; font-size: 0.78rem; color: #3a3632; margin-top: 0.25rem; }
+    figcaption strong { display: block; color: #1c1a18; }
+    table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.82rem; margin-top: 0.3rem; }
+    th, td { text-align: left; padding: 0.22rem 0.35rem; border-bottom: 1px solid #e4ddd2; vertical-align: top; }
+    th { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: #5c5650; }
+    .seitenfuss { }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .blatt { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+      .blatt + .blatt { break-before: page; }
+      .seitenfuss { position: fixed; bottom: 0; left: 0; right: 0; font-family: system-ui, sans-serif; font-size: 9pt; color: #5c5650; }
+      .seitenfuss::after { content: "Seite " counter(page); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar no-print">
+    <span>Exposé zur künstlerischen Tätigkeit</span>
+    <span class="aktionen">
+      <a href="/keramikmarkt-gmunden-2027/Expose-kuenstlerische-Taetigkeit.docx">Word</a>
+      <button type="button" onclick="window.print()">Drucken</button>
+    </span>
+  </div>
+
+  <article class="blatt">
+    <p class="kicker">K2 Galerie Kunst&amp;Keramik · Eferding · November 2026</p>
+    <h1>Exposé zur künstlerischen Tätigkeit</h1>
+    <p>Georg Kreinecker, geboren 1959. Schlossergasse 4, 4070 Eferding.</p>
+    <p>
+      Ein Leben lang hat er Metall gebaut. In Eferding steht jetzt das Haus,
+      in dem der Ton öffentlich wird. Die K2 Galerie. Martina zeigt dort ihre Malerei.
+      Georg zeigt seine Keramik. Dieses Blatt erzählt nur seinen Teil.
+    </p>
+    <p>
+      Die Homepage ist die Tür. Wer sie öffnet, liest zuerst Willkommen
+      und geht dann in die Galerie. Samstag ist offen, von 9.30 bis 14.00 Uhr.
+    </p>
+    <div class="tuer">
+      <a class="qr" href="/projects/k2-galerie/galerie" aria-label="Homepage der K2 Galerie öffnen">
+        <svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#fffefb" d="M0 0h35v35H0z"/><path stroke="#1c1a18" d="M1 1.5h7m2 0h3m5 0h1m1 0h2m2 0h1m2 0h7M1 2.5h1m5 0h1m4 0h1m3 0h1m4 0h3m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h4m2 0h2m2 0h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m4 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m2 0h6m1 0h3m2 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h3m2 0h2m1 0h3m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h3m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1M1 9.5h1m1 0h5m4 0h4m1 0h2m4 0h1m1 0h1m1 0h5M2 10.5h1m3 0h1m2 0h1m2 0h4m1 0h1m1 0h4m1 0h1m2 0h2m1 0h2m1 0h1M1 11.5h2m1 0h1m2 0h1m2 0h2m1 0h4m5 0h2m2 0h2m1 0h1m1 0h2M1 12.5h1m1 0h3m2 0h2m1 0h2m1 0h1m1 0h1m3 0h5m1 0h2m1 0h5M4 13.5h1m2 0h4m1 0h2m1 0h4m4 0h1m1 0h2m1 0h3m1 0h2M1 14.5h1m2 0h2m2 0h1m1 0h2m4 0h1m3 0h5m2 0h2m3 0h2M2 15.5h3m1 0h2m2 0h4m1 0h5m1 0h3m2 0h2m1 0h1m2 0h1M1 16.5h1m1 0h1m5 0h1m3 0h2m1 0h1m3 0h5m1 0h3m1 0h2M1 17.5h3m3 0h6m1 0h5m2 0h1m1 0h1m1 0h2m1 0h2m3 0h1M1 18.5h1m1 0h4m2 0h1m4 0h1m2 0h1m1 0h6m2 0h2m1 0h2m1 0h1M2 19.5h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h5m7 0h3m1 0h2M2 20.5h2m1 0h2m4 0h1m2 0h3m2 0h4m3 0h6m1 0h1M1 21.5h1m3 0h1m1 0h4m1 0h2m1 0h2m1 0h1m1 0h1m2 0h3m3 0h2M1 22.5h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h3m1 0h4m1 0h1m1 0h2m2 0h2m1 0h1M1 23.5h1m1 0h1m3 0h1m13 0h1m5 0h2m1 0h3M1 24.5h1m2 0h1m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m2 0h3m3 0h2m2 0h3M1 25.5h1m2 0h1m2 0h1m2 0h2m1 0h3m2 0h1m1 0h1m2 0h7m3 0h1M9 26.5h3m3 0h1m1 0h4m4 0h1m3 0h1m1 0h3M1 27.5h7m4 0h1m3 0h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m1 0h2m1 0h1m4 0h1m3 0h3m1 0h1m3 0h3M1 29.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m4 0h1m1 0h6M1 30.5h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h1m1 0h3m8 0h1m1 0h3M1 31.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h2m2 0h4m1 0h1M1 32.5h1m5 0h1m5 0h1m2 0h2m1 0h1m1 0h3m5 0h3M1 33.5h7m1 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg>
+      </a>
+      <div>
+        <h2>Die Homepage</h2>
+        <p>Scannen öffnet die öffentliche Galerie. Ein Klick auf diesem Rechner öffnet dieselbe Tür hier.</p>
+        <p><a class="text" href="/projects/k2-galerie/galerie">Homepage der K2 Galerie öffnen</a></p>
+        <p class="url">https://k2-galerie.vercel.app/projects/k2-galerie/galerie</p>
+      </div>
+    </div>
+    <p class="meta">info@kgm.at · 0664 1046337</p>
+    <p class="hinweis">
+      Auf der Galerie steht als eigene Bezeichnung „freie Kunstschaffende“.
+      Ein Bescheid der Behörde liegt damit noch nicht vor.
+      Zuständig ist die Bezirkshauptmannschaft Eferding. Diese Mappe ist die Unterlage, nicht der Bescheid.
+    </p>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Der Weg</p>
+    <h1>Vom Metall zum Haus</h1>
+    <p>
+      1983 legt er die Meisterprüfung als Schlosser ab.
+      1985 gründet er den Maschinenbau und wird selbstständig.
+      Danach kommen Beratung, Handel und die Immobilien.
+      Seit 2020 gilt die Arbeit dem Haus und dem Ton.
+    </p>
+    <p>
+      2009 beginnt der Stein, etwa fünf Jahre Bildhauerei.
+      Danach eine Phase in Bronze. Die Keramik bleibt.
+      Von 2016 bis 2018 arbeitet er in Kursen bei Georg Niemann,
+      bei Sabine Classen und im Keramikzentrum Grenzhausen.
+      Aus dem Metall bleibt die Präzision.
+      Aus dem Stein bleibt das Wissen, dass Härte ein Zustand der Masse ist.
+      Im Brand wird der weiche Ton zur Form, die sich nicht mehr ändert.
+    </p>
+    <p>
+      Nach über zwanzig Jahren gemeinsamer Arbeit öffnen Martina und Georg die Galerie.
+      Auf der Homepage steht: ein Raum, wo Malerei und Keramik verschmelzen
+      und Kunst zum Leben erwacht.
+      Über Georg steht dort: technisches Können, kreative Gestaltung,
+      Präzision und Liebe zum Detail.
+    </p>
+    <p>
+      Im Werkkatalog dieser Homepage liegen 83 keramische Nummern, zusammen 121 Stück.
+      69 sind Gefäße und Vasen, 14 sind Skulpturen.
+      40 Nummern hängen in der Ausstellung. Der Rest liegt im Lager desselben Hauses.
+      Steingut und Steinzeug, meist Mischtechnik.
+      Eine gelungene Form liegt manchmal mehr als einmal. K2-K-0070 liegt sechsmal.
+      Nichts davon ist zugekauft.
+    </p>
+    <p>
+      Die nächsten Blätter gehen denselben Weg wie ein Besucher.
+      Zuerst, was in der Galerie hängt. Dann, was im Lager liegt.
+      Zuletzt drei gebaute Objekte der neuen Ausstellung 100 Generationen.
+      Diese Ausstellung ist noch nicht die Homepage. Die Homepage ist die K2 Galerie.
+    </p>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Der Gang · was hängt</p>
+    <h1>Zuerst die Skulpturen</h1>
+    <p>
+      Wer auf der Homepage „In die Galerie“ drückt, trifft diese Körper.
+      Tiere, aus der Masse aufgebaut, mit einer Haut aus Scherben und Brand.
+      Steingut, Mischtechnik, in der Ausstellung.
+    </p>
+    <div class="fotos">
+      <figure>
+        <img src="/img/k2/werk-K2-K-0005.jpg" alt="Skulptur K2-K-0005" />
+        <figcaption><strong>K2-K-0005 · Skulptur</strong>Steingut, Mischtechnik. Ausgestellt.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0006.jpg" alt="Skulptur K2-K-0006" />
+        <figcaption><strong>K2-K-0006 · Skulptur</strong>Steingut, Mischtechnik. Ausgestellt.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Der Gang · Gefäße</p>
+    <h1>Dieselbe Hand, andere Körper</h1>
+    <p>
+      Neben den Tieren stehen die Gefäße. Die Glasur läuft, bricht, lagert sich ab.
+      Keine zwei Flächen sind dieselbe, auch wenn eine Form im Lager mehr als einmal liegt.
+    </p>
+    <div class="fotos">
+      <figure>
+        <img src="/img/k2/werk-K2-K-0017.jpg" alt="Gefäß K2-K-0017" />
+        <figcaption><strong>K2-K-0017 · Gefäß</strong>Steingut, Mischtechnik. Hoher Hals, Glasur in Grün und Braun.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0001.jpg" alt="Gefäß K2-K-0001" />
+        <figcaption><strong>K2-K-0001 · Gefäß</strong>Steinzeug, Mischtechnik. Laufglasur in Grün und Braun.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0002.jpg" alt="Gefäß K2-K-0002" />
+        <figcaption><strong>K2-K-0002 · Gefäß</strong>Steinzeug, Mischtechnik. Geschlossene Schale, Ascheglasur.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0020.jpg" alt="Gefäß K2-K-0020" />
+        <figcaption><strong>K2-K-0020 · Gefäß</strong>Steinzeug, Mischtechnik. Bildmotive in der Glasur, jedes für sich.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Das nächste Kapitel</p>
+    <h1>100 Generationen</h1>
+    <p>
+      Die Homepage zeigt das Haus, wie es heute offen ist.
+      Daneben steht schon die nächste Ausstellung, drei Objekte, gebaut.
+      Die Stele steigt aus der ungeordneten Masse in die erste Ordnung.
+      Das Axtblatt trägt das Ahnenraster einer Zeremonialaxt aus dem Hochland von Neuguinea.
+      Der Bogen hält das Raster im Spalt.
+    </p>
+    <p>
+      Der Gedanke ist alt. Über hundert Generationen hält Wissen eine Form.
+      Reißt die Kette, hält man einen Zustand für ein Wesen.
+      Ton wird im Brand zu Stein. Dieselbe Hand wie bei den Gefäßen.
+      Noch nicht an der Tür der Homepage.
+    </p>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Das nächste Kapitel · gebaut</p>
+    <h1>So stehen die drei</h1>
+    <p>In der Werkstatt, noch nicht auf der Homepage.</p>
+    <div class="fotos">
+      <figure>
+        <img src="/100-generation/umgesetzt/werk-02-stele.jpg" alt="Stele" />
+        <figcaption><strong>Stele · Chaos</strong>Rauer Fuß, darüber der Stamm. Unten Masse, oben Muster.</figcaption>
+      </figure>
+      <figure>
+        <img src="/100-generation/umgesetzt/werk-01-axtblatt-ahnenraster.jpg" alt="Axtblatt" />
+        <figcaption><strong>Axtblatt · Die Axt</strong>Köper über die Fläche. In der Mitte das Ahnenraster.</figcaption>
+      </figure>
+      <figure>
+        <img src="/100-generation/umgesetzt/werk-03-bogen.jpg" alt="Bogen" />
+        <figcaption><strong>Bogen · Der Code</strong>Grober Ring. Im Durchbruch das helle Raster.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Im Lager desselben Hauses</p>
+    <h1>Was am Samstag nicht hängt</h1>
+    <p>Dieselben Fotos wie im Werkkatalog. Wo eine Nummer mehr als einmal liegt, steht die Stückzahl dabei.</p>
+    <div class="fotos zehn">
+      <figure>
+        <img src="/img/k2/werk-K2-K-0003.jpg" alt="K2-K-0003" />
+        <figcaption><strong>K2-K-0003 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0004.jpg" alt="K2-K-0004" />
+        <figcaption><strong>K2-K-0004 · Gefäß</strong>Steingut, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0008.jpg" alt="K2-K-0008" />
+        <figcaption><strong>K2-K-0008 · Gefäß</strong>Steingut, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0009.jpg" alt="K2-K-0009" />
+        <figcaption><strong>K2-K-0009 · Gefäß</strong>Steingut, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0011.jpg" alt="K2-K-0011" />
+        <figcaption><strong>K2-K-0011 · Gefäß</strong>Steingut, Mischtechnik. 4 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0016.jpg" alt="K2-K-0016" />
+        <figcaption><strong>K2-K-0016 · Gefäß</strong>Steingut, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0019.jpg" alt="K2-K-0019" />
+        <figcaption><strong>K2-K-0019 · Gefäß</strong>Steinzeug, Mischtechnik. 3 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0024.jpg" alt="K2-K-0024" />
+        <figcaption><strong>K2-K-0024 · Gefäß</strong>Steinzeug, Mischtechnik. 2 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0025.jpg" alt="K2-K-0025" />
+        <figcaption><strong>K2-K-0025 · Gefäß</strong>Steinzeug, Mischtechnik. 3 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="/img/k2/werk-K2-K-0027.jpg" alt="K2-K-0027" />
+        <figcaption><strong>K2-K-0027 · Gefäß</strong>Steinzeug, Mischtechnik. 3 Stück.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Weiter im Katalog · Skulpturen</p>
+    <h1>Die Körper gehen weiter</h1>
+    <p>K2-K-0005 und K2-K-0006 stehen oben im Gang. K2-K-0093 und K2-K-0094 stehen nur in der Liste am Ende.</p>
+    <div class="fotos zehn">
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0070-1774083724825.jpg" alt="K2-K-0070" />
+        <figcaption><strong>K2-K-0070 · Skulptur</strong>Steinzeug, Glasur. 6 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0080-1774260750139.jpg" alt="K2-K-0080" />
+        <figcaption><strong>K2-K-0080 · Skulptur</strong>Steingut, Mischtechnik. 1 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0085-1787232026142.jpg" alt="K2-K-0085" />
+        <figcaption><strong>K2-K-0085 · Skulptur</strong>Steingut, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0086-1787232026127.jpg" alt="K2-K-0086" />
+        <figcaption><strong>K2-K-0086 · Skulptur</strong>Steingut, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0087-1787232026026.jpg" alt="K2-K-0087" />
+        <figcaption><strong>K2-K-0087 · Skulptur</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0088-1787218534835.jpg" alt="K2-K-0088" />
+        <figcaption><strong>K2-K-0088 · Skulptur</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0089-1787229948941.jpg" alt="K2-K-0089" />
+        <figcaption><strong>K2-K-0089 · Skulptur</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0090-1787229948927.jpg" alt="K2-K-0090" />
+        <figcaption><strong>K2-K-0090 · Skulptur</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0091-1787229948952.jpg" alt="K2-K-0091" />
+        <figcaption><strong>K2-K-0091 · Skulptur</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0092-1787232024908.jpg" alt="K2-K-0092" />
+        <figcaption><strong>K2-K-0092 · Skulptur</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Weiter im Katalog · Gefäße</p>
+    <h1>Spätere Nummern, dieselbe Werkstatt</h1>
+    <p>Ab K2-K-0035. Sie gehören in dasselbe Haus, nicht in eine zweite Mappe.</p>
+    <div class="fotos zehn">
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0035-1773393777576.jpg" alt="K2-K-0035" />
+        <figcaption><strong>K2-K-0035 · Gefäß</strong>Steinzeug, Mischtechnik. 2 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0036-1773393776210.jpg" alt="K2-K-0036" />
+        <figcaption><strong>K2-K-0036 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0037-1773552551360.jpg" alt="K2-K-0037" />
+        <figcaption><strong>K2-K-0037 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0038-1773393776686.jpg" alt="K2-K-0038" />
+        <figcaption><strong>K2-K-0038 · Gefäß</strong>Steinzeug, Mischtechnik. 7 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0039-1773393776238.jpg" alt="K2-K-0039" />
+        <figcaption><strong>K2-K-0039 · Gefäß</strong>Steinzeug, Mischtechnik. 2 Stück.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0040-1773820489740.jpg" alt="K2-K-0040" />
+        <figcaption><strong>K2-K-0040 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0041-1773552332434.jpg" alt="K2-K-0041" />
+        <figcaption><strong>K2-K-0041 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0042-1773552333151.jpg" alt="K2-K-0042" />
+        <figcaption><strong>K2-K-0042 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0043-1773552333135.jpg" alt="K2-K-0043" />
+        <figcaption><strong>K2-K-0043 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://pszulgdu4gdorn2t.public.blob.vercel-storage.com/artwork-images/k2/K2-K-0044-1773552333168.jpg" alt="K2-K-0044" />
+        <figcaption><strong>K2-K-0044 · Gefäß</strong>Steinzeug, Mischtechnik. 1 Stück. Ausstellung.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="blatt">
+    <p class="kicker">Der Boden der Geschichte</p>
+    <h1>83 Nummern, 121 Stück</h1>
+    <p>Die ganze Zahl, damit der Weg einen Boden hat. Quelle ist der Werkkatalog der Homepage, Kategorie Keramik. 69 Gefäße, 14 Skulpturen. „Ja“ heißt: die Nummer hängt in der Ausstellung.</p>
+    <table>
+      <thead>
+        <tr><th>Nummer</th><th>Form</th><th>Material</th><th>Stück</th><th>Ausstellung</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>K2-K-0001</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td>Ja</td></tr>
+        <tr><td>K2-K-0002</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0003</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0004</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0005</td><td>Skulptur</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0006</td><td>Skulptur</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0007</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0008</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0009</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0012</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0013</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0014</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0015</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0016</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0017</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0018</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0022</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0023</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td></td></tr>
+        <tr><td>K2-K-0024</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td></td></tr>
+        <tr><td>K2-K-0035</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td></td></tr>
+        <tr><td>K2-K-0036</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0037</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0038</td><td>Gefäß</td><td>Steinzeug</td><td>7</td><td></td></tr>
+        <tr><td>K2-K-0039</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td></td></tr>
+        <tr><td>K2-K-0040</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0041</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0042</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0043</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0044</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0045</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0046</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0047</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td>Ja</td></tr>
+        <tr><td>K2-K-0048</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td>Ja</td></tr>
+        <tr><td>K2-K-0049</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0050</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0051</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0052</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td></td></tr>
+        <tr><td>K2-K-0053</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0054</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0055</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0056</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0057</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0058</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0059</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0060</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0061</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0062</td><td>Gefäß</td><td>Steinzeug</td><td>10</td><td></td></tr>
+        <tr><td>K2-K-0063</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0064</td><td>Gefäß</td><td>Steinzeug</td><td>6</td><td></td></tr>
+        <tr><td>K2-K-0065</td><td>Gefäß</td><td>Steinzeug</td><td>3</td><td>Ja</td></tr>
+        <tr><td>K2-K-0066</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0067</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0068</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0069</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0070</td><td>Skulptur</td><td>Steinzeug</td><td>6</td><td>Ja</td></tr>
+        <tr><td>K2-K-0071</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0072</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0073</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0074</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0075</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0076</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0077</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0078</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0079</td><td>Gefäß</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0080</td><td>Skulptur</td><td>Steingut</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0081</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0082</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0083</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-K-0084</td><td>Gefäß</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0085</td><td>Skulptur</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0086</td><td>Skulptur</td><td>Steingut</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0087</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0088</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0089</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0090</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0091</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0092</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0093</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-K-0094</td><td>Skulptur</td><td>Steinzeug</td><td>1</td><td>Ja</td></tr>
+        <tr><td>K2-M-0010</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-M-0019</td><td>Gefäß</td><td>Steinzeug</td><td>3</td><td></td></tr>
+        <tr><td>K2-M-0021</td><td>Gefäß</td><td>Steinzeug</td><td>1</td><td></td></tr>
+        <tr><td>K2-M-0024</td><td>Gefäß</td><td>Steinzeug</td><td>2</td><td></td></tr>
+        <tr><td colspan="3"><strong>Summe</strong></td><td><strong>121</strong></td><td>40 Nummern</td></tr>
+      </tbody>
+    </table>
+        <h2>Was diese Mappe zeigt</h2>
+    <p>
+      Der Weg läuft vom Metall zum Stein, vom Stein zum Ton, vom Ton in ein Haus mit einer öffentlichen Tür.
+      Die Liste ist der Bestand dieses Hauses. 100 Generationen ist das nächste Kapitel und noch nicht diese Tür.
+    </p>
+    <p>
+      Eferding, 1. November 2026<br />Georg Kreinecker
+    </p>
+  </article>
+  <div class="seitenfuss"></div>
+</body>
+</html>
