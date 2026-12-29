@@ -12,6 +12,6 @@
 - Ristorante Antonio: Entwurf mit Kundenseite, Admin, Speisekarte, Galerie, Abholung, Tisch-QR, Feedback, Protokoll, Druck und WhatsApp.
 - Offizielle Nummer 07272 20656 ist Festnetz: Anrufen bleibt dort. WhatsApp geht nur an Team-Handys.
 - Tests 163 Dateien / 999 Tests grün. Build grün.
-- Session-Ende: alles gesichert und committed. Hash folgt nach dem Commit.
+- Session-Ende: alles gesichert und committed. Commit: **e6589010**. Noch nicht auf GitHub, damit der Entwurf nicht auf Vercel geht.
 
-**Session-Ende 29.12.26:** Ristorante Antonio Entwurf auf der APf. Noch nicht öffentlich.
+**Session-Ende 29.12.26:** Ristorante Antonio Entwurf auf der APf. Commit **e6589010**. Noch nicht öffentlich.
