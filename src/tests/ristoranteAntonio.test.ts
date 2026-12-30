@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ANTONIO, ANTONIO_ANGEBOTE_START, ANTONIO_BILDER, ANTONIO_FOTO_FOKUS, ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, ANTONIO_KARTE, ANTONIO_MARKETING, ANTONIO_OEFFENTLICHE_BASIS, antonioAngeboteSichtbar, antonioDruckArt, antonioDruckPfad, antonioFotoHatBild, antonioGastPfad, antonioGastQrDarfZeigen, antonioGerichtZeile, antonioHandyQrBasis, antonioHeute, antonioKundenseiteDarfZeigen, antonioPaechterQrUrl, antonioStandBrauchtSchutz, antonioVonAlltag, isAntonioPwaPath } from '../config/ristoranteAntonio'
+import { ANTONIO, ANTONIO_ANGEBOTE_START, ANTONIO_BILDER, ANTONIO_FOTO_FOKUS, ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, ANTONIO_HANDY_SEITE, ANTONIO_KARTE, ANTONIO_MARKETING, ANTONIO_OEFFENTLICHE_BASIS, antonioAngeboteSichtbar, antonioDruckArt, antonioDruckPfad, antonioFotoHatBild, antonioGastPfad, antonioGastQrDarfZeigen, antonioGeorgAdminQrUrl, antonioGeorgMitnehmenAdminQrUrl, antonioGeorgMitnehmenZeigenQrUrl, antonioGeorgZeigenQrUrl, antonioGerichtZeile, antonioHandyQrBasis, antonioHeute, antonioKundenseiteDarfZeigen, antonioOeffentlicheAppBereit, antonioPaechterQrUrl, antonioStandBrauchtSchutz, antonioVonAlltag, isAntonioAdminPwaPath, isAntonioPwaPath } from '../config/ristoranteAntonio'
 import {
   antonioStandDarfErstesSchreiben,
   antonioStandSchutzOk,
-} from '../../api/antonioStandShared.js'
+} from '../../api/_lib/antonioStandShared.js'
 import { ANTONIO_KUNDEN_QR_TEXT } from '../utils/antonioQr'
 import { antonioKundenseiteTeilUrl } from '../utils/antonioTeilen'
 import { PROJECT_ROUTES } from '../config/navigation'
@@ -81,9 +81,12 @@ import {
   ANTONIO_ADMIN_HANDY_KEY,
   ANTONIO_ADMIN_WER_KEY,
   ANTONIO_PROTOKOLL_KEY,
+  antonioAdminDarfTeamTat,
+  antonioAdminIstMac,
   antonioAlltagBegruessung,
   antonioTagesgruss,
   loadAntonioAdminWer,
+  loadAntonioAdminWerFuerTat,
   loadAntonioProtokoll,
   saveAntonioAdminHandy,
   saveAntonioAdminHandyAusQr,
@@ -288,6 +291,10 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(isAntonioPwaPath('/antonio')).toBe(true)
     expect(isAntonioPwaPath('/projects/ristorante-antonio/kunde')).toBe(true)
     expect(isAntonioPwaPath('/galerie')).toBe(false)
+    expect(isAntonioAdminPwaPath('/projects/ristorante-antonio/admin')).toBe(true)
+    expect(isAntonioAdminPwaPath('/projects/ristorante-antonio')).toBe(true)
+    expect(isAntonioAdminPwaPath('/antonio')).toBe(false)
+    expect(ANTONIO_HANDY_SEITE).toBe('/ristorante-antonio/handy.html')
     expect(antonioKundenseiteTeilUrl('http://192.168.0.31:5177')).toBe('http://192.168.0.31:5177/antonio')
     const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'manifest-ristorante-antonio.json'), 'utf8')) as {
       id?: string
@@ -301,7 +308,14 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'icon-512.png'))).toBe(true)
     const boot = fs.readFileSync(path.join(process.cwd(), 'public', 'boot', 'boot-manifest.js'), 'utf8')
     expect(boot).toContain('manifest-ristorante-antonio.json')
+    expect(boot).toContain('manifest-ristorante-antonio-admin.json')
     expect(boot).toContain('/antonio')
+    const adminManifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'manifest-ristorante-antonio-admin.json'), 'utf8')) as {
+      start_url?: string
+      short_name?: string
+    }
+    expect(adminManifest.start_url).toBe('/projects/ristorante-antonio/admin')
+    expect(adminManifest.short_name).toBe('Antonio')
     expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'handy.html'))).toBe(true)
     expect(fs.existsSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioMarketingPage.tsx'))).toBe(false)
   })
@@ -878,6 +892,11 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(admin).toContain("eintrag.id === 'heute' && wartendHeute.length > 0")
     expect(admin).toContain('AntonioAnrufKnopf')
     expect(admin).toContain('Löschen')
+    expect(admin).toContain('Am Mac arbeitet Georg. Bestätigen und Löschen gehen hier.')
+    expect(admin).toContain('antonioAdminDarfTeamTat')
+    expect(admin).not.toContain('Am Mac: Duli oder Toni antippen')
+    expect(admin).not.toContain('Ohne Duli oder Toni geht Löschen nicht')
+    expect(admin).toContain('antonio-wer-arbeitet')
     expect(admin).not.toContain('>Weg<')
     expect(admin).not.toContain('Nachrichten am Handy erlauben')
   })
@@ -1017,19 +1036,67 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(antonioPaechterVonHandy('0664 5576297', antonioStandardInhalt().team)?.name).toBe('Duli')
     expect(antonioPaechterVonHandy('+43 660 6650560', antonioStandardInhalt().team)?.name).toBe('Toni')
     expect(antonioPaechterVonHandy('0664 0000000', antonioStandardInhalt().team)).toBeNull()
-    expect(saveAntonioAdminHandy('0664 5576297')).toBe('Duli')
-    expect(loadAntonioAdminWer()).toBe('Duli')
+    expect(antonioAdminIstMac()).toBe(true)
+    expect(loadAntonioAdminWer()).toBe('')
+    expect(loadAntonioAdminWerFuerTat()).toBe('Georg')
+    expect(antonioAdminDarfTeamTat()).toBe(true)
     setAntonioAnfrageStatus('an-protokoll', 'bestaetigt')
     expect(loadAntonioProtokoll()[0]?.aktion).toBe('bestaetigt')
-    expect(loadAntonioProtokoll()[0]?.wer).toBe('Duli')
+    expect(loadAntonioProtokoll()[0]?.wer).toBe('Georg')
     expect(loadAntonioProtokoll()[0]?.werArt).toBe('team')
+    expect(saveAntonioAdminHandy('0664 5576297')).toBe('Duli')
+    expect(loadAntonioAdminWer()).toBe('Duli')
+    expect(loadAntonioAdminWerFuerTat()).toBe('Georg')
     localStorage.removeItem(ANTONIO_ADMIN_HANDY_KEY)
     expect(saveAntonioAdminHandyAusQr('?handy=paechter-toni')).toBe('Toni')
     expect(loadAntonioAdminWer()).toBe('Toni')
     expect(saveAntonioAdminHandyAusQr('?handy=fremd')).toBe('')
     removeAntonioAnfrage('an-protokoll')
     expect(loadAntonioAnfragen()).toHaveLength(0)
-    expect(loadAntonioProtokoll().some((e) => e.aktion === 'geloescht' && e.gastName === 'Georg')).toBe(true)
+    expect(loadAntonioProtokoll().some((e) => e.aktion === 'geloescht' && e.gastName === 'Georg' && e.wer === 'Georg')).toBe(true)
+    const alterUa = navigator.userAgent
+    try {
+      Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' })
+      localStorage.removeItem(ANTONIO_ADMIN_HANDY_KEY)
+      localStorage.removeItem(ANTONIO_ADMIN_WER_KEY)
+      expect(antonioAdminIstMac()).toBe(false)
+      expect(antonioAdminDarfTeamTat()).toBe(false)
+      expect(saveAntonioAdminHandy('0664 5576297')).toBe('Duli')
+      expect(loadAntonioAdminWerFuerTat()).toBe('Duli')
+    } finally {
+      Object.defineProperty(navigator, 'userAgent', { configurable: true, value: alterUa })
+    }
+    saveAntonioAnfrage({
+      id: 'an-thomas-probe',
+      erstellt: '2026-12-30T15:47:11.196Z',
+      name: 'Thomas Probe',
+      telefon: '06631046337',
+      tag: '2026-12-31',
+      uhrzeit: '18:30',
+      personen: '2',
+      notiz: '',
+      status: 'neu',
+    })
+    saveAntonioAnfrage({
+      id: 'an-georg-bleibt',
+      erstellt: '2026-12-29T17:38:30.745Z',
+      name: 'georg',
+      telefon: '06641046337',
+      tag: '2026-12-31',
+      uhrzeit: '12:30',
+      personen: '2',
+      notiz: '',
+      status: 'bestaetigt',
+    })
+    removeAntonioAnfrage('an-thomas-probe')
+    const nachLaden = loadAntonioAnfragen()
+    expect(nachLaden.some((a) => a.id === 'an-thomas-probe')).toBe(false)
+    expect(nachLaden.some((a) => a.name === 'Thomas Probe')).toBe(false)
+    expect(nachLaden).toHaveLength(1)
+    expect(nachLaden[0]?.name).toBe('georg')
+    expect(nachLaden[0]?.telefon).toBe('06641046337')
+    expect(nachLaden[0]?.uhrzeit).toBe('12:30')
+    expect(nachLaden[0]?.tag).toBe('2026-12-31')
     saveAntonioBestellung({
       id: 'ab-protokoll',
       erstellt: '2026-12-29T18:10:00.000Z',
@@ -1074,11 +1141,22 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(antonioAlltagBegruessung({ name: 'Toni', stunde: 12, wartend: 3, ruhetag: true })?.satz).toBe('Es warten noch 3 Bestätigungen.')
     const einstieg = fs.readFileSync(path.join(process.cwd(), 'public', 'ristorante-antonio-handbuch', '01-EINSTIEG.md'), 'utf8')
     expect(einstieg).toContain('Guten Tag, Duli')
+    expect(einstieg).toContain('Am Mac arbeitet Georg. Dort gehen Bestätigen und Löschen.')
     expect(admin).toContain('QR für')
     const handy = fs.readFileSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'handy.html'), 'utf8')
     expect(handy).toContain('qr-handy-duli.png')
     expect(handy).toContain('qr-handy-toni.png')
     expect(handy).toContain('Zum Home-Bildschirm')
+    expect(handy).toContain('Für Georg: unterwegs')
+    expect(handy).toContain('qr-handy-georg-admin-online.png')
+    expect(handy).toContain('qr-handy-georg-zeigen-online.png')
+    expect(handy).toContain('Für Georg: unterwegs')
+    expect(handy).not.toContain('Zu Hause')
+    expect(admin).toContain('Für Georg: auf Handy und iPad legen')
+    expect(admin).toContain('antonioGeorgMitnehmenAdminQrUrl')
+    expect(admin).toContain('antonioOeffentlicheAppBereit')
+    expect(admin).not.toContain('Zu Hause: QR Alltag')
+    expect(admin).toContain('ANTONIO_HANDY_SEITE')
     expect(handy).toContain('art=handbuch')
     expect(handy).toContain('gemeinsamen Stand')
     expect(admin).not.toContain('Bitte wählen')
@@ -1094,6 +1172,7 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(gaesteKapitel).toContain('Stammgast')
     expect(gaesteKapitel).toContain('Dankeschön an den Gast')
     expect(heuteKapitel).toContain('Dankeschön an den Gast')
+    expect(heuteKapitel).toContain('Am Mac arbeitet Georg. Bestätigen und Löschen gehen dort.')
     expect(admin).toContain("antonioDruckPfad('reservierungen', 'admin')")
     expect(admin).toContain("antonioDruckPfad('bestellungen', 'admin')")
     expect(admin).toContain("antonioDruckPfad('kunden', 'admin')")
@@ -1166,6 +1245,9 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(index).toContain('Musterseite Speisekarte und Angebote')
     const handyKapitel = fs.readFileSync(path.join(process.cwd(), 'public', 'ristorante-antonio-handbuch', '07-HANDY.md'), 'utf8')
     expect(handyKapitel).toContain('Zum Home-Bildschirm')
+    expect(handyKapitel).toContain('Für Georg: auf Handy und iPad legen')
+    expect(handyKapitel).toContain('QR zum Mitnehmen')
+    expect(handyKapitel).not.toContain('Zu Hause')
     expect(handyKapitel).toContain('QR Duli')
     expect(handyKapitel).toContain('QR Toni')
     expect(handyKapitel).toContain('echte Karte vor Ihnen liegt')
@@ -1323,6 +1405,19 @@ describe('Ristorante Antonio Entwurf', () => {
       'https://k2-galerie.vercel.app/projects/ristorante-antonio/admin?handy=paechter-duli',
     )
     expect(antonioPaechterQrUrl('paechter-duli', ANTONIO_OEFFENTLICHE_BASIS)).not.toContain('192.168.0.31')
+    expect(antonioGeorgAdminQrUrl('http://192.168.0.31:5177')).toBe(
+      'http://192.168.0.31:5177/projects/ristorante-antonio/admin',
+    )
+    expect(antonioGeorgZeigenQrUrl('http://192.168.0.31:5177')).toBe('http://192.168.0.31:5177/antonio?von=admin')
+    expect(antonioGeorgMitnehmenAdminQrUrl()).toBe(
+      'https://k2-galerie.vercel.app/projects/ristorante-antonio/admin',
+    )
+    expect(antonioGeorgMitnehmenZeigenQrUrl()).toBe('https://k2-galerie.vercel.app/antonio?von=admin')
+    expect(antonioGeorgMitnehmenAdminQrUrl()).not.toContain('192.168.0.31')
+    expect(antonioGeorgMitnehmenZeigenQrUrl()).toContain('/antonio?von=admin')
+    expect(antonioGeorgMitnehmenAdminQrUrl()).toContain('/projects/ristorante-antonio/admin')
+    expect(typeof antonioOeffentlicheAppBereit).toBe('function')
+    expect(antonioKundenseiteDarfZeigen('?von=admin', 'k2-galerie.vercel.app')).toBe(true)
     const tor = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'AntonioGastTor.tsx'), 'utf8')
     expect(tor).toContain('Noch nicht geöffnet')
     expect(tor).toContain('antonioKundenseiteDarfZeigen')
@@ -1331,6 +1426,13 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(handy).toContain('qr-handy-toni-online.png')
     expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'qr-handy-duli-online.png'))).toBe(true)
     expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'qr-handy-toni-online.png'))).toBe(true)
+    expect(handy).toContain('qr-handy-georg-admin-online.png')
+    expect(handy).toContain('qr-handy-georg-zeigen-online.png')
+    expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'qr-handy-georg-admin-online.png'))).toBe(true)
+    expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'qr-handy-georg-zeigen-online.png'))).toBe(true)
+    expect(handy).toContain('Noch nicht scannen')
+    expect(handy).toContain('/api/antonio-stand')
+    expect(handy).not.toContain('href="https://k2-galerie.vercel.app')
   })
 
   it('schützt Schreiben und Lesen online und lässt den ersten Handy-Stand nicht den leeren Blob füllen', () => {

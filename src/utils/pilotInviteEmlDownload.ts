@@ -1,5 +1,5 @@
-import { buildPilotInviteEmailHtml } from '../../api/pilotInviteEmailHtml.js'
-import { buildPilotInviteEmailPlainText } from '../../api/pilotInviteEmailBody.js'
+import { buildPilotInviteEmailHtml } from '../../api/_lib/pilotInviteEmailHtml.js'
+import { buildPilotInviteEmailPlainText } from '../../api/_lib/pilotInviteEmailBody.js'
 
 /**
  * .eml herunterladen: Apple Mail / viele Clients öffnen multipart/alternative mit HTML wie die Resend-Mail.

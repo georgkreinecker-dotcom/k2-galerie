@@ -8,7 +8,7 @@
  */
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
-import { persistLicenceFromCheckoutSession } from '../api/persistLicenceFromCheckoutSession.js'
+import { persistLicenceFromCheckoutSession } from '../api/_lib/persistLicenceFromCheckoutSession.js'
 
 const days = Math.max(1, Number(process.env.HEAL_DAYS || 14) || 14)
 const dryRun = process.env.DRY_RUN === '1' || process.env.DRY_RUN === 'true'

@@ -11,7 +11,7 @@ import Stripe from 'stripe'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { STRIPE_API_PATHS } from '../api/stripeLicenceChainConstants.js'
+import { STRIPE_API_PATHS } from '../api/_lib/stripeLicenceChainConstants.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(__dirname, '..')

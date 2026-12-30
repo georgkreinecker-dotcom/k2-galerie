@@ -3,6 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Antonio" />
+  <meta name="theme-color" content="#1a120e" />
+  <link rel="apple-touch-icon" href="/ristorante-antonio/icon-192.png" />
+  <link rel="manifest" href="/manifest-ristorante-antonio-admin.json" />
   <title>Ristorante Antonio · Aufs Handy</title>
   <style>
     body {
@@ -39,15 +44,39 @@
     .karte span { display: block; margin-top: 0.25rem; color: #5c5650; font-size: 0.88rem; }
     img { width: min(100%, 240px); height: auto; margin-top: 0.7rem; background: #fffaf4; }
     .fuss { margin-top: 1.2rem; color: #cbb8a4; font-size: 0.82rem; text-align: center; }
+    .warten { display: none; }
     .zu { display: none; }
-    body.online .nur-lokal { display: none; }
-    body.online .zu { display: block; }
+    body.mitnehmen-warten .warten { display: block; }
+    body.mitnehmen-warten .qr-mitnehmen { display: none; }
     @media (max-width: 640px) { .karten { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
+<body class="mitnehmen-warten">
   <main>
-    <h1>Aufs Handy</h1>
+    <h1>Aufs Handy und iPad</h1>
+    <p>Die App auf den Home-Bildschirm legen. Mitnehmen und zeigen. Die Kundenseite bleibt für Gäste zu.</p>
+
+    <h2>Für Georg: unterwegs</h2>
+    <p class="warten">Noch nicht scannen. Die öffentliche Adresse öffnet gerade noch die K2-Seite. Die QR zum Mitnehmen gelten erst, wenn Antonio online ist.</p>
+    <ol class="qr-mitnehmen">
+      <li>QR Mitnehmen Alltag scannen. Alltag-Schlüssel eintragen.</li>
+      <li>Teilen, Zum Home-Bildschirm, Hinzufügen. Dasselbe auf dem iPad.</li>
+      <li>Zum Zeigen: QR Mitnehmen zeigen. Gäste ohne diesen Weg sehen: Noch nicht geöffnet.</li>
+    </ol>
+    <div class="karten qr-mitnehmen">
+      <div class="karte">
+        <strong>Georg · Mitnehmen</strong>
+        <span>Öffentliche Adresse. Alltag unterwegs.</span>
+        <img src="/ristorante-antonio/qr-handy-georg-admin-online.png" alt="QR Mitnehmen Alltag für Georg" />
+      </div>
+      <div class="karte">
+        <strong>Georg · Mitnehmen zeigen</strong>
+        <span>Kundenseite unterwegs zeigen. Gäste sehen die Sperre.</span>
+        <img src="/ristorante-antonio/qr-handy-georg-zeigen-online.png" alt="QR Mitnehmen Kundenseite zeigen" />
+      </div>
+    </div>
+
+    <h2>Duli und Toni</h2>
     <p>Duli und Toni holen die App aufs eigene Handy. Sie tragen die fehlenden Angaben selbst ein. Die Kundenseite bleibt zu.</p>
     <h2>So geht es</h2>
     <ol class="nur-lokal">
@@ -88,12 +117,24 @@
     (function () {
       var h = String(location.hostname || '').toLowerCase()
       var lokal = !h || h === 'localhost' || h === '127.0.0.1' || h.indexOf('192.168.') === 0 || h.indexOf('10.') === 0
-      if (lokal) return
-      document.body.className = 'online'
       var duli = document.querySelector('.qr-duli')
       var toni = document.querySelector('.qr-toni')
-      if (duli) duli.src = '/ristorante-antonio/qr-handy-duli-online.png'
-      if (toni) toni.src = '/ristorante-antonio/qr-handy-toni-online.png'
+      if (!lokal) {
+        document.body.className = (document.body.className + ' online').trim()
+        if (duli) duli.src = '/ristorante-antonio/qr-handy-duli-online.png'
+        if (toni) toni.src = '/ristorante-antonio/qr-handy-toni-online.png'
+        var lokalBloecke = document.querySelectorAll('.nur-lokal')
+        for (var i = 0; i < lokalBloecke.length; i++) lokalBloecke[i].style.display = 'none'
+        var zuBloecke = document.querySelectorAll('.zu')
+        for (var j = 0; j < zuBloecke.length; j++) zuBloecke[j].style.display = 'block'
+      } else {
+        var zuLokal = document.querySelectorAll('.zu')
+        for (var k = 0; k < zuLokal.length; k++) zuLokal[k].style.display = 'none'
+      }
+      var standUrl = lokal ? 'https://k2-galerie.vercel.app/api/antonio-stand' : '/api/antonio-stand'
+      fetch(standUrl, { cache: 'no-store' }).then(function (antwort) {
+        if (antwort.status !== 404) document.body.classList.remove('mitnehmen-warten')
+      }).catch(function () {})
     })()
   </script>
 </body>

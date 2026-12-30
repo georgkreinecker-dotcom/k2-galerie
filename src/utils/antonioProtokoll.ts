@@ -137,6 +137,25 @@ export function loadAntonioAdminWer(): string {
   }
 }
 
+/** Mac und Rechner: kein iPhone, iPad, Android. */
+export function antonioAdminIstMac(): boolean {
+  if (typeof navigator === 'undefined') return true
+  return !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+}
+
+/**
+ * Wer die Tat im Protokoll steht.
+ * Handy: Duli oder Toni. Mac: Georg, auch ohne deren Handy.
+ */
+export function loadAntonioAdminWerFuerTat(): string {
+  if (antonioAdminIstMac()) return 'Georg'
+  return loadAntonioAdminWer()
+}
+
+export function antonioAdminDarfTeamTat(): boolean {
+  return Boolean(loadAntonioAdminWerFuerTat())
+}
+
 export type AntonioAlltagBegruessung = {
   titel: string
   satz: string
@@ -194,7 +213,7 @@ export function merkeAntonioProtokoll(eingabe: {
 }): AntonioProtokollEintrag | null {
   const gastName = eingabe.gastName.trim()
   if (!gastName) return null
-  const wer = (eingabe.wer ?? (eingabe.werArt === 'gast' ? gastName : loadAntonioAdminWer())).trim()
+  const wer = (eingabe.wer ?? (eingabe.werArt === 'gast' ? gastName : loadAntonioAdminWerFuerTat())).trim()
   if (eingabe.werArt === 'team' && !wer) return null
   const eintrag: AntonioProtokollEintrag = {
     id: `pr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,

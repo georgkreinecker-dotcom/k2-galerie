@@ -6,7 +6,7 @@
  * Optional: TESTUSER_ANMELDUNG_TO_EMAIL (Standard: info@kgm.at)
  * Origin-Schutz: PILOT_INVITE_ALLOWED_ORIGINS + gleiche Logik wie send-pilot-invite
  */
-import { getPilotInviteRequestOrigin, isPilotInviteAllowedOrigin, isValidPilotInviteEmail } from './pilotInviteShared.js'
+import { getPilotInviteRequestOrigin, isPilotInviteAllowedOrigin, isValidPilotInviteEmail } from '../pilotInviteShared.js'
 
 const DEFAULT_TO = 'info@kgm.at'
 

@@ -24,6 +24,15 @@ export function isAntonioPwaPath(pathname: string): boolean {
   return p === RISTORANTE_ANTONIO_ROUTE || pathname.startsWith(`${RISTORANTE_ANTONIO_ROUTE}/`)
 }
 
+/** Alltag auf dem Home-Bildschirm: Icon öffnet den Admin, nicht die geschlossene Kundenseite. */
+export function isAntonioAdminPwaPath(pathname: string): boolean {
+  const p = (pathname || '/').replace(/\/$/, '') || '/'
+  return p === RISTORANTE_ANTONIO_ROUTE || p === RISTORANTE_ANTONIO_ADMIN
+}
+
+/** Statische Seite zum Aufs-Handy-Legen. Relativ, gleiche Origin. */
+export const ANTONIO_HANDY_SEITE = '/ristorante-antonio/handy.html' as const
+
 /** Alltag öffnet Gastseiten mit diesem Merkmal. Gäste ohne Merkmal sehen keinen Alltag-Weg. */
 export const ANTONIO_VON_ALLTAG = 'admin' as const
 
@@ -102,6 +111,40 @@ export function antonioHandyQrBasis(
 
 export function antonioPaechterQrUrl(personId: string, basis = antonioHandyQrBasis()): string {
   return `${basis}${RISTORANTE_ANTONIO_ADMIN}?${ANTONIO_HANDY_QUERY}=${encodeURIComponent(personId)}`
+}
+
+/** Georg: Alltag auf Handy und iPad. Lokal LAN, online öffentliche Adresse. */
+export function antonioGeorgAdminQrUrl(basis = antonioHandyQrBasis()): string {
+  return `${basis}${RISTORANTE_ANTONIO_ADMIN}`
+}
+
+/** Georg: Kundenseite zum Zeigen, mit Alltag-Merkmal. Gäste ohne Merkmal sehen weiter die Sperre. */
+export function antonioGeorgZeigenQrUrl(basis = antonioHandyQrBasis()): string {
+  return `${basis}${antonioGastPfad(RISTORANTE_ANTONIO_APP, true)}`
+}
+
+/** Mitnehmen ohne Mac: immer die öffentliche Adresse, nie die LAN-IP. */
+export function antonioGeorgMitnehmenAdminQrUrl(): string {
+  return antonioGeorgAdminQrUrl(ANTONIO_OEFFENTLICHE_BASIS)
+}
+
+export function antonioGeorgMitnehmenZeigenQrUrl(): string {
+  return antonioGeorgZeigenQrUrl(ANTONIO_OEFFENTLICHE_BASIS)
+}
+
+/**
+ * Unterwegs nur, wenn die öffentliche App wirklich Antonio ist.
+ * 404 oder Netzfehler = alter Stand, Scan würde die K2-Seite öffnen.
+ */
+export async function antonioOeffentlicheAppBereit(
+  basis = ANTONIO_OEFFENTLICHE_BASIS,
+): Promise<boolean> {
+  try {
+    const antwort = await fetch(`${basis}/api/antonio-stand`, { cache: 'no-store' })
+    return antwort.status !== 404
+  } catch {
+    return false
+  }
 }
 
 export function antonioPaechterQrBild(personId: string): string {

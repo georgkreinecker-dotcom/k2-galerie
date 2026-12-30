@@ -3,7 +3,7 @@
  * Prüft nach Testkäufen: Supabase licences via GET /api/licence-data (Production).
  * Erwartung: mindestens eine Galerie-Lizenz (basic/pro/vk2) und eine K2-Familie-Lizenz.
  */
-import { getStripeWebhookUrlProduction, STRIPE_API_PATHS } from '../api/stripeLicenceChainConstants.js'
+import { getStripeWebhookUrlProduction, STRIPE_API_PATHS } from '../api/_lib/stripeLicenceChainConstants.js'
 
 const ORIGIN = process.env.LICENCE_DATA_ORIGIN || 'https://k2-galerie.vercel.app'
 const GALERIE_TYPES = new Set(['basic', 'pro', 'vk2', 'proplus', 'propplus', 'excellent'])

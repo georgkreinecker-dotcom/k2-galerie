@@ -4,19 +4,19 @@ import {
   STRIPE_LICENCE_PRODUCTION_HOST,
   STRIPE_WEBHOOK_PATH,
   getStripeWebhookUrlProduction,
-} from '../../api/stripeLicenceChainConstants.js'
+} from '../../api/_lib/stripeLicenceChainConstants.js'
 import { K2_FAMILIE_LIZENZPREISE, LIZENZPREISE } from '../config/licencePricing'
 import {
   STRIPE_CHECKOUT_LICENCE_TYPES,
   STRIPE_FAMILIE_CHECKOUT_TYPES,
   STRIPE_FAMILIE_LICENCE_PRICE_CENTS,
   STRIPE_LICENCE_PRICE_CENTS,
-} from '../../api/stripePriceCents.js'
+} from '../../api/_lib/stripePriceCents.js'
 import {
   buildRenewalGutschriftInsert,
   buildRenewalPaymentRow,
   isSubscriptionRenewalInvoice,
-} from '../../api/stripeInvoiceRenewalShared.js'
+} from '../../api/_lib/stripeInvoiceRenewalShared.js'
 import {
   buildAdminUrlForLicence,
   buildGalerieUrl,
@@ -27,11 +27,11 @@ import {
   parseK2GalerieTenantIdFromGalerieUrl,
   resolveCheckoutLicenceType,
   rowsFromCheckoutSession,
-} from '../../api/stripeWebhookLicenceShared.js'
+} from '../../api/_lib/stripeWebhookLicenceShared.js'
 import {
   productLineFromLicenceType,
   productLineFromStripeSession,
-} from '../../api/lizenzProductLineShared.js'
+} from '../../api/_lib/lizenzProductLineShared.js'
 import {
   normalizeProductLine,
   normalizeProductLineFromApi,
@@ -43,7 +43,7 @@ import {
   generateFamilieTenantId,
   generateTenantId,
   resolveGalleryOrVk2ProductLineForCheckout,
-} from '../../api/createCheckoutShared.js'
+} from '../../api/_lib/createCheckoutShared.js'
 
 describe('Stripe Lizenz – Kette: Konstanten = eine Quelle (bombensicher)', () => {
   it('Production-Webhook-URL und Pfade stabil (Doku/Stripe Dashboard)', () => {

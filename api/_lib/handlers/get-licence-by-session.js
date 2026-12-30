@@ -18,9 +18,9 @@ import {
   buildAdminUrlForLicence,
   parseFamilieTenantIdFromGalerieUrl,
   parseK2GalerieTenantIdFromGalerieUrl,
-} from './stripeWebhookLicenceShared.js'
-import { productLineFromLicenceType } from './lizenzProductLineShared.js'
-import { persistLicenceFromCheckoutSession } from './persistLicenceFromCheckoutSession.js'
+} from '../stripeWebhookLicenceShared.js'
+import { productLineFromLicenceType } from '../lizenzProductLineShared.js'
+import { persistLicenceFromCheckoutSession } from '../persistLicenceFromCheckoutSession.js'
 
 function resolveBaseUrl() {
   return process.env.VERCEL_URL

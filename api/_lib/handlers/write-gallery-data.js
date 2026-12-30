@@ -8,7 +8,7 @@
  * Chunks werden unter upload/{tenantId}/{uploadId}/{chunkIndex}.json gespeichert; bei isLast werden sie gelesen, zusammengeführt und einmal in gallery-data.json geschrieben.
  */
 import { put, get, list, del } from '@vercel/blob'
-import { LEGACY_TENANTS, sanitizeArtworksForNonLegacyTenant } from './sanitizeNonLegacyTenantArtworks.js'
+import { LEGACY_TENANTS, sanitizeArtworksForNonLegacyTenant } from '../sanitizeNonLegacyTenantArtworks.js'
 
 const REPO_OWNER = 'georgkreinecker-dotcom'
 const REPO_NAME = 'k2-galerie'

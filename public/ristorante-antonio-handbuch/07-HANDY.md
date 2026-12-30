@@ -2,6 +2,18 @@
 
 Duli und Toni bekommen die App aufs eigene Handy. Sie tragen die fehlenden Angaben selbst ein und lernen so den Alltag. Die Kundenseite bleibt zu.
 
+## Für Georg: auf Handy und iPad legen
+
+Georg legt die App aufs Handy und aufs iPad. Dann kann er sie mitnehmen und zeigen.¹
+
+Dafür gelten die QR zum Mitnehmen. Sie öffnen die öffentliche Antonio-App. Zuerst den QR Mitnehmen Alltag scannen. Dann Teilen und Zum Home-Bildschirm. Hinzufügen. Dasselbe auf dem iPad.
+
+Zum Zeigen den QR Mitnehmen zeigen scannen. Im Alltag geht auch Kundenseite ansehen. Gäste ohne diesen Weg sehen: Noch nicht geöffnet.
+
+Solange die öffentliche Adresse noch die K2-Seite öffnet, diese QR nicht scannen. Dann ist Antonio noch nicht online.
+
+Die Seite Aufs Handy liegt im Alltag unter Aufs Handy.
+
 ## Bis zum Online-Schritt
 
 Der Rechner muss an sein. Handy und Rechner im gleichen WLAN. Dann den eigenen QR scannen.¹
@@ -59,7 +71,7 @@ Georg zeigt den QR, den Alltag-Schlüssel und die Anleitung. Er sieht denselben 
 
 ## Fußnoten
 
-¹ QR fürs Handy im Entwurf: gleiches WLAN wie der Rechner, auf dem der Entwurf läuft.
+¹ QR für Georg zum Mitnehmen: öffentliche Adresse. Duli und Toni im Entwurf: gleiches WLAN wie der Rechner, auf dem der Entwurf läuft.
 
 ² Alltag-Schlüssel: einfacher Schutz für Duli und Toni. Kein Galerie-Passwort.
 

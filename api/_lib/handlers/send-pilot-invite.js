@@ -8,7 +8,7 @@
  */
 import crypto from 'crypto'
 import { createClient } from '@supabase/supabase-js'
-import { buildPilotInviteEmailPlainText } from './pilotInviteEmailBody.js'
+import { buildPilotInviteEmailPlainText } from '../pilotInviteEmailBody.js'
 import {
   signPilotInviteToken,
   getPilotInviteRequestOrigin,
@@ -17,7 +17,7 @@ import {
   getPilotInviteLinkBaseUrl,
   sendPilotInviteViaResend,
   trimPilotInviteSecret,
-} from './pilotInviteShared.js'
+} from '../pilotInviteShared.js'
 
 /**
  * Einzeiliger Kurzlink https://…/p/i/32hex statt ?t=JWT (Symbolwesen / lesbare Mail).

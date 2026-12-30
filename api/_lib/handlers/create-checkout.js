@@ -5,7 +5,7 @@
  *
  * Umgebungsvariablen (Vercel): STRIPE_SECRET_KEY, VERCEL_URL (oder NEXT_PUBLIC_APP_URL) für Success/Cancel-URLs
  */
-import { createStripeCheckoutSession } from './createCheckoutShared.js'
+import { createStripeCheckoutSession } from '../createCheckoutShared.js'
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')

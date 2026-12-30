@@ -1,7 +1,7 @@
 import crypto from 'crypto'
 import { describe, it, expect, vi } from 'vitest'
-import { buildPilotInviteEmailPlainText } from '../../api/pilotInviteEmailBody.js'
-import { buildPilotInviteEmailHtml } from '../../api/pilotInviteEmailHtml.js'
+import { buildPilotInviteEmailPlainText } from '../../api/_lib/pilotInviteEmailBody.js'
+import { buildPilotInviteEmailHtml } from '../../api/_lib/pilotInviteEmailHtml.js'
 import {
   buildPilotEinladungUrl,
   buildPilotEinladungUrlQuery,
@@ -11,7 +11,7 @@ import {
   signPilotInviteToken,
   verifyPilotInviteToken,
   verifyPilotInviteTokenWithReason,
-} from '../../api/pilotInviteShared.js'
+} from '../../api/_lib/pilotInviteShared.js'
 
 describe('pilotInviteShared – Testpilot-API Origin', () => {
   it('getPilotInviteRequestOrigin nutzt Origin-Header', () => {

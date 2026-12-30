@@ -12,7 +12,7 @@ Online zuerst den Alltag-Schlüssel eintragen. Den gibt Georg. Lokal und im WLAN
 
 Nach dem Scan merkt sich das Handy, wer arbeitet. Oben steht eine Begrüßung, zum Beispiel Guten Tag, Duli. Darunter steht Dieses Handy: Duli oder Dieses Handy: Toni.
 
-Ohne erkanntes Handy können Sie nicht bestätigen und nicht löschen.
+Am Handy ohne erkanntes Handy können Duli und Toni nicht bestätigen und nicht löschen. Am Mac arbeitet Georg. Dort gehen Bestätigen und Löschen.
 
 ## Die fünf Knöpfe
 
@@ -28,7 +28,7 @@ Nach jeder Änderung oben oder unten auf Speichern tippen. Speisekarte, Fotos, Z
 
 ## Was der Gast sieht
 
-Die Kundenseite bleibt Entwurf. Öffentlich sehen Gäste: Noch nicht geöffnet. Am Mac und im WLAN kann Georg die Kundenseite zum Prüfen öffnen. Alltag und dieses Handbuch sieht der Gast nicht.
+Die Kundenseite bleibt Entwurf. Öffentlich sehen Gäste: Noch nicht geöffnet. Am Mac und im WLAN kann Georg die Kundenseite zum Prüfen öffnen. Auf Handy und iPad nimmt er denselben Zeige-Weg. Alltag und dieses Handbuch sieht der Gast nicht.
 
 Von der Kundenseite kommen Sie mit Zurück zu Admin wieder in den Alltag.
 

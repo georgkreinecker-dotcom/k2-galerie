@@ -21,6 +21,6 @@ Einen Tag antippen. Die Zahl zeigt, wie viele Tische an dem Tag kommen. Mittwoch
 - Löschen: der Eintrag ist weg. Das Protokoll bleibt unter Gäste.
 - Nach dem Besuch: Dankeschön an den Gast. Nur per Klick, nur an eine Handy-Nummer.
 
-Ohne erkanntes Handy gehen diese Knöpfe nicht.
+Am Mac arbeitet Georg. Bestätigen und Löschen gehen dort. Am Handy gehen diese Knöpfe erst nach dem eigenen QR von Duli oder Toni.
 
 Reservierungen lassen sich mit Drucken / PDF ausgeben.

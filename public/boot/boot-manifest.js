@@ -20,6 +20,12 @@
       (p === '/antonio' ||
         p === '/antonio/' ||
         p.indexOf('/projects/ristorante-antonio') === 0)
+    var antonioAdmin =
+      antonio &&
+      (p === '/projects/ristorante-antonio' ||
+        p === '/projects/ristorante-antonio/' ||
+        p === '/projects/ristorante-antonio/admin' ||
+        p === '/projects/ristorante-antonio/admin/')
     var m = document.createElement('link')
     m.rel = 'manifest'
     m.href = familie
@@ -27,7 +33,9 @@
       : apf
         ? '/manifest-apf.json'
         : antonio
-          ? '/manifest-ristorante-antonio.json'
+          ? (antonioAdmin
+              ? '/manifest-ristorante-antonio-admin.json'
+              : '/manifest-ristorante-antonio.json')
           : '/manifest.json'
     document.head.appendChild(m)
     if (!familie && !apf && !antonio) return

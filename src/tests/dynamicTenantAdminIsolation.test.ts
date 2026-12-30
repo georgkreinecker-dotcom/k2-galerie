@@ -6,10 +6,10 @@ describe('Dynamischer Lizenznehmer-Admin – keine K2-LocalStorage-Daten', () =>
   const tenantContextSource = readFileSync(join(process.cwd(), 'src/context/TenantContext.tsx'), 'utf8')
   const source = readFileSync(join(process.cwd(), 'components/ScreenshotExportAdmin.tsx'), 'utf8')
   const tenantGallerySource = readFileSync(join(process.cwd(), 'src/pages/GalerieTenantPage.tsx'), 'utf8')
-  const apiGalleryDataSource = readFileSync(join(process.cwd(), 'api/gallery-data.js'), 'utf8')
-  const apiGalleryDataGetSource = readFileSync(join(process.cwd(), 'api/gallery-data-get.js'), 'utf8')
-  const apiWriteGalleryDataSource = readFileSync(join(process.cwd(), 'api/write-gallery-data.js'), 'utf8')
-  const apiSanitizeNonLegacySource = readFileSync(join(process.cwd(), 'api/sanitizeNonLegacyTenantArtworks.js'), 'utf8')
+  const apiGalleryDataSource = readFileSync(join(process.cwd(), 'api/_lib/handlers/gallery-data.js'), 'utf8')
+  const apiGalleryDataGetSource = readFileSync(join(process.cwd(), 'api/_lib/handlers/gallery-data-get.js'), 'utf8')
+  const apiWriteGalleryDataSource = readFileSync(join(process.cwd(), 'api/_lib/handlers/write-gallery-data.js'), 'utf8')
+  const apiSanitizeNonLegacySource = readFileSync(join(process.cwd(), 'api/_lib/sanitizeNonLegacyTenantArtworks.js'), 'utf8')
 
   it('setzt dynamicTenantId im Kontext auch auf DevView und Projekt-K2-Galerie (nicht nur /admin)', () => {
     expect(tenantContextSource).toContain('resolveDynamicTenantIdFromLocation')
@@ -133,7 +133,7 @@ describe('Dynamischer Lizenznehmer-Admin – keine K2-LocalStorage-Daten', () =>
   })
 
   it('filtert K2-Produktions-Werke auf dem Server für Lizenz-Mandanten (Sanitize, kein harter Bulk-Stop mehr)', () => {
-    expect(apiWriteGalleryDataSource).toContain("from './sanitizeNonLegacyTenantArtworks.js'")
+    expect(apiWriteGalleryDataSource).toContain("from '../sanitizeNonLegacyTenantArtworks.js'")
     expect(apiSanitizeNonLegacySource).toContain('export function sanitizeArtworksForNonLegacyTenant')
     expect(apiWriteGalleryDataSource).not.toContain('rejectK2StyleBulkForNonLegacyTenant')
     expect(apiWriteGalleryDataSource).toContain('merged.artworks = sanitizeArtworksForNonLegacyTenant(tenantId, allArtworks)')

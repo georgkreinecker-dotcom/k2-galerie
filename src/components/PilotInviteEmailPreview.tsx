@@ -3,7 +3,7 @@
  * Kein zweites React-Layout mehr – was du siehst, ist was rausgeht.
  */
 import type { ReactElement } from 'react'
-import { buildPilotInviteEmailHtml } from '../../api/pilotInviteEmailHtml.js'
+import { buildPilotInviteEmailHtml } from '../../api/_lib/pilotInviteEmailHtml.js'
 
 export type PilotInviteEmailPreviewProps = {
   inviteUrl: string

@@ -1,4 +1,4 @@
-import { productLineFromLicenceType } from '../../api/lizenzProductLineShared.js'
+import { productLineFromLicenceType } from '../../api/_lib/lizenzProductLineShared.js'
 
 export type LizenzProductLine = 'k2_galerie' | 'k2_familie' | 'vk2'
 

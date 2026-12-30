@@ -12,7 +12,7 @@ import {
   antonioStandIstHochbringen,
   antonioStandPaketNorm,
   antonioStandSchutzOk,
-} from './antonioStandShared.js'
+} from './_lib/antonioStandShared.js'
 
 async function leseBlobJson() {
   const result = await get(ANTONIO_STAND_BLOB, { access: 'public' })

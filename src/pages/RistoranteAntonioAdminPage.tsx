@@ -12,9 +12,13 @@ import {
   ANTONIO_FOTO_SLOTS,
   ANTONIO_MARKETING,
   ANTONIO_SOCIAL_FOTO,
+  ANTONIO_HANDY_SEITE,
   ANTONIO_SONDERTAG_ARTEN,
   RISTORANTE_ANTONIO_KUNDE,
   antonioGastPfad,
+  antonioGeorgMitnehmenAdminQrUrl,
+  antonioGeorgMitnehmenZeigenQrUrl,
+  antonioOeffentlicheAppBereit,
   antonioPaechterQrUrl,
   antonioDatumKurz,
   antonioDruckPfad,
@@ -97,6 +101,8 @@ import {
 } from '../utils/antonioAdminEingang'
 import {
   ANTONIO_PROTOKOLL_EVENT,
+  antonioAdminDarfTeamTat,
+  antonioAdminIstMac,
   antonioAlltagBegruessung,
   antonioProtokollFuer,
   antonioProtokollZeile,
@@ -207,6 +213,8 @@ export default function RistoranteAntonioAdminPage() {
   const [adminHandy, setAdminHandy] = useState(() => loadAntonioAdminHandy())
   const [handyEingabe, setHandyEingabe] = useState('')
   const [paechterQr, setPaechterQr] = useState<Record<string, string>>({})
+  const [georgQr, setGeorgQr] = useState({ admin: '', zeigen: '', mitnehmenAdmin: '', mitnehmenZeigen: '' })
+  const [mitnehmenBereit, setMitnehmenBereit] = useState(false)
   const [protokoll, setProtokoll] = useState<AntonioProtokollEintrag[]>(() => loadAntonioProtokoll())
   const [kalenderJahr, setKalenderJahr] = useState(() => new Date().getFullYear())
   const [kalenderMonat, setKalenderMonat] = useState(() => new Date().getMonth())
@@ -243,6 +251,25 @@ export default function RistoranteAntonioAdminPage() {
       aktiv = false
     }
   }, [inhalt.team])
+
+  useEffect(() => {
+    let aktiv = true
+    const qrOpt = { width: 220, margin: 1, color: { dark: '#1a120e', light: '#fffaf4' } }
+    void antonioOeffentlicheAppBereit().then((bereit) => {
+      if (aktiv) setMitnehmenBereit(bereit)
+    })
+    void Promise.all([
+      QRCode.toDataURL(antonioGeorgMitnehmenAdminQrUrl(), qrOpt),
+      QRCode.toDataURL(antonioGeorgMitnehmenZeigenQrUrl(), qrOpt),
+    ]).then(([mitnehmenAdmin, mitnehmenZeigen]) => {
+      if (aktiv) setGeorgQr({ admin: '', zeigen: '', mitnehmenAdmin, mitnehmenZeigen })
+    }).catch(() => {
+      if (aktiv) setGeorgQr({ admin: '', zeigen: '', mitnehmenAdmin: '', mitnehmenZeigen: '' })
+    })
+    return () => {
+      aktiv = false
+    }
+  }, [])
 
   useEffect(() => {
     let aktiv = true
@@ -347,10 +374,27 @@ export default function RistoranteAntonioAdminPage() {
     inhaltDirty.current = true
   }, [inhalt])
 
+  function merkePaechterHandy(telefon: string): boolean {
+    const name = saveAntonioAdminHandy(telefon)
+    if (!name) {
+      setFehler('Diese Nummer gehört nicht zu Duli oder Toni.')
+      return false
+    }
+    setAdminHandy(loadAntonioAdminHandy())
+    setAdminWer(name)
+    setHandyEingabe('')
+    setFehler('')
+    setStatus(`Dieses Handy: ${name}`)
+    return true
+  }
+
   function teamBereit(): boolean {
-    if (adminWer.trim()) return true
-    setFehler('Zuerst den eigenen QR scannen.')
+    if (antonioAdminDarfTeamTat()) return true
+    setFehler('Zuerst den eigenen QR scannen. Ohne erkanntes Handy geht Löschen nicht.')
     setBereich('heute')
+    window.setTimeout(() => {
+      document.getElementById('antonio-wer-arbeitet')?.scrollIntoView({ block: 'start' })
+    }, 0)
     return false
   }
 
@@ -460,7 +504,7 @@ export default function RistoranteAntonioAdminPage() {
   const heuteStand = useMemo(() => antonioHeute(new Date(), inhalt), [inhalt])
   const begruessung = useMemo(
     () => antonioAlltagBegruessung({
-      name: adminWer,
+      name: antonioAdminIstMac() ? 'Georg' : adminWer,
       ruhetag: heuteStand.ruhetag,
       wartend: wartend.length,
     }),
@@ -641,6 +685,11 @@ export default function RistoranteAntonioAdminPage() {
         .antonio-paechter-qr { margin-top: 0.65rem; text-align: center; }
         .antonio-paechter-qr span { display: block; color: #5c5650; font-size: 0.82rem; }
         .antonio-paechter-qr img { width: min(100%, 180px); height: auto; margin-top: 0.45rem; }
+        .antonio-georg-qr { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.7rem; margin-top: 0.75rem; }
+        .antonio-georg-qr figure { margin: 0; text-align: center; background: #fff; border: 1px solid #e4d3c2; border-radius: 14px; padding: 0.7rem 0.6rem 0.85rem; }
+        .antonio-georg-qr img { width: min(100%, 180px); height: auto; }
+        .antonio-georg-qr figcaption { margin-top: 0.4rem; color: #5c5650; font-size: 0.82rem; line-height: 1.4; }
+        .antonio-georg-qr strong { display: block; color: #1c1a18; font-size: 0.95rem; }
         .antonio-protokoll-kurz { margin-top: 0.55rem; }
         .antonio-protokoll-kurz p { margin: 0.15rem 0; color: #5c5650; font-size: 0.82rem; }
         .antonio-druck-zeile { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.45rem 0 0.2rem; }
@@ -750,15 +799,42 @@ export default function RistoranteAntonioAdminPage() {
         ) : null}
         <p className="antonio-admin-hinweis">Ein Einstieg für den Alltag. Entwurf, noch nicht öffentlich. Speisekarte, Fotos, Zeiten und Stammdaten liegen im gemeinsamen Stand. Reservierung und Bestellung bleiben auf diesem Gerät. Telefonnummer ist der Gast. Anrufen oder WhatsApp.</p>
         <section className="antonio-admin-karte">
-          <h2>Aufs Handy</h2>
-          <p className="antonio-admin-hinweis">Duli und Toni holen die App aufs eigene Handy und scannen den eigenen QR. Die Kundenseite bleibt zu. Online ist der Alltag geschützt. Bis dahin: Mac an und gleiches WLAN.</p>
+          <h2>Für Georg: auf Handy und iPad legen</h2>
+          <p className="antonio-admin-hinweis">Für unterwegs. Zwei QR: Alltag und Kundenseite zeigen. Gäste sehen weiter: Noch nicht geöffnet. Online zuerst den Alltag-Schlüssel.</p>
+          <p className="antonio-admin-hinweis">{mitnehmenBereit
+            ? 'Diese QR öffnen die öffentliche Antonio-App. Dann Teilen, Zum Home-Bildschirm.'
+            : 'Noch nicht scannen. Die öffentliche Adresse öffnet gerade noch die K2-Seite. Die QR gelten erst, wenn Antonio online ist.'}</p>
+          <div className="antonio-georg-qr">
+            {mitnehmenBereit && georgQr.mitnehmenAdmin ? (
+              <figure>
+                <img src={georgQr.mitnehmenAdmin} alt="QR Mitnehmen Alltag" />
+                <figcaption><strong>Mitnehmen Alltag</strong>Öffentliche Adresse. Admin öffnen, dann Zum Home-Bildschirm.</figcaption>
+              </figure>
+            ) : null}
+            {mitnehmenBereit && georgQr.mitnehmenZeigen ? (
+              <figure>
+                <img src={georgQr.mitnehmenZeigen} alt="QR Mitnehmen Kundenseite zeigen" />
+                <figcaption><strong>Mitnehmen zeigen</strong>Kundenseite unterwegs zeigen. Gäste sehen die Sperre.</figcaption>
+              </figure>
+            ) : null}
+          </div>
+          <p className="antonio-admin-hinweis">Safari oder Chrome: Teilen, Zum Home-Bildschirm, Hinzufügen. Auf dem iPad genauso.</p>
           <div className="antonio-zeigen-grid">
+            <a className="antonio-zeigen-karte" href={ANTONIO_HANDY_SEITE}>
+              <strong>Seite Aufs Handy</strong>
+              <span>QR für Georg, Duli und Toni. Home-Bildschirm, dann zeigen.</span>
+              <em>Öffnen</em>
+            </a>
             <Link className="antonio-zeigen-karte" to={antonioDruckPfad('handbuch', 'admin')}>
               <strong>Anleitung Aufs Handy</strong>
               <span>Eigener QR, Home-Bildschirm, dann selbst eintragen. Kundenseite bleibt zu.</span>
               <em>Öffnen und drucken</em>
             </Link>
           </div>
+        </section>
+        <section className="antonio-admin-karte">
+          <h2>Aufs Handy</h2>
+          <p className="antonio-admin-hinweis">Duli und Toni holen die App aufs eigene Handy und scannen den eigenen QR. Die Kundenseite bleibt zu. Online ist der Alltag geschützt. Bis dahin: Mac an und gleiches WLAN.</p>
         </section>
         {wartend.length > 0 ? (
           <div className="antonio-admin-warten">
@@ -801,59 +877,57 @@ export default function RistoranteAntonioAdminPage() {
         {status ? <p className="antonio-admin-status">{status}</p> : null}
         {fehler ? <p className="antonio-admin-fehler">{fehler}</p> : null}
 
-        <section className="antonio-admin-karte">
+        <section className="antonio-admin-karte" id="antonio-wer-arbeitet">
           <h2>Wer arbeitet gerade?</h2>
-          <p className="antonio-admin-hinweis">Den eigenen QR unter Lokal scannen. Die App merkt sich dieses Handy. Das steht so im Protokoll. Ohne erkanntes Handy kein Bestätigen und kein Löschen.</p>
-          {adminWer ? (
+          {antonioAdminIstMac() ? (
             <>
-              <p className="antonio-admin-status" style={{ marginTop: 0 }}>Dieses Handy: {adminWer}{adminHandy ? ` · ${adminHandy}` : ''}</p>
-              <button
-                type="button"
-                className="antonio-admin-neben"
-                onClick={() => {
-                  saveAntonioAdminHandy('')
-                  setAdminHandy('')
-                  setAdminWer('')
-                  setHandyEingabe('')
-                  setStatus('')
-                }}
-              >
-                Anderes Handy
-              </button>
+              <p className="antonio-admin-hinweis">Am Mac arbeitet Georg. Bestätigen und Löschen gehen hier. Im Protokoll steht Georg. Duli und Toni merken ihr Handy am eigenen Gerät.</p>
+              <p className="antonio-admin-status" style={{ marginTop: 0 }}>Am Mac: Georg</p>
             </>
           ) : (
             <>
-              <label>
-                Nummer dieses Handys
-                <input
-                  value={handyEingabe}
-                  placeholder="0664 …"
-                  inputMode="tel"
-                  onChange={(e) => {
-                    setHandyEingabe(e.target.value)
-                    setFehler('')
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                className="antonio-admin-speichern"
-                style={{ marginTop: '0.7rem' }}
-                onClick={() => {
-                  const name = saveAntonioAdminHandy(handyEingabe)
-                  if (!name) {
-                    setFehler('Diese Nummer gehört nicht zu Duli oder Toni.')
-                    return
-                  }
-                  setAdminHandy(loadAntonioAdminHandy())
-                  setAdminWer(name)
-                  setHandyEingabe('')
-                  setFehler('')
-                  setStatus(`Dieses Handy: ${name}`)
-                }}
-              >
-                Dieses Handy merken
-              </button>
+              <p className="antonio-admin-hinweis">Den eigenen QR unter Lokal scannen. Die App merkt sich dieses Handy. Das steht so im Protokoll. Ohne erkanntes Handy kein Bestätigen und kein Löschen.</p>
+              {adminWer ? (
+                <>
+                  <p className="antonio-admin-status" style={{ marginTop: 0 }}>Dieses Handy: {adminWer}{adminHandy ? ` · ${adminHandy}` : ''}</p>
+                  <button
+                    type="button"
+                    className="antonio-admin-neben"
+                    onClick={() => {
+                      saveAntonioAdminHandy('')
+                      setAdminHandy('')
+                      setAdminWer('')
+                      setHandyEingabe('')
+                      setStatus('')
+                    }}
+                  >
+                    Anderes Handy
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label>
+                    Nummer dieses Handys
+                    <input
+                      value={handyEingabe}
+                      placeholder="0664 …"
+                      inputMode="tel"
+                      onChange={(e) => {
+                        setHandyEingabe(e.target.value)
+                        setFehler('')
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="antonio-admin-speichern"
+                    style={{ marginTop: '0.7rem' }}
+                    onClick={() => { merkePaechterHandy(handyEingabe) }}
+                  >
+                    Dieses Handy merken
+                  </button>
+                </>
+              )}
             </>
           )}
         </section>
@@ -977,6 +1051,7 @@ export default function RistoranteAntonioAdminPage() {
                 <AntonioAnrufKnopf telefon={a.telefon} />
                 <button type="button" className="antonio-admin-neben" onClick={() => { if (!teamBereit()) return; removeAntonioAnfrage(a.id); setAnfragen(loadAntonioAnfragen()); setProtokoll(loadAntonioProtokoll()) }}>Löschen</button>
               </div>
+              {!antonioAdminDarfTeamTat() ? <p className="antonio-admin-fehler">Ohne erkanntes Handy geht Löschen nicht. Der Eintrag bleibt sonst stehen.</p> : null}
               {antonioProtokollFuer(a.id).length > 0 ? (
                 <div className="antonio-protokoll-kurz">
                   {antonioProtokollFuer(a.id).slice(0, 4).map((eintrag) => (
@@ -1080,6 +1155,7 @@ export default function RistoranteAntonioAdminPage() {
                 <AntonioAnrufKnopf telefon={b.telefon} />
                 <button type="button" className="antonio-admin-neben" onClick={() => { if (!teamBereit()) return; removeAntonioBestellung(b.id); setBestellungen(loadAntonioBestellungen()); setProtokoll(loadAntonioProtokoll()) }}>Löschen</button>
               </div>
+              {!antonioAdminDarfTeamTat() ? <p className="antonio-admin-fehler">Ohne erkanntes Handy geht Löschen nicht. Der Eintrag bleibt sonst stehen.</p> : null}
               {antonioProtokollFuer(b.id).length > 0 ? (
                 <div className="antonio-protokoll-kurz">
                   {antonioProtokollFuer(b.id).slice(0, 4).map((eintrag) => (

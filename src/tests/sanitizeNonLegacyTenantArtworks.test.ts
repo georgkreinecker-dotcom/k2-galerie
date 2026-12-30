@@ -3,7 +3,7 @@ import { stripK2ProductionStyleArtworks } from '../utils/k2BulkInfectionGuard'
 import {
   LEGACY_TENANTS,
   sanitizeArtworksForNonLegacyTenant,
-} from '../../api/sanitizeNonLegacyTenantArtworks.js'
+} from '../../api/_lib/sanitizeNonLegacyTenantArtworks.js'
 
 describe('sanitizeArtworksForNonLegacyTenant (API-Schreib-Riegel)', () => {
   it('Legacy-Mandanten: Liste unverändert (inkl. K2-M-…)', () => {

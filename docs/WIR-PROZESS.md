@@ -123,6 +123,12 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (30.12.26, Schluss):** Hobby-Deploy braucht höchstens 12 Functions – zusammenlegen, alte Pfade per Rewrite, dann selbst live prüfen. Georg will Feierabend, keine langen Berichte.
+
+**Session-Reflexion (30.12.26):** Am Mac hat Georg die übergeordnete Kompetenz. Bestätigen und Löschen dürfen dort nicht an Duli oder Toni hängen. Im Protokoll steht Georg.
+
+**Session-Reflexion (30.12.26):** Georg erwartet selbständige Fehlerbehebung. Roter Deploy = Ursache holen und beheben, nicht bei „fehlgeschlagen“ stehen bleiben und nicht wählen lassen.
+
 **Session-Reflexion (30.12.26):** Ristorante Antonio: Bevor die Kundenseite öffentlich wird, brauchen Duli, Toni und Georg denselben Pflege-Stand. Reservierung bleibt in diesem Schritt noch auf dem Gerät.
 
 **Session-Reflexion (30.12.26):** Beim Teilen der App reicht ein freundlicher Satz. Die technische Erklärung und die nackte Adresse gehören nicht vor den Gast.

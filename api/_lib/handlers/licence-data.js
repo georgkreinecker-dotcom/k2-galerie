@@ -12,7 +12,7 @@ import {
   STRIPE_LICENCE_DOC_GO_LIVE,
   STRIPE_LICENCE_DOC_TEST_LOCAL,
   getStripeWebhookUrlProduction,
-} from './stripeLicenceChainConstants.js'
+} from '../stripeLicenceChainConstants.js'
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')

@@ -18,7 +18,7 @@ describe('licenceBlobSeedShared', () => {
     getMock.mockResolvedValue({ statusCode: 404 })
     putMock.mockResolvedValue({})
 
-    const { seedGalerieLicenceBlobIfMissing } = await import('../../api/licenceBlobSeedShared.js')
+    const { seedGalerieLicenceBlobIfMissing } = await import('../../api/_lib/licenceBlobSeedShared.js')
 
     const out = await seedGalerieLicenceBlobIfMissing({
       tenantId: 'galerie-test-abc123',
@@ -48,7 +48,7 @@ describe('licenceBlobSeedShared', () => {
     }
     getMock.mockResolvedValue({ statusCode: 200, stream: emptyStream() })
 
-    const { seedGalerieLicenceBlobIfMissing } = await import('../../api/licenceBlobSeedShared.js')
+    const { seedGalerieLicenceBlobIfMissing } = await import('../../api/_lib/licenceBlobSeedShared.js')
 
     const out = await seedGalerieLicenceBlobIfMissing({
       tenantId: 'galerie-test-xyz',

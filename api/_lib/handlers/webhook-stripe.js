@@ -10,13 +10,13 @@
  */
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
-import { rowsFromCheckoutSession } from './stripeWebhookLicenceShared.js'
-import { persistLicenceFromCheckoutSession } from './persistLicenceFromCheckoutSession.js'
+import { rowsFromCheckoutSession } from '../stripeWebhookLicenceShared.js'
+import { persistLicenceFromCheckoutSession } from '../persistLicenceFromCheckoutSession.js'
 import {
   buildRenewalGutschriftInsert,
   buildRenewalPaymentRow,
   isSubscriptionRenewalInvoice,
-} from './stripeInvoiceRenewalShared.js'
+} from '../stripeInvoiceRenewalShared.js'
 
 /** Raw-Body aus Request-Stream lesen (für Stripe-Signaturprüfung erforderlich). */
 function getRawBody(req) {

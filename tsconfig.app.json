@@ -24,6 +24,6 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "api/pilotInviteEmailHtml.d.ts", "api/pilotInviteEmailBody.d.ts"],
+  "include": ["src", "api/_lib/pilotInviteEmailHtml.d.ts", "api/_lib/pilotInviteEmailBody.d.ts"],
   "exclude": ["src/pages/GaleriePage.original.tsx", "src/pages/GaleriePage.simple.tsx", "src/tests"]
 }

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
 import { pathToFileURL } from 'url'
-import { wrapResForVercelStyleApi } from './api/connectResponseAdapter'
+import { wrapResForVercelStyleApi } from './api/_lib/connectResponseAdapter'
 
 /** Gleiche Quellen wie Vite: .env, .env.local, .env.[mode], .env.[mode].local (später überschreibt früher). Nicht nur .env – sonst fehlen z. B. Secrets in .env.local. */
 const ENV_KEYS_FOR_MIDDLEWARE = [
@@ -863,7 +863,7 @@ const devPilotInviteMiddleware = () => {
           }
           if (req.method === 'GET') {
             try {
-              const statusUrl = pathToFileURL(path.join(projectRoot, 'api', 'pilot-invite-mail-status.js')).href
+              const statusUrl = pathToFileURL(path.join(projectRoot, 'api', '_lib', 'handlers', 'pilot-invite-mail-status.js')).href
               const mod = await import(statusUrl)
               await mod.default(req, wrapResForVercelStyleApi(res))
             } catch (e: any) {
@@ -920,13 +920,13 @@ const devPilotInviteMiddleware = () => {
             req.body = bodyRaw
             // Stabile file:-URL ohne ?v= – Query kann in Node ESM doppelte Modul-Instanzen erzeugen und
             // import * / Bindings aus pilotInviteShared brechen („… is not a function“).
-            const sendInviteUrl = pathToFileURL(path.join(projectRoot, 'api', 'send-pilot-invite.js')).href
+            const sendInviteUrl = pathToFileURL(path.join(projectRoot, 'api', '_lib', 'handlers', 'send-pilot-invite.js')).href
             const mod = await import(sendInviteUrl)
             await mod.default(req, wrapResForVercelStyleApi(res))
             return
           }
           if (req.method === 'GET' && url.startsWith('/api/validate-pilot-token')) {
-            const validateUrl = pathToFileURL(path.join(projectRoot, 'api', 'validate-pilot-token.js')).href
+            const validateUrl = pathToFileURL(path.join(projectRoot, 'api', '_lib', 'handlers', 'validate-pilot-token.js')).href
             const mod = await import(validateUrl)
             await mod.default(req, wrapResForVercelStyleApi(res))
             return
@@ -1016,7 +1016,7 @@ const devCreateCheckoutMiddleware = () => {
           return
         }
         try {
-          const sharedPath = path.join(projectRoot, 'api', 'createCheckoutShared.js')
+          const sharedPath = path.join(projectRoot, 'api', '_lib', 'createCheckoutShared.js')
           const mod = await import(pathToFileURL(sharedPath).href)
           const { url } = await mod.createStripeCheckoutSession({
             licenceType: lt,

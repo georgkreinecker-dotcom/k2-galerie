@@ -6,7 +6,7 @@ import {
   normalizePilotInviteToken,
   trimPilotInviteSecret,
   verifyPilotInviteTokenWithReason,
-} from './pilotInviteShared.js'
+} from '../pilotInviteShared.js'
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')

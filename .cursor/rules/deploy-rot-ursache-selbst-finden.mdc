@@ -1,0 +1,25 @@
+---
+description: Roter Deploy – Ursache selbst holen, Hobby-12 zusammenlegen, Live prüfen. Georg nicht wählen lassen.
+alwaysApply: true
+---
+
+# Roter Deploy – Ursache selbst finden
+
+## Lehre (30.12.26)
+
+Georg musste fragen, ob Deploy durch ist, was der Bug ist, was Zusammenlegen heißt. Die KI blieb bei „Deploy fehlgeschlagen“ stehen und bot eine Wahl Pro oder Zusammenlegen an. **Fehlerbehebung erwartet Georg von der KI.**
+
+## Handlungsanweisung
+
+1. **Roter Deploy:** Sofort den Fehlertext von Vercel oder GitHub holen. Nicht bei „fehlgeschlagen“ stehen bleiben.
+2. **Anforderungen selbst erkennen.** Georg nicht wählen lassen, wenn der Weg klar ist.
+3. **Bekannte Klasse Vercel Hobby:** höchstens **12 Serverless Functions**. Fehlertext: `No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan.` / `exceeded_serverless_functions_per_deployment`. Seit 26.10.26 Production deshalb rot; live blieb `11.10.26`. Letzter Ready-Stand damals Pro.
+4. **Fix bei dieser Klasse:** Funktionen auf höchstens 12 zusammenlegen, öffentliche API-Pfade behalten, Tests, Build, Push, Live prüfen. Georg **nicht** auf Pro schicken, außer Zusammenlegen ist unmöglich.
+5. **Nach Fix live prüfen:** `/antonio` darf nicht auf K2 `/entdecken` fallen. Mitnehmen-QR erst zeigen, wenn live Antonio kommt.
+6. **Kundeseite** bleibt öffentlich zu, bis Georg sie freigibt.
+
+## Kurzfassung
+
+**Roter Deploy = Fehlertext holen, Ursache selbst beheben, Live prüfen. Hobby-12 = zusammenlegen, nicht Pro anbieten.**
+
+Verweis: `docs/FEHLERANALYSEPROTOKOLL.md` (Fehlerklasse Vercel Hobby 12 Funktionen). Test: `src/tests/vercelHobbyFunctions.test.ts`.
