@@ -91,20 +91,26 @@ export default function RistoranteAntonioAbholenPage() {
     setTelefon(telefonWert)
     setTag(tagWert)
     setNotiz(notizWert)
+    const zumFormular = () => {
+      document.getElementById('abholen-daten')?.scrollIntoView({ block: 'start' })
+    }
     if (korb.length === 0) {
       setFehler('Bitte zuerst ein Gericht wählen.')
       return
     }
     if (!nameWert) {
       setFehler('Bitte den Namen eintragen.')
+      zumFormular()
       return
     }
     if (!telefonWert) {
       setFehler('Bitte die Telefonnummer eintragen.')
+      zumFormular()
       return
     }
     if (!tagWert || !gewaehlteZeit) {
       setFehler('Für diesen Tag ist keine Abholung möglich.')
+      zumFormular()
       return
     }
     const gespeichert = saveAntonioBestellung({
@@ -134,7 +140,7 @@ export default function RistoranteAntonioAbholenPage() {
   return (
     <div className="antonio-ab">
       <style>{`
-        .antonio-ab { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; }
+        .antonio-ab { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; padding-bottom: 5.4rem; }
         .antonio-ab-kopf { max-width: 42rem; margin: 0 auto; padding: 1.2rem 1.1rem 0.4rem; text-align: center; }
         .antonio-ab-kopf a { color: #f0dcc8; font-family: ui-sans-serif, system-ui, sans-serif; }
         .antonio-ab-kopf h1 { margin: 0.5rem 0 0.2rem; font-weight: 500; font-size: clamp(1.8rem, 5vw, 2.4rem); }
@@ -162,10 +168,24 @@ export default function RistoranteAntonioAbholenPage() {
         }
         .antonio-ab-ok { background: #e8f6ee; border-radius: 12px; padding: 0.9rem 1rem; }
         .antonio-ab-fuss {
-          position: sticky; bottom: 0; background: #2a1812; color: #f6efe6;
-          padding: 0.75rem 1.1rem 1rem; font-family: ui-sans-serif, system-ui, sans-serif;
+          position: fixed;
+          left: 0.7rem;
+          right: 0.7rem;
+          bottom: calc(0.7rem + env(safe-area-inset-bottom));
+          z-index: 20;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.6rem;
+          max-width: 42rem;
+          margin: 0 auto;
+          padding: 0.65rem 0.75rem;
+          border-radius: 16px;
+          background: #2a1812;
+          color: #fff;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+          font-family: ui-sans-serif, system-ui, sans-serif;
         }
-        .antonio-ab-fuss-innen { max-width: 42rem; margin: 0 auto; display: flex; justify-content: space-between; gap: 0.8rem; align-items: center; }
         .antonio-ab-senden { background: #c45c26; color: #fff; border: 0; border-radius: 999px; padding: 0.75rem 1.15rem; font-weight: 700; cursor: pointer; }
         .antonio-ab-meta { margin: 0.2rem 0; font-family: ui-sans-serif, system-ui, sans-serif; }
       `}</style>
@@ -257,7 +277,7 @@ export default function RistoranteAntonioAbholenPage() {
             </ul>
           )}
           <p className="antonio-ab-meta"><strong>Summe {summe}</strong></p>
-          <form className="antonio-ab-form" onSubmit={absenden}>
+          <form id="antonio-abholen-form" className="antonio-ab-form" onSubmit={absenden}>
             <label>Name<input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
             <label>Telefon<input name="telefon" value={telefon} onChange={(e) => setTelefon(e.target.value)} autoComplete="tel" /></label>
             <label>Tag<input name="tag" type="date" min={antonioTagIso(jetzt)} value={tag} onChange={(e) => { setTag(e.target.value); setUhrzeit('') }} /></label>
@@ -284,12 +304,12 @@ export default function RistoranteAntonioAbholenPage() {
         <AntonioCopyrightFuss />
       </div>
 
-      <div className="antonio-ab-fuss">
-        <div className="antonio-ab-fuss-innen">
-          <span>{korb.reduce((n, z) => n + z.anzahl, 0)} Gerichte · {summe}</span>
-          <a className="antonio-ab-senden" href="#abholen-daten" style={{ textDecoration: 'none' }}>Zur Abholung</a>
+      {bestellung ? null : (
+        <div className="antonio-ab-fuss">
+          <span>{korb.length ? `${korb.reduce((n, z) => n + z.anzahl, 0)} gewählt · ${summe}` : 'Noch keine Auswahl'}</span>
+          <button className="antonio-ab-senden" type="submit" form="antonio-abholen-form">Bestellung absenden</button>
         </div>
-      </div>
+      )}
     </div>
   )
 }

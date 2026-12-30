@@ -123,6 +123,8 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (30.12.26):** Bei Bestellungen bleibt Absenden unten stehen, wie bei der Reservierung. Der Gast muss die lange Karte nicht mehr bis zum Ende scrollen.
+
 **Session-Reflexion (29.12.26, Abend):** Georg: Schluss für heute. Alles sichern und committen. Der Antonio-Entwurf bleibt lokal auf der APf, noch nicht öffentlich.
 
 **Session-Reflexion (29.12.26, Abend):** Die Lokalnummer ist Festnetz und kann kein WhatsApp. WhatsApp geht nur an die Handys der eingetragenen Admins. Anrufen bleibt bei der Festnetznummer. Lokal im Entwurf.
