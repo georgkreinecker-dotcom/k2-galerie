@@ -32,6 +32,7 @@ export const RISTORANTE_ANTONIO_DRUCK = `${RISTORANTE_ANTONIO_ROUTE}/druck` as c
 export const RISTORANTE_ANTONIO_GALERIE = `${RISTORANTE_ANTONIO_ROUTE}/galerie` as const
 export const RISTORANTE_ANTONIO_ABHOLEN = `${RISTORANTE_ANTONIO_ROUTE}/abholen` as const
 export const RISTORANTE_ANTONIO_TISCH = `${RISTORANTE_ANTONIO_ROUTE}/tisch` as const
+export const RISTORANTE_ANTONIO_RUECKMELDUNG = `${RISTORANTE_ANTONIO_ROUTE}/rueckmeldung` as const
 export const RISTORANTE_ANTONIO_SPEISEKARTE = `${RISTORANTE_ANTONIO_ROUTE}/speisekarte` as const
 
 /** Willkommensseite für Werbung/Flyer: Zugangsbereich (Anmelden / Zur Ansicht / Erster Entwurf) */
@@ -306,6 +307,7 @@ export const PROJECT_ROUTES = {
     galerie: RISTORANTE_ANTONIO_GALERIE,
     abholen: RISTORANTE_ANTONIO_ABHOLEN,
     tisch: RISTORANTE_ANTONIO_TISCH,
+    rueckmeldung: RISTORANTE_ANTONIO_RUECKMELDUNG,
     speisekarte: RISTORANTE_ANTONIO_SPEISEKARTE,
   },
   /** K2 YOGA – eigenes APf-Projekt (Lehrgang bleibt sichtbar). Nicht K2-Galerie-Kern. */

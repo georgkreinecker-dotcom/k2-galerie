@@ -5,9 +5,13 @@
  * Löschen einer Reservierung löscht das Protokoll nicht.
  */
 
+import { ANTONIO_HANDY_QUERY } from '../config/ristoranteAntonio'
+import { antonioPaechterVonHandy, loadAntonioInhalt, type AntonioTeamMitglied } from './antonioInhalt'
+
 export const ANTONIO_PROTOKOLL_KEY = 'ristorante-antonio-protokoll'
 export const ANTONIO_PROTOKOLL_EVENT = 'antonio-protokoll-updated'
 export const ANTONIO_ADMIN_WER_KEY = 'ristorante-antonio-admin-wer'
+export const ANTONIO_ADMIN_HANDY_KEY = 'ristorante-antonio-admin-handy'
 
 export type AntonioProtokollArt = 'anfrage' | 'bestellung'
 export type AntonioProtokollAktion = 'eingegangen' | 'bestaetigt' | 'wieder-warten' | 'geloescht'
@@ -83,11 +87,89 @@ export function antonioProtokollZeile(eintrag: AntonioProtokollEintrag): string 
   return `${wann} · ${eintrag.wer} · ${art} ${antonioProtokollAktionText(eintrag.aktion)} · ${eintrag.gastName}`
 }
 
-export function loadAntonioAdminWer(): string {
+export function loadAntonioAdminHandy(): string {
   try {
-    return (localStorage.getItem(ANTONIO_ADMIN_WER_KEY) || '').trim()
+    return (localStorage.getItem(ANTONIO_ADMIN_HANDY_KEY) || '').trim()
   } catch {
     return ''
+  }
+}
+
+/** QR trägt die Pächter-Kennung. Die Nummer kommt aus den Stammdaten. */
+export function antonioPaechterAusQr(
+  suche: string,
+  team: AntonioTeamMitglied[] = loadAntonioInhalt().team,
+): AntonioTeamMitglied | null {
+  const roh = suche.startsWith('?') ? suche.slice(1) : suche
+  const id = new URLSearchParams(roh).get(ANTONIO_HANDY_QUERY)?.trim() || ''
+  if (!id) return null
+  return team.find((person) => person.id === id) ?? null
+}
+
+export function saveAntonioAdminHandyAusQr(suche: string): string {
+  const person = antonioPaechterAusQr(suche)
+  if (!person) return ''
+  return saveAntonioAdminHandy(person.telefon)
+}
+
+export function saveAntonioAdminHandy(telefon: string): string {
+  const sauber = telefon.trim()
+  if (!sauber) {
+    localStorage.removeItem(ANTONIO_ADMIN_HANDY_KEY)
+    saveAntonioAdminWer('')
+    return ''
+  }
+  const person = antonioPaechterVonHandy(sauber, loadAntonioInhalt().team)
+  if (!person) return ''
+  localStorage.setItem(ANTONIO_ADMIN_HANDY_KEY, person.telefon.trim() || sauber)
+  saveAntonioAdminWer(person.name)
+  return person.name.trim()
+}
+
+export function loadAntonioAdminWer(): string {
+  try {
+    const handy = loadAntonioAdminHandy()
+    if (!handy) return ''
+    const person = antonioPaechterVonHandy(handy, loadAntonioInhalt().team)
+    return person?.name.trim() || ''
+  } catch {
+    return ''
+  }
+}
+
+export type AntonioAlltagBegruessung = {
+  titel: string
+  satz: string
+}
+
+/** Tageszeit für die Begrüßung. Morgen 5–10, Tag 11–17, sonst Abend. */
+export function antonioTagesgruss(stunde: number): string {
+  if (stunde >= 5 && stunde < 11) return 'Guten Morgen'
+  if (stunde >= 11 && stunde < 18) return 'Guten Tag'
+  return 'Guten Abend'
+}
+
+/**
+ * Begrüßung im Alltag, nur wenn das Handy schon Duli oder Toni erkannt hat.
+ * Name kommt von außen aus loadAntonioAdminWer. Keine zweite Identitätslogik.
+ */
+export function antonioAlltagBegruessung(eingabe: {
+  name: string
+  stunde?: number
+  ruhetag?: boolean
+  wartend?: number
+}): AntonioAlltagBegruessung | null {
+  const name = eingabe.name.trim()
+  if (!name) return null
+  const stunde = eingabe.stunde ?? new Date().getHours()
+  const wartend = eingabe.wartend ?? 0
+  let satz = 'Schön, dass du da bist. Der Tag kann ruhig anlaufen.'
+  if (wartend === 1) satz = 'Es wartet noch eine Bestätigung.'
+  else if (wartend > 1) satz = `Es warten noch ${wartend} Bestätigungen.`
+  else if (eingabe.ruhetag) satz = 'Heute ist Ruhetag. Der Alltag bleibt trotzdem übersichtlich.'
+  return {
+    titel: `${antonioTagesgruss(stunde)}, ${name}.`,
+    satz,
   }
 }
 

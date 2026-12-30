@@ -123,6 +123,54 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (30.12.26):** Ristorante Antonio: Bevor die Kundenseite öffentlich wird, brauchen Duli, Toni und Georg denselben Pflege-Stand. Reservierung bleibt in diesem Schritt noch auf dem Gerät.
+
+**Session-Reflexion (30.12.26):** Beim Teilen der App reicht ein freundlicher Satz. Die technische Erklärung und die nackte Adresse gehören nicht vor den Gast.
+
+**Session-Reflexion (30.12.26):** Das Bedienerhandbuch zeigt am Ende Muster der Drucksorten und eine Musterseite Speisekarte und Angebote, aus demselben aktuellen Stand.
+
+**Session-Reflexion (30.12.26):** Wer vom Alltag auf die Kundenseite geht, braucht oben Zurück zu Admin. Der Gast sieht diesen Weg nicht.
+
+**Session-Reflexion (30.12.26):** Als App teilen gehört vorne auf die Kundenseite. Drucksorten brauchen weder diesen Knopf noch die Handy-QR.
+
+**Session-Reflexion (30.12.26):** Aktionen, Spezialangebote und Empfehlungen gehören zur Speisekarte, nicht zu den Stammdaten vom Lokal.
+
+**Session-Reflexion (30.12.26):** Der fünfte Alltag-Bereich heißt Drucksorten. Drucken, Texte, Social Media, Ansehen, Handy und Handbuch stehen getrennt, damit Duli und Toni sofort sehen, was sie tun.
+
+**Session-Reflexion (30.12.26):** Heute ist die Tagesarbeit am Tisch. Abholbestellung und Protokoll gehören zu Gäste, bleiben aber sichtbar und bestätigbar.
+
+**Session-Reflexion (30.12.26):** Gastgarten, Gewölbe und Extrazimmer gehören zu den Fotos. Ohne echtes Foto bleibt der Platz leer, der Gast sieht kein fremdes Bild.
+
+**Session-Reflexion (30.12.26):** Auf jeder Karte und jeder Drucksorte steht derselbe Kunden-QR. Die Drucksorten warten unter Zeigen, aus dem aktuellen Stand von Lokal und Karte.
+
+**Session-Reflexion (30.12.26):** Die Kundenseite muss sich als eigene App teilen lassen. Eigenes Symbol, kurzer Link, nicht die K2-Galerie.
+
+**Session-Reflexion (30.12.26):** Wer vom Alltag auf die Kundenseite geht, braucht oben ← Alltag. Der Gast sieht diesen Weg nicht.
+
+**Session-Reflexion (30.12.26):** Rückmeldung ist ein eigener Gastweg. Der Knopf darf nicht die Angebote öffnen, und das Formular gehört nicht als letzter Punkt darunter.
+
+**Session-Reflexion (30.12.26):** Fotos im Lokal brauchen drei Handgriffe: fotografieren, wählen, löschen. Löschen holt das bisherige Bild zurück, damit nichts leer bleibt.
+
+**Session-Reflexion (30.12.26):** Social Media fürs Lokal heißt fertige Beiträge aus dem echten Stand: Text kopieren, Bild speichern, selbst einfügen. Keine erfundenen Profile, kein automatisches Posten.
+
+**Session-Reflexion (30.12.26):** Fotos brauchen eine moderne Ablage und einen sichtbaren Ausschnitt. Datei plus Fokuspunkt, Antippen im Alltag, derselbe Ausschnitt auf Kundenseite und Karten.
+
+**Session-Reflexion (30.12.26):** Die Pächter brauchen eine kurze Anleitung zum Alltag, auch zum Ausdrucken. Das Handbuch liegt unter Zeigen und geht über denselben Druckweg wie die Karten.
+
+**Session-Reflexion (30.12.26):** Ein kurzer Satz reicht: Duli und Toni führen den Betrieb seit 22 Jahren. Der Gast sieht das auf der Kundenseite und den Karten.
+
+**Session-Reflexion (30.12.26):** Die SIM gibt das Handy der Webseite nicht her. Der eigene QR trägt die Nummer aus den Stammdaten, Duli und Toni scannen nur einmal.
+
+**Session-Reflexion (30.12.26):** Die Stammdaten vom Lokal stehen im Lokal-Menü: Name, Adresse, Festnetz, Duli und Toni.
+
+**Session-Reflexion (30.12.26):** Am Handy zählt die Nummer. Einmal eintragen, danach steht im Protokoll Duli oder Toni.
+
+**Session-Reflexion (30.12.26):** Die App betreiben zwei Pächter. Duli und Toni stehen fest drin, ohne Extra-Teamverwaltung.
+
+**Session-Reflexion (30.12.26):** Im Alltag sieht der Pächter die Reservierungen im Monatskalender und die einfachen Zahlen zu Gästen, Speisen und Feedback.
+
+**Session-Reflexion (30.12.26):** Marketing-Menü und Admin waren zwei Türen für denselben Alltag. Jetzt ein Einstieg: Heute, Gäste, Lokal, Karte, Zeigen.
+
 **Session-Reflexion (30.12.26):** Bei Bestellungen bleibt Absenden unten stehen, wie bei der Reservierung. Der Gast muss die lange Karte nicht mehr bis zum Ende scrollen.
 
 **Session-Reflexion (29.12.26, Abend):** Georg: Schluss für heute. Alles sichern und committen. Der Antonio-Entwurf bleibt lokal auf der APf, noch nicht öffentlich.
@@ -368,6 +416,16 @@ Wenn nein: wir lassen es.
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Gründliche Fehlerprüfung des ganzen Entwurfs. Echte Fehler an der Quelle behoben, Probe-Daten danach wieder entfernt, Build erst nach dem TypeScript-Fix grün.
 
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Abholung online, Pizza zuerst. Probebestellung nach der Prüfung wieder entfernt, damit keine Testdaten stehen bleiben.
+
+**Session-Reflexion (30.12.26):** Ristorante Antonio: Speisekarte pflegen heißt nur Gerichte. Die anderen PDFs gehören unter Drucksorten, nicht auf dieselbe Seite.
+
+**Session-Reflexion (30.12.26):** Ristorante Antonio: Drucksorten warten heißt Foto und Text je Stück an einem Ort. Eigene Druckfotos, damit die Kundenseite unverändert bleibt. Probe nach der Prüfung wieder entfernt.
+
+**Session-Reflexion (30.12.26):** Ristorante Antonio: Statt Browser-Hinweis blinkt Heute, solange Reservierung oder Abholung noch nicht bestätigt ist. Probe nach der Prüfung wieder entfernt.
+
+**Session-Reflexion (30.12.26, Nachmittag):** Ristorante Antonio: Kundenseite bleibt öffentlich zu, Alltag online nur mit Alltag-Schlüssel, QR für Duli und Toni zeigt nach dem Online-Schritt auf die Admin-Adresse. Der Mac-Stand geht erst bewusst hoch, ein leerer Blob löscht ihn nicht.
+
+**Session-Reflexion (30.12.26):** Ristorante Antonio: Vor dem Online-Gang holen Duli und Toni die App selbst aufs Handy. Die Anleitung sagt ehrlich, was schon gemeinsam ist und was noch am Gerät bleibt.
 
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Die gedruckte Speisekarte liegt im Admin mit Nummer, Preis und Suche. Abgeschnittene Foto-Ränder nicht als Gasttext stehen lassen; fehlende Zeilen bleiben im Admin ergänzbar.
 

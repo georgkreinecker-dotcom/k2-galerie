@@ -6,6 +6,8 @@
 
 export const ANTONIO_KUNDEN_KEY = 'ristorante-antonio-kunden'
 export const ANTONIO_KUNDEN_EVENT = 'antonio-kunden-updated'
+/** Zuletzt auf diesem Gerät eingetragene Gast-Nummer. Bleibt, auch wenn die offene Anfrage zurückgesetzt wird. */
+export const ANTONIO_GAST_TELEFON_KEY = 'ristorante-antonio-gast-telefon'
 
 export type AntonioKundenArt = 'anfrage' | 'bestellung' | 'notiz' | 'feedback' | 'kontakt'
 
@@ -153,6 +155,32 @@ export function setAntonioKundeNotiz(id: string, notiz: string): void {
 
 export function removeAntonioKunde(id: string): void {
   schreiben(loadAntonioKunden().filter((k) => k.id !== id))
+}
+
+export function merkeAntonioGastTelefon(telefon: string, zeit = new Date().toISOString()): void {
+  const nummer = telefon.trim()
+  if (!antonioTelefonNorm(nummer)) return
+  localStorage.setItem(ANTONIO_GAST_TELEFON_KEY, JSON.stringify({ telefon: nummer, zeit }))
+  window.dispatchEvent(new Event(ANTONIO_KUNDEN_EVENT))
+}
+
+export function loadAntonioGastTelefon(): { telefon: string; zeit: string } | null {
+  try {
+    const raw = localStorage.getItem(ANTONIO_GAST_TELEFON_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { telefon?: unknown; zeit?: unknown }
+    const telefon = typeof parsed.telefon === 'string' ? parsed.telefon.trim() : ''
+    if (!antonioTelefonNorm(telefon)) return null
+    return { telefon, zeit: typeof parsed.zeit === 'string' ? parsed.zeit : '' }
+  } catch {
+    return null
+  }
+}
+
+export function antonioKundeNachTelefon(telefon: string, liste = loadAntonioKunden()): AntonioKunde | null {
+  const norm = antonioTelefonNorm(telefon)
+  if (!norm) return null
+  return liste.find((k) => k.telefonNorm === norm) ?? null
 }
 
 export function antonioKundenSuche(liste: readonly AntonioKunde[], suche: string): AntonioKunde[] {

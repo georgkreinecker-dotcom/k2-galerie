@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
-import { RISTORANTE_ANTONIO_ABHOLEN, RISTORANTE_ANTONIO_KUNDE } from '../config/ristoranteAntonio'
+import { RISTORANTE_ANTONIO_ABHOLEN, RISTORANTE_ANTONIO_KUNDE, antonioGastPfad } from '../config/ristoranteAntonio'
+import { useAntonioVonAlltag } from './AntonioAlltagZurueck'
 
 /** Unten immer greifbar: Anrufen, Tisch, Mitnehmen. */
 export default function AntonioGastLeiste({ telefon }: { telefon: string }) {
+  const vonAlltag = useAntonioVonAlltag()
   return (
     <nav className="antonio-gast-leiste" aria-label="Schnell zum Lokal">
       <style>{`
@@ -31,8 +33,8 @@ export default function AntonioGastLeiste({ telefon }: { telefon: string }) {
         .antonio-gast-leiste a.mitnehmen { background: #c45c26; color: #fff; }
       `}</style>
       <a className="anrufen" href={`tel:${telefon}`}>Anrufen</a>
-      <Link className="tisch" to={`${RISTORANTE_ANTONIO_KUNDE}#tisch`}>Reservieren</Link>
-      <Link className="mitnehmen" to={RISTORANTE_ANTONIO_ABHOLEN}>Abholung</Link>
+      <Link className="tisch" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#tisch`, vonAlltag)}>Reservieren</Link>
+      <Link className="mitnehmen" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>Abholung</Link>
     </nav>
   )
 }

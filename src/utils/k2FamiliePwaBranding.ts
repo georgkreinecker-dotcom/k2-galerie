@@ -6,6 +6,7 @@
  * - Galerie: `k2-galerie-pwa` → `manifest.json` (start_url /galerie)
  * - Familie: `k2-familie-pwa` → `manifest-k2-familie.json` (start_url /familie)
  * - APf: `k2-apf-pwa` → `manifest-apf.json` (start_url /dev-view)
+ * - Ristorante Antonio: `ristorante-antonio-pwa` → `manifest-ristorante-antonio.json` (start_url /antonio)
  *
  * Familie: `start_url` = volle Vercel-URL auf `/familie` (iOS zuverlässiger).
  * APf: volle URL auf `/dev-view`. Install nur von diesen Pfaden (boot-manifest.js + hier).
@@ -13,6 +14,7 @@
  */
 
 import { isApfPwaPath } from './apfPwaBranding'
+import { isAntonioPwaPath } from '../config/ristoranteAntonio'
 
 /** Kurz-URL für K2 Familie (Manifest start_url, Nav „Meine Familie“). */
 export const K2_FAMILIE_APP_SHORT_PATH = '/familie'
@@ -34,11 +36,12 @@ export function isK2FamiliePublicPath(pathname: string): boolean {
   )
 }
 
-type PwaBrand = 'familie' | 'apf' | 'galerie'
+type PwaBrand = 'familie' | 'apf' | 'antonio' | 'galerie'
 
 function resolvePwaBrand(pathname: string): PwaBrand {
   if (isK2FamiliePublicPath(pathname)) return 'familie'
   if (isApfPwaPath(pathname)) return 'apf'
+  if (isAntonioPwaPath(pathname)) return 'antonio'
   return 'galerie'
 }
 
@@ -51,7 +54,9 @@ export function applyK2FamiliePwaBranding(pathname: string): void {
       ? '/manifest-k2-familie.json'
       : brand === 'apf'
         ? '/manifest-apf.json'
-        : '/manifest.json'
+        : brand === 'antonio'
+          ? '/manifest-ristorante-antonio.json'
+          : '/manifest.json'
 
   const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   if (manifestLink) {
@@ -69,7 +74,9 @@ export function applyK2FamiliePwaBranding(pathname: string): void {
       ? '/k2-familie-icon-192.png'
       : brand === 'apf'
         ? '/apf-icon-192.png'
-        : '/icon-192.png'
+        : brand === 'antonio'
+          ? '/ristorante-antonio/icon-192.png'
+          : '/icon-192.png'
 
   let appTitle = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')
   if (!appTitle) {
@@ -77,7 +84,8 @@ export function applyK2FamiliePwaBranding(pathname: string): void {
     appTitle.setAttribute('name', 'apple-mobile-web-app-title')
     document.head.appendChild(appTitle)
   }
-  appTitle.content = brand === 'familie' ? 'K2 Familie' : brand === 'apf' ? 'APf' : 'K2 Galerie'
+  appTitle.content =
+    brand === 'familie' ? 'K2 Familie' : brand === 'apf' ? 'APf' : brand === 'antonio' ? 'Antonio' : 'K2 Galerie'
 
   let theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   if (!theme) {
@@ -85,7 +93,8 @@ export function applyK2FamiliePwaBranding(pathname: string): void {
     theme.setAttribute('name', 'theme-color')
     document.head.appendChild(theme)
   }
-  theme.content = brand === 'familie' ? '#b54a1e' : brand === 'apf' ? '#0d1b2a' : '#1a0f0a'
+  theme.content =
+    brand === 'familie' ? '#b54a1e' : brand === 'apf' ? '#0d1b2a' : brand === 'antonio' ? '#1a120e' : '#1a0f0a'
 
   const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
   if (favicon) {
@@ -94,6 +103,8 @@ export function applyK2FamiliePwaBranding(pathname: string): void {
         ? '/k2-familie-icon-192.png'
         : brand === 'apf'
           ? '/apf-icon-192.png'
-          : '/vite.svg'
+          : brand === 'antonio'
+            ? '/ristorante-antonio/icon-192.png'
+            : '/vite.svg'
   }
 }

@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import QRCode from 'qrcode'
 import {
   ANTONIO_FOTO_HINWEIS,
   RISTORANTE_ANTONIO_ADMIN,
+  RISTORANTE_ANTONIO_KUNDE,
   RISTORANTE_ANTONIO_SPEISEKARTE,
-  RISTORANTE_ANTONIO_TISCH,
-  RISTORANTE_ANTONIO_ROUTE,
   antonioDruckArt,
   antonioDruckIstListe,
-  antonioGerichtZeile,
-  antonioStundenKurz,
   antonioSondertageSichtbar,
-  antonioSondertagText,
 } from '../config/ristoranteAntonio'
 import { useAntonioInhalt } from '../hooks/useAntonioInhalt'
+import { antonioFotoPosition } from '../utils/antonioFotos'
+import {
+  AntonioDruckEinladung,
+  AntonioDruckFlyer,
+  AntonioDruckSocialMuster,
+  AntonioDruckSpeisekarte,
+  AntonioDruckTischkarte,
+  AntonioMusterKarteAngebote,
+} from '../components/AntonioDruckStuecke'
+import {
+  antonioSocialBeitraege,
+  antonioSocialBildSpeichern,
+  antonioSocialTextKopieren,
+} from '../utils/antonioSocial'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import { antonioAnfrageVorbestellHinweis, loadAntonioAnfragen } from '../utils/antonioAnfrage'
 import { loadAntonioBestellungen } from '../utils/antonioBestellung'
 import { loadAntonioKunden } from '../utils/antonioKunden'
+import { antonioKundeStand } from '../utils/antonioGastStand'
 import {
   antonioFeedbackAnalyse,
   antonioFeedbackZeilen,
@@ -27,20 +37,25 @@ import {
   loadAntonioFeedback,
 } from '../utils/antonioFeedback'
 import { antonioProtokollZeile, loadAntonioProtokoll } from '../utils/antonioProtokoll'
+import { antonioHandbuchHtml, loadAntonioHandbuch, type AntonioHandbuchKapitel } from '../utils/antonioHandbuch'
+import { antonioKundenQrBild } from '../utils/antonioQr'
+import AntonioKundenQr from '../components/AntonioKundenQr'
 
 /** Ein Druckweg für alle Werbemittel. art= in der Adresse wählt das Stück. */
 export default function RistoranteAntonioDruckPage() {
   const [params] = useSearchParams()
   const art = antonioDruckArt(params.get('art'))
-  const { inhalt, bilder } = useAntonioInhalt()
+  const { inhalt, bilder, fotoFokus } = useAntonioInhalt()
   const sondertage = antonioSondertageSichtbar(inhalt.urlaube)
   const [qr, setQr] = useState('')
+  const [handbuch, setHandbuch] = useState<AntonioHandbuchKapitel[]>([])
+  const [socialStand, setSocialStand] = useState('')
+  const socialBeitraege = antonioSocialBeitraege(inhalt)
   useAntonioGastTitel('Druck')
 
   useEffect(() => {
-    const ziel = `${window.location.origin}${RISTORANTE_ANTONIO_TISCH}`
     let cancelled = false
-    QRCode.toDataURL(ziel, { width: 280, margin: 1, color: { dark: '#1a120e', light: '#fffaf4' } })
+    void antonioKundenQrBild()
       .then((url) => {
         if (!cancelled) setQr(url)
       })
@@ -51,6 +66,17 @@ export default function RistoranteAntonioDruckPage() {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (art !== 'handbuch') return
+    let cancelled = false
+    void loadAntonioHandbuch().then((kapitel) => {
+      if (!cancelled) setHandbuch(kapitel)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [art])
 
   const titel =
     art === 'flyer'
@@ -71,13 +97,15 @@ export default function RistoranteAntonioDruckPage() {
                     ? 'Feedback'
                     : art === 'protokoll'
                       ? 'Protokoll'
-                      : 'Einladungskarte'
+                      : art === 'handbuch'
+                        ? 'Bedienerhandbuch'
+                        : 'Einladungskarte'
   const von = params.get('von')
-  const zurueck = antonioDruckIstListe(art) || von === 'admin'
-    ? { to: RISTORANTE_ANTONIO_ADMIN, text: '← Admin' }
+  const zurueck = art === 'handbuch' || antonioDruckIstListe(art) || von === 'admin'
+    ? { to: RISTORANTE_ANTONIO_ADMIN, text: 'Zurück zu Admin' }
     : von === 'gast'
       ? { to: RISTORANTE_ANTONIO_SPEISEKARTE, text: '← Speisekarte' }
-      : { to: RISTORANTE_ANTONIO_ROUTE, text: '← Marketing-Menü' }
+      : { to: RISTORANTE_ANTONIO_KUNDE, text: '← Kundenseite' }
   const anfragen = loadAntonioAnfragen()
   const bestellungen = loadAntonioBestellungen()
   const kunden = loadAntonioKunden()
@@ -120,15 +148,22 @@ export default function RistoranteAntonioDruckPage() {
         .antonio-mini img { width: 100%; height: 120px; object-fit: cover; display: block; }
         .antonio-mini div { padding: 0.8rem; }
         .antonio-social { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem; }
-        .antonio-post, .antonio-story { background: #1a120e; color: #f6efe6; overflow: hidden; position: relative; }
-        .antonio-post { aspect-ratio: 1 / 1; }
-        .antonio-story { aspect-ratio: 9 / 16; max-height: 520px; }
-        .antonio-post img, .antonio-story img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .antonio-overlay {
-          position: absolute; left: 0; right: 0; bottom: 0; padding: 1rem;
-          background: linear-gradient(180deg, transparent, rgba(26,18,14,0.92));
+        .antonio-social-karte { background: #fff; border: 1px solid #e4d3c2; border-radius: 14px; overflow: hidden; }
+        .antonio-social-karte h2 { margin: 0; padding: 0.75rem 0.85rem 0.2rem; font-size: 1.15rem; }
+        .antonio-social-karte p { margin: 0.2rem 0.85rem; }
+        .antonio-social-bild { background: #1a120e; overflow: hidden; position: relative; }
+        .antonio-social-bild.post { aspect-ratio: 1 / 1; }
+        .antonio-social-bild.story { aspect-ratio: 9 / 16; max-height: 420px; }
+        .antonio-social-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .antonio-social-text { white-space: pre-wrap; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92rem; line-height: 1.45; margin: 0.6rem 0.85rem; }
+        .antonio-social-knoepfe { display: flex; flex-wrap: wrap; gap: 0.45rem; padding: 0 0.85rem 0.9rem; }
+        .antonio-social-knoepfe button {
+          background: #c45c26; color: #fff; border: 0; border-radius: 999px;
+          padding: 0.55rem 0.95rem; font-weight: 700; cursor: pointer;
+          font-family: ui-sans-serif, system-ui, sans-serif;
         }
         .antonio-qr { width: 140px; height: 140px; display: block; margin: 0.6rem 0; }
+        .antonio-druck-pflege { margin: 0; font-size: 0.82rem; color: #f0dcc8; font-family: ui-sans-serif, system-ui, sans-serif; }
         .antonio-fuss { margin-top: 1rem; font-size: 0.85rem; color: #5c5650; font-family: ui-sans-serif, system-ui, sans-serif; }
         .antonio-druck-hinweis { margin: 0; font-size: 0.82rem; color: #f0dcc8; font-family: ui-sans-serif, system-ui, sans-serif; }
         .antonio-liste { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92rem; }
@@ -136,6 +171,20 @@ export default function RistoranteAntonioDruckPage() {
         .antonio-liste th { color: #5c5650; font-size: 0.78rem; }
         .antonio-druck-karte { border: 1px solid #e4d3c2; border-radius: 10px; padding: 0.65rem 0.75rem; margin-top: 0.55rem; }
         .antonio-druck-karte p { margin: 0.15rem 0; }
+        .antonio-handbuch h1 { font-size: 1.55rem; margin: 0 0 0.35rem; }
+        .antonio-handbuch h2 { font-size: 1.05rem; margin: 0.7rem 0 0.2rem; }
+        .antonio-handbuch p, .antonio-handbuch li { margin: 0.18rem 0; line-height: 1.4; font-size: 0.95rem; }
+        .antonio-handbuch ul { margin: 0.2rem 0 0.4rem; padding-left: 1.15rem; }
+        .antonio-handbuch-kapitel + .antonio-handbuch-kapitel { margin-top: 1.1rem; padding-top: 0.8rem; border-top: 1px solid #e4d3c2; }
+        .antonio-seitenumbruch { height: 0; }
+        .antonio-handbuch-muster { margin: 1.2rem auto 0; width: min(210mm, 100%); }
+        .antonio-muster-kicker {
+          margin: 0 0 0.45rem; padding: 0 0.2rem;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em;
+          color: #5c4033; text-transform: uppercase;
+        }
+        .antonio-handbuch-muster .antonio-blatt { margin-top: 0; }
         @media print {
           @page { margin: 10mm 12mm 14mm 12mm; }
           .antonio-druck { background: #fff; }
@@ -143,6 +192,13 @@ export default function RistoranteAntonioDruckPage() {
           .antonio-blatt { box-shadow: none; margin: 0; width: 100%; }
           .seitenfuss { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 9pt; color: #5c5650; }
           .seitenfuss::after { content: "Seite " counter(page); }
+          .antonio-handbuch h1 { font-size: 14pt; }
+          .antonio-handbuch h2 { font-size: 11pt; margin: 0.35rem 0 0.12rem; }
+          .antonio-handbuch p, .antonio-handbuch li { font-size: 10.5pt; line-height: 1.4; }
+          .antonio-handbuch-kapitel { break-inside: avoid; }
+          .antonio-handbuch-kapitel + .antonio-handbuch-kapitel { margin-top: 0.55rem; padding-top: 0.4rem; }
+          .antonio-seitenumbruch { break-before: page; }
+          .antonio-handbuch-muster { break-before: page; margin-top: 0; }
         }
         @media (max-width: 720px) {
           .antonio-karte-grid, .antonio-social { grid-template-columns: 1fr; }
@@ -152,107 +208,87 @@ export default function RistoranteAntonioDruckPage() {
       <div className="antonio-druck-bar">
         <Link to={zurueck.to}>{zurueck.text}</Link>
         <strong>{von === 'gast' ? titel : `${titel} · Entwurf`}</strong>
-        <p className="antonio-druck-hinweis">Im Druckfenster bitte Als PDF wählen oder drucken.</p>
-        <button type="button" onClick={() => window.print()}>Drucken / PDF</button>
+        {art === 'social' ? (
+          <p className="antonio-druck-hinweis">Text kopieren, Bild speichern, dann bei Facebook oder Instagram einfügen. Auf dem Bild sitzt der Kunden-QR.</p>
+        ) : (
+          <>
+            {von === 'admin' || antonioDruckIstListe(art) || art === 'handbuch' ? (
+              <p className="antonio-druck-pflege">Diese Drucksorte nimmt den aktuellen Stand aus Drucksorten, Lokal und Karte.</p>
+            ) : null}
+            <p className="antonio-druck-hinweis">Im Druckfenster bitte Als PDF wählen oder drucken.</p>
+            <button type="button" onClick={() => window.print()}>Drucken / PDF</button>
+          </>
+        )}
       </div>
 
       {art === 'einladung' && (
-        <div className="antonio-blatt">
-          <img className="hero" src={bilder.gewoelbe} alt="Gastraum" />
-          <div className="innen" style={{ textAlign: 'center' }}>
-            <p style={{ letterSpacing: '0.16em', textTransform: 'uppercase', fontSize: '0.78rem', color: '#c45c26', fontFamily: 'ui-sans-serif, system-ui, sans-serif', fontWeight: 700 }}>Einladung</p>
-            <h1>{inhalt.name}</h1>
-            <p>Wir laden Sie herzlich ein – zum Mittagessen oder am Abend.</p>
-            <p>{inhalt.tagline}</p>
-            <p><strong>{inhalt.address}, {inhalt.city}</strong></p>
-            <p>Telefon {inhalt.phoneDisplay}</p>
-            <p>{antonioStundenKurz(inhalt)}</p>
-            {sondertage.map((eintrag, i) => (
-              <p key={`einladung-${eintrag.von}-${i}`}>{antonioSondertagText(eintrag)}</p>
-            ))}
-            <p className="antonio-fuss">{ANTONIO_FOTO_HINWEIS}</p>
-          </div>
-        </div>
+        <AntonioDruckEinladung inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} sondertage={sondertage} />
       )}
 
       {art === 'flyer' && (
-        <div className="antonio-blatt">
-          <img className="hero" src={bilder.fassade} alt="Fassade in der Schlossergasse" />
-          <div className="innen">
-            <h1>{inhalt.name}</h1>
-            <p>{inhalt.tagline}</p>
-            <p>Pizza, Pasta und italienische Küche in der Schlossergasse. Garten, kinderfreundlich, Gerichte auch zum Mitnehmen.</p>
-            <p><strong>{inhalt.address}, {inhalt.city}</strong><br />Telefon {inhalt.phoneDisplay}</p>
-            <p>{antonioStundenKurz(inhalt)}</p>
-            {sondertage.map((eintrag, i) => (
-              <p key={`flyer-${eintrag.von}-${i}`}>{antonioSondertagText(eintrag)}</p>
-            ))}
-            <p className="antonio-fuss">{ANTONIO_FOTO_HINWEIS}</p>
-          </div>
-        </div>
+        <AntonioDruckFlyer inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} sondertage={sondertage} />
       )}
 
       {art === 'speisekarte' && (
-        <div className="antonio-blatt">
-          <img className="hero" src={bilder.pasta} alt="Pasta im Lokal" />
-          <div className="innen">
-            <h1>Speisekarte</h1>
-            <p>{inhalt.name}</p>
-            {inhalt.karte.map((block, i) => (
-              <div key={`${block.titel}-${i}`}>
-                <h2>{block.titel}</h2>
-                <ul>
-                  {block.gerichte.map((g, gi) => (
-                    <li key={`${g.nr}-${g.name}-${gi}`}><strong>{antonioGerichtZeile(g)}</strong>{g.note ? ` – ${g.note}` : ''}</li>
-                  ))}
-                </ul>
-                {block.hinweis ? <p>{block.hinweis}</p> : null}
-              </div>
-            ))}
-            <p className="antonio-fuss">{inhalt.address}, {inhalt.city} · {inhalt.phoneDisplay}</p>
-            <p className="antonio-fuss">{ANTONIO_FOTO_HINWEIS}</p>
-          </div>
-        </div>
+        <AntonioDruckSpeisekarte inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} />
       )}
 
       {art === 'tischkarte' && (
-        <div className="antonio-blatt">
-          <img className="hero" src={bilder.eingang} alt="Eingang" />
-          <div className="innen" style={{ textAlign: 'center' }}>
-            <h1>{inhalt.name}</h1>
-            <p>Willkommen am Tisch</p>
-            {qr ? <img className="antonio-qr" src={qr} alt="QR zur Tischseite" style={{ margin: '0.6rem auto' }} /> : <p>Der QR-Code wird vorbereitet.</p>}
-            <p>Bitte scannen Sie den Code mit dem Handy.</p>
-            <p>Speisekarte, Bildergalerie, Tischreservierung und Bestellung zum Mitnehmen.</p>
-            <p>Gerne hinterlassen Sie uns eine kurze Rückmeldung zu Ihrem Besuch.</p>
-            <p>Telefonisch erreichen Sie uns unter {inhalt.phoneDisplay}.</p>
-            <p className="antonio-fuss">{inhalt.address}, {inhalt.city} · {ANTONIO_FOTO_HINWEIS}</p>
-          </div>
-        </div>
+        <AntonioDruckTischkarte inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} />
       )}
 
       {art === 'social' && (
         <div className="antonio-blatt">
           <div className="innen">
             <h1>Social Media</h1>
-            <p>Beitrag und Story für Facebook und Instagram.</p>
+            <p>Fertige Beiträge aus dem aktuellen Stand vom Lokal. Die App postet nicht selbst. Text kopieren, Bild speichern, dann bei Facebook oder Instagram einfügen.</p>
+            <AntonioKundenQr qr={qr} />
+            {socialStand ? <p><strong>{socialStand}</strong></p> : null}
             <p className="antonio-fuss">{ANTONIO_FOTO_HINWEIS}</p>
           </div>
           <div className="antonio-social">
-            <div className="antonio-post">
-              <img src={bilder.pizza} alt="Pizza im Lokal" />
-              <div className="antonio-overlay">
-                <strong>{inhalt.name}</strong>
-                <div>Pizza in der Schlossergasse · {inhalt.address}</div>
+            {socialBeitraege.map((beitrag) => (
+              <div className="antonio-social-karte" key={beitrag.id}>
+                <h2>{beitrag.titel}</h2>
+                <p>{beitrag.zweck}</p>
+                <div className={`antonio-social-bild ${beitrag.format}`}>
+                  <img
+                    src={bilder[beitrag.slot]}
+                    alt={beitrag.titel}
+                    style={{ objectPosition: antonioFotoPosition(fotoFokus[beitrag.slot], beitrag.slot) }}
+                  />
+                </div>
+                <p className="antonio-social-text">{beitrag.text}</p>
+                <div className="antonio-social-knoepfe">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void antonioSocialTextKopieren(beitrag.text).then((ok) => {
+                        setSocialStand(ok ? 'Text kopiert. Jetzt bei Facebook oder Instagram einfügen.' : 'Text konnte nicht kopiert werden.')
+                      })
+                    }}
+                  >
+                    Text kopieren
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void antonioSocialBildSpeichern(
+                        bilder[beitrag.slot],
+                        fotoFokus[beitrag.slot],
+                        beitrag.format,
+                        `antonio-${beitrag.id}-${beitrag.format}.jpg`,
+                        qr,
+                      ).then((ok) => {
+                        setSocialStand(ok ? 'Bild gespeichert. Danach den Text einfügen.' : 'Bild konnte nicht gespeichert werden.')
+                      })
+                    }}
+                  >
+                    Bild speichern
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="antonio-story">
-              <img src={bilder.garten} alt="Außenansicht in der Schlossergasse" />
-              <div className="antonio-overlay">
-                <strong>{inhalt.address}</strong>
-                <div>{inhalt.phoneDisplay}</div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       )}
@@ -301,17 +337,22 @@ export default function RistoranteAntonioDruckPage() {
             {kunden.length === 0 ? <p>Noch kein Gast.</p> : (
               <table className="antonio-liste">
                 <thead>
-                  <tr><th>Name</th><th>Telefon</th><th>Zuletzt</th><th>Notiz</th></tr>
+                  <tr><th>Name</th><th>Telefon</th><th>Besuche</th><th>Letzter Besuch</th><th>Stammgast</th><th>Notiz</th></tr>
                 </thead>
                 <tbody>
-                  {kunden.map((k) => (
+                  {kunden.map((k) => {
+                    const stand = antonioKundeStand(k)
+                    return (
                     <tr key={k.id}>
                       <td>{k.name}</td>
                       <td>{k.telefon}</td>
-                      <td>{k.zuletzt.slice(0, 10)}</td>
+                      <td>{stand.besuche}</td>
+                      <td>{stand.letzterBesuch || '–'}</td>
+                      <td>{stand.stammgast ? 'ja' : 'nein'}</td>
                       <td>{k.notiz || '–'}</td>
                     </tr>
-                  ))}
+                    )
+                  })}
                 </tbody>
               </table>
             )}
@@ -335,6 +376,50 @@ export default function RistoranteAntonioDruckPage() {
             ))}
           </div>
         </div>
+      )}
+
+      {art === 'handbuch' && (
+        <>
+          <div className="antonio-blatt antonio-handbuch">
+            <div className="innen">
+              {handbuch.length === 0 ? <p>Handbuch wird geladen.</p> : handbuch.map((kapitel) => (
+                <div
+                  className="antonio-handbuch-kapitel"
+                  key={kapitel.datei}
+                  dangerouslySetInnerHTML={{ __html: antonioHandbuchHtml(kapitel.text) }}
+                />
+              ))}
+            </div>
+          </div>
+          {handbuch.length > 0 ? (
+            <>
+              <div className="antonio-handbuch-muster">
+                <p className="antonio-muster-kicker">Muster: Speisekarte</p>
+                <AntonioDruckSpeisekarte inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} />
+              </div>
+              <div className="antonio-handbuch-muster">
+                <p className="antonio-muster-kicker">Muster: Einladungskarte</p>
+                <AntonioDruckEinladung inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} sondertage={sondertage} />
+              </div>
+              <div className="antonio-handbuch-muster">
+                <p className="antonio-muster-kicker">Muster: Flyer</p>
+                <AntonioDruckFlyer inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} sondertage={sondertage} />
+              </div>
+              <div className="antonio-handbuch-muster">
+                <p className="antonio-muster-kicker">Muster: Tischkarte</p>
+                <AntonioDruckTischkarte inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} />
+              </div>
+              <div className="antonio-handbuch-muster">
+                <p className="antonio-muster-kicker">Muster: Social Media</p>
+                <AntonioDruckSocialMuster inhalt={inhalt} bilder={bilder} fotoFokus={fotoFokus} qr={qr} beitraege={socialBeitraege} />
+              </div>
+              <div className="antonio-handbuch-muster">
+                <p className="antonio-muster-kicker">Musterseite: Speisekarte und Angebote</p>
+                <AntonioMusterKarteAngebote inhalt={inhalt} qr={qr} />
+              </div>
+            </>
+          ) : null}
+        </>
       )}
 
       {art === 'protokoll' && (

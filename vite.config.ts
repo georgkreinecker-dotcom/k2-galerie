@@ -202,6 +202,102 @@ const writeBackupMiddleware = () => {
   }
 }
 
+/** Lokal: gemeinsamer Antonio-Stand, gleiche API wie später auf Vercel. Datei nicht in public. */
+const antonioStandMiddleware = () => {
+  return {
+    name: 'antonio-stand-middleware',
+    configureServer(server: any) {
+      server.middlewares.use('/api/antonio-stand', (req: any, res: any, next: any) => {
+        const dataDir = path.resolve(__dirname, 'data', 'ristorante-antonio')
+        const standFile = path.join(dataDir, 'stand.json')
+        const maxBytes = 8 * 1024 * 1024
+        const inhaltBrauchbar = (inhalt: any) => (
+          inhalt && typeof inhalt === 'object'
+          && typeof inhalt.name === 'string' && inhalt.name.trim()
+          && Array.isArray(inhalt.karte) && inhalt.karte.length > 0
+        )
+        const paketNorm = (roh: any) => {
+          if (!roh || typeof roh !== 'object' || !inhaltBrauchbar(roh.inhalt)) return null
+          return {
+            version: 1,
+            updatedAt: typeof roh.updatedAt === 'string' && roh.updatedAt ? roh.updatedAt : new Date().toISOString(),
+            inhalt: roh.inhalt,
+            fotos: roh.fotos && typeof roh.fotos === 'object' ? roh.fotos : {},
+          }
+        }
+        if (req.method === 'GET') {
+          try {
+            if (!fs.existsSync(standFile)) {
+              res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+              res.end(JSON.stringify({ error: 'Noch kein gemeinsamer Stand' }))
+              return
+            }
+            const roh = JSON.parse(fs.readFileSync(standFile, 'utf8'))
+            const paket = paketNorm(roh)
+            if (!paket) {
+              res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+              res.end(JSON.stringify({ error: 'Noch kein gemeinsamer Stand' }))
+              return
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            res.end(JSON.stringify(paket))
+          } catch (e: any) {
+            res.writeHead(500, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ error: e?.message || 'Lesen fehlgeschlagen' }))
+          }
+          return
+        }
+        if (req.method !== 'POST') {
+          next()
+          return
+        }
+        let body = ''
+        req.on('data', (chunk: any) => {
+          body += chunk
+          if (body.length > maxBytes) {
+            res.writeHead(400, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ error: 'Daten zu groß' }))
+            req.destroy()
+          }
+        })
+        req.on('end', () => {
+          try {
+            const paket = paketNorm(JSON.parse(body || '{}'))
+            if (!paket) {
+              res.writeHead(400, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Stand unvollständig. Speisekarte und Name müssen da sein.' }))
+              return
+            }
+            let bisher: any = null
+            if (fs.existsSync(standFile)) {
+              try {
+                bisher = paketNorm(JSON.parse(fs.readFileSync(standFile, 'utf8')))
+              } catch {
+                bisher = null
+              }
+            }
+            const neuAnzahl = Array.isArray(paket.inhalt?.karte) ? paket.inhalt.karte.length : 0
+            const altAnzahl = Array.isArray(bisher?.inhalt?.karte) ? bisher.inhalt.karte.length : 0
+            if (bisher && altAnzahl >= 2 && neuAnzahl === 0) {
+              res.writeHead(400, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Leerer Stand überschreibt den vorhandenen nicht.' }))
+              return
+            }
+            if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true })
+            paket.updatedAt = new Date().toISOString()
+            fs.writeFileSync(standFile, JSON.stringify(paket), 'utf8')
+            res.writeHead(200, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ success: true, updatedAt: paket.updatedAt }))
+          } catch (e: any) {
+            res.writeHead(500, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ error: e?.message || 'Speichern fehlgeschlagen' }))
+          }
+        })
+      })
+    },
+  }
+}
+
 // Middleware für Vercel Status Check
 const vercelStatusMiddleware = () => {
   return {
@@ -1018,6 +1114,7 @@ export default defineConfig({
     writeGalleryDataPlugin(), 
     writeGalleryDataMiddleware(),
     writeBackupMiddleware(), // Backup-Upload Unterstützung
+    antonioStandMiddleware(), // Ristorante Antonio gemeinsamer Admin-Stand
     vercelStatusMiddleware(), // Vercel Status Check
     devProxyGetLicenceBySessionMiddleware(), // optional: Erfolgsseite → Vercel-API
     devPilotInviteMiddleware(), // Testpilot-Einladung (PILOT_INVITE_SECRET in .env)
@@ -1047,7 +1144,7 @@ export default defineConfig({
       usePolling: false,
       interval: 5000, // Sehr langes Interval (5 Sekunden) um Reloads zu vermeiden
       // Ignoriere bestimmte Dateien die Reloads auslösen könnten
-      ignored: ['**/node_modules/**', '**/.git/**', '**/dist/**', '**/public/gallery-data.json']
+      ignored: ['**/node_modules/**', '**/.git/**', '**/dist/**', '**/public/gallery-data.json', '**/data/ristorante-antonio/**']
     },
     // Verhindere automatische Reloads bei Datei-Änderungen
     fs: {

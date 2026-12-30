@@ -112,7 +112,7 @@ function getDefaultDescription(projectId: ProjectId): string {
     'k2-familie': 'Familienstammbaum modern – jeder sichtbar, vernetzt, mit eigener Seite. Raumschiff.',
     'k2-markt': 'Eigenständiges Projekt. Datenquelle: ök2. Homepage = Arbeitsoberfläche (Leitvision, Ablauf, Studio, Tor) – manuell arbeiten; netzfähig.',
     'k2-yoga': 'Nach dem Lehrgang eigene Galerie im Netz – dieselbe Form wie K2, wenig Aufwand.',
-    'ristorante-antonio': 'Admin für Fotos, Speisekarte, Reservierungen, Bestellungen, Kunden und Feedback. Tischkarte mit QR. Noch nicht öffentlich.',
+    'ristorante-antonio': 'Ein Einstieg für den Alltag: Reservierungen, Bestellungen, Speisekarte, Karten und Flyer. Noch nicht öffentlich.',
   }
   return descriptions[projectId] ?? 'Projekt öffnen.'
 }

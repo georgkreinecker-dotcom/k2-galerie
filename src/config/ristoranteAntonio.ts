@@ -6,6 +6,8 @@
  */
 
 export const RISTORANTE_ANTONIO_ROUTE = '/projects/ristorante-antonio' as const
+/** Kurzer App-Link zum Teilen und für den Home-Bildschirm. Dieselbe Kundenseite. */
+export const RISTORANTE_ANTONIO_APP = '/antonio' as const
 export const RISTORANTE_ANTONIO_HOMEPAGE = `${RISTORANTE_ANTONIO_ROUTE}/homepage` as const
 export const RISTORANTE_ANTONIO_KUNDE = `${RISTORANTE_ANTONIO_ROUTE}/kunde` as const
 export const RISTORANTE_ANTONIO_ADMIN = `${RISTORANTE_ANTONIO_ROUTE}/admin` as const
@@ -13,11 +15,108 @@ export const RISTORANTE_ANTONIO_DRUCK = `${RISTORANTE_ANTONIO_ROUTE}/druck` as c
 export const RISTORANTE_ANTONIO_GALERIE = `${RISTORANTE_ANTONIO_ROUTE}/galerie` as const
 export const RISTORANTE_ANTONIO_ABHOLEN = `${RISTORANTE_ANTONIO_ROUTE}/abholen` as const
 export const RISTORANTE_ANTONIO_TISCH = `${RISTORANTE_ANTONIO_ROUTE}/tisch` as const
+export const RISTORANTE_ANTONIO_RUECKMELDUNG = `${RISTORANTE_ANTONIO_ROUTE}/rueckmeldung` as const
 export const RISTORANTE_ANTONIO_SPEISEKARTE = `${RISTORANTE_ANTONIO_ROUTE}/speisekarte` as const
+
+export function isAntonioPwaPath(pathname: string): boolean {
+  const p = (pathname || '/').replace(/\/$/, '') || '/'
+  if (p === RISTORANTE_ANTONIO_APP) return true
+  return p === RISTORANTE_ANTONIO_ROUTE || pathname.startsWith(`${RISTORANTE_ANTONIO_ROUTE}/`)
+}
+
+/** Alltag öffnet Gastseiten mit diesem Merkmal. Gäste ohne Merkmal sehen keinen Alltag-Weg. */
+export const ANTONIO_VON_ALLTAG = 'admin' as const
+
+export function antonioVonAlltag(search: string): boolean {
+  const roh = search.startsWith('?') ? search.slice(1) : search
+  const von = new URLSearchParams(roh).get('von')
+  return von === ANTONIO_VON_ALLTAG || von === 'alltag'
+}
+
+export function antonioGastPfad(ziel: string, vonAlltag = false): string {
+  if (!vonAlltag) return ziel
+  const hashIndex = ziel.indexOf('#')
+  const hash = hashIndex >= 0 ? ziel.slice(hashIndex) : ''
+  const ohneHash = hashIndex >= 0 ? ziel.slice(0, hashIndex) : ziel
+  if (ohneHash.includes('von=admin') || ohneHash.includes('von=alltag')) return ziel
+  const trenner = ohneHash.includes('?') ? '&' : '?'
+  return `${ohneHash}${trenner}von=${ANTONIO_VON_ALLTAG}${hash}`
+}
+
+/** Mac im WLAN, damit das Handy den QR öffnen kann. Dieselbe Adresse wie die bisherigen Handy-QR. */
+export const ANTONIO_HANDY_LAN_HOST = '192.168.0.31'
+export const ANTONIO_HANDY_QUERY = 'handy'
+/** Öffentliche App-Adresse. QR nach dem Online-Schritt, nicht die LAN-IP. */
+export const ANTONIO_OEFFENTLICHE_BASIS = 'https://k2-galerie.vercel.app'
+/** Kundenseite bleibt Entwurf, bis das Lokal wirklich öffnet. */
+export const ANTONIO_KUNDENSEITE_OFFEN = false
+export const ANTONIO_ADMIN_SCHLUESSEL_HEADER = 'X-Antonio-Schluessel'
+export const ANTONIO_HOCHBRINGEN_HEADER = 'X-Antonio-Hochbringen'
+
+export function antonioIstLokalOderLan(
+  hostname = typeof window === 'undefined' ? '' : window.location.hostname,
+): boolean {
+  const h = String(hostname || '').toLowerCase()
+  if (!h || h === 'localhost' || h === '127.0.0.1' || h === '[::1]') return true
+  if (h.startsWith('192.168.') || h.startsWith('10.')) return true
+  return /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(h)
+}
+
+/** Öffentlich und Entwurf: Gäste sehen die Restaurantseite nicht. Alltag mit von=admin bleibt. */
+export function antonioKundenseiteDarfZeigen(
+  search = '',
+  hostname = typeof window === 'undefined' ? '' : window.location.hostname,
+): boolean {
+  if (antonioVonAlltag(search)) return true
+  if (ANTONIO_KUNDENSEITE_OFFEN) return true
+  return antonioIstLokalOderLan(hostname)
+}
+
+/** Gast-QR darf die noch geschlossene Kundenseite nicht öffentlich machen. */
+export function antonioGastQrDarfZeigen(
+  hostname = typeof window === 'undefined' ? '' : window.location.hostname,
+): boolean {
+  if (ANTONIO_KUNDENSEITE_OFFEN) return true
+  return antonioIstLokalOderLan(hostname)
+}
+
+export function antonioStandBrauchtSchutz(
+  hostname = typeof window === 'undefined' ? '' : window.location.hostname,
+): boolean {
+  return !antonioIstLokalOderLan(hostname)
+}
+
+export function antonioHandyQrBasis(
+  hostname = typeof window === 'undefined' ? '' : window.location.hostname,
+  origin = typeof window === 'undefined' ? '' : window.location.origin,
+  port = typeof window === 'undefined' ? '5177' : window.location.port || '5177',
+): string {
+  if (!hostname || hostname === 'localhost' || hostname === '127.0.0.1') {
+    return `http://${ANTONIO_HANDY_LAN_HOST}:${port}`
+  }
+  if (antonioIstLokalOderLan(hostname)) {
+    return origin || `http://${hostname}:${port}`
+  }
+  return origin || ANTONIO_OEFFENTLICHE_BASIS
+}
+
+export function antonioPaechterQrUrl(personId: string, basis = antonioHandyQrBasis()): string {
+  return `${basis}${RISTORANTE_ANTONIO_ADMIN}?${ANTONIO_HANDY_QUERY}=${encodeURIComponent(personId)}`
+}
+
+export function antonioPaechterQrBild(personId: string): string {
+  if (personId === 'paechter-toni') return '/ristorante-antonio/qr-handy-toni.png'
+  return '/ristorante-antonio/qr-handy-duli.png'
+}
 
 export const ANTONIO = {
   name: 'Ristorante Antonio',
   tagline: 'Italien im Herzen von Eferding',
+  wirte: 'Duli und Toni führen den Betrieb seit 22 Jahren.',
+  einladungText: 'Wir laden Sie herzlich ein – zum Mittagessen oder am Abend.',
+  flyerText: 'Pizza, Pasta und italienische Küche in der Schlossergasse. Garten, kinderfreundlich, Gerichte auch zum Mitnehmen.',
+  tischkarteTitel: 'Willkommen am Tisch',
+  tischkarteText: 'Speisekarte, Bildergalerie, Tischreservierung und Bestellung zum Mitnehmen. Gerne hinterlassen Sie uns eine kurze Rückmeldung zu Ihrem Besuch.',
   address: 'Schlossergasse 1a',
   city: '4070 Eferding',
   phoneDisplay: '07272 20656',
@@ -38,9 +137,44 @@ export const ANTONIO_BILDER = {
   gewoelbe: '/ristorante-antonio/img/gewoelbe.jpg',
   fassade: '/ristorante-antonio/img/fassade.jpg',
   eingang: '/ristorante-antonio/img/eingang.jpg',
+  gastgarten: '',
+  gewolbe: '',
+  extrazimmer: '',
+  druckSpeisekarte: '/ristorante-antonio/img/pasta.jpg',
+  druckEinladung: '/ristorante-antonio/img/gewoelbe.jpg',
+  druckFlyer: '/ristorante-antonio/img/fassade.jpg',
+  druckTischkarte: '/ristorante-antonio/img/eingang.jpg',
+  druckSocialHeute: '/ristorante-antonio/img/fassade.jpg',
+  druckSocialLokal: '/ristorante-antonio/img/hero.jpg',
+  druckSocialGericht: '/ristorante-antonio/img/pizza.jpg',
+  druckSocialAngebot: '/ristorante-antonio/img/pasta.jpg',
+  druckSocialEinladen: '/ristorante-antonio/img/eingang.jpg',
 } as const
 
 export const ANTONIO_FOTO_HINWEIS = 'Fotos: Aufnahmen vom Lokal'
+
+/** Standard-Fokus je Foto: der wichtige Teil bleibt im Ausschnitt. */
+export const ANTONIO_FOTO_FOKUS: Record<keyof typeof ANTONIO_BILDER, { x: number; y: number }> = {
+  hero: { x: 48, y: 42 },
+  pizza: { x: 50, y: 64 },
+  pasta: { x: 52, y: 46 },
+  gewoelbe: { x: 58, y: 42 },
+  garten: { x: 68, y: 52 },
+  fassade: { x: 58, y: 55 },
+  eingang: { x: 42, y: 58 },
+  gastgarten: { x: 50, y: 50 },
+  gewolbe: { x: 50, y: 46 },
+  extrazimmer: { x: 50, y: 48 },
+  druckSpeisekarte: { x: 52, y: 46 },
+  druckEinladung: { x: 58, y: 42 },
+  druckFlyer: { x: 58, y: 55 },
+  druckTischkarte: { x: 42, y: 58 },
+  druckSocialHeute: { x: 58, y: 55 },
+  druckSocialLokal: { x: 48, y: 42 },
+  druckSocialGericht: { x: 50, y: 64 },
+  druckSocialAngebot: { x: 52, y: 46 },
+  druckSocialEinladen: { x: 42, y: 58 },
+}
 
 export type AntonioDruckArt =
   | 'einladung'
@@ -53,6 +187,7 @@ export type AntonioDruckArt =
   | 'kunden'
   | 'feedback'
   | 'protokoll'
+  | 'handbuch'
 
 export const ANTONIO_DRUCK_LISTEN: AntonioDruckArt[] = ['reservierungen', 'bestellungen', 'kunden', 'feedback', 'protokoll']
 
@@ -130,14 +265,14 @@ export const ANTONIO_MARKETING: {
   {
     id: 'tischkarte',
     titel: 'Tischkarte mit QR',
-    text: 'Zum Drucken und freundlich auf den Tisch legen.',
+    text: 'Kunden-QR zum Drucken und auf den Tisch legen.',
     to: `${RISTORANTE_ANTONIO_DRUCK}?art=tischkarte`,
     bild: ANTONIO_BILDER.eingang,
   },
   {
     id: 'social',
     titel: 'Social Media',
-    text: 'Beitrag und Story für Facebook und Instagram.',
+    text: 'Fertige Beiträge: Text kopieren, Bild speichern.',
     to: `${RISTORANTE_ANTONIO_DRUCK}?art=social`,
     bild: ANTONIO_BILDER.pizza,
   },
@@ -154,7 +289,8 @@ export function antonioDruckArt(raw: string | null): AntonioDruckArt {
     raw === 'bestellungen' ||
     raw === 'kunden' ||
     raw === 'feedback' ||
-    raw === 'protokoll'
+    raw === 'protokoll' ||
+    raw === 'handbuch'
   ) {
     return raw
   }
@@ -202,7 +338,24 @@ export const ANTONIO_FOTO_SLOTS: { id: AntonioFotoSlot; label: string }[] = [
   { id: 'garten', label: 'Außenansicht' },
   { id: 'fassade', label: 'Fassade' },
   { id: 'eingang', label: 'Eingang' },
+  { id: 'gastgarten', label: 'Gastgarten' },
+  { id: 'gewolbe', label: 'Gewölbe' },
+  { id: 'extrazimmer', label: 'Extrazimmer' },
 ]
+
+/** Ohne eigenes Foto bleibt der Platz leer. Kein fremdes Bild als Ersatz. */
+export function antonioFotoHatBild(src: string | undefined): boolean {
+  return Boolean(src && src.trim())
+}
+
+/** Social-Beitrag und sein Druckfoto. Eine Quelle für Admin und Druck. */
+export const ANTONIO_SOCIAL_FOTO: Record<string, AntonioFotoSlot> = {
+  heute: 'druckSocialHeute',
+  lokal: 'druckSocialLokal',
+  gericht: 'druckSocialGericht',
+  angebot: 'druckSocialAngebot',
+  einladen: 'druckSocialEinladen',
+}
 
 const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
 

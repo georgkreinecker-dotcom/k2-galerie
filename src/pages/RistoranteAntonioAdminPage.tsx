@@ -1,32 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import QRCode from 'qrcode'
 import AntonioAnrufKnopf from '../components/AntonioAnrufKnopf'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
+import AntonioDruckFotoPflege from '../components/AntonioDruckFotoPflege'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
 import {
   ANTONIO_ANGEBOT_ARTEN,
-  ANTONIO_DRUCK_KARTEN,
+  ANTONIO_BILDER,
   ANTONIO_FOTO_SLOTS,
+  ANTONIO_MARKETING,
+  ANTONIO_SOCIAL_FOTO,
   ANTONIO_SONDERTAG_ARTEN,
   RISTORANTE_ANTONIO_KUNDE,
-  RISTORANTE_ANTONIO_ROUTE,
+  antonioGastPfad,
+  antonioPaechterQrUrl,
+  antonioDatumKurz,
   antonioDruckPfad,
+  antonioHeute,
   antonioNeuesAngebotId,
+  antonioTagIso,
   type AntonioAngebotArt,
   type AntonioFotoSlot,
   type AntonioSondertagArt,
 } from '../config/ristoranteAntonio'
 import { compressImageForStorage } from '../utils/compressImageForStorage'
 import {
-  loadAntonioFotos,
+  ANTONIO_INHALT_EVENT,
   loadAntonioInhalt,
-  saveAntonioFoto,
-  antonioNeuesTeamId,
   saveAntonioInhalt,
   telefonZuTel,
   type AntonioInhalt,
 } from '../utils/antonioInhalt'
+import { bringeAntonioStandHoch, sendeAntonioStand, zieheAntonioStand } from '../utils/antonioStand'
+import { antonioStandBrauchtSchutz } from '../config/ristoranteAntonio'
+import {
+  antonioFotoPosition,
+  antonioFotoStandardFokus,
+  deleteAntonioFoto,
+  loadAntonioFotoBibliothek,
+  saveAntonioFoto,
+  saveAntonioFotoFokus,
+  type AntonioFotoFokus,
+} from '../utils/antonioFotos'
 import {
   ANTONIO_BESTELLUNG_EVENT,
   loadAntonioBestellungen,
@@ -43,9 +60,12 @@ import {
 } from '../utils/antonioAnfrage'
 import {
   antonioBestellungBestaetigungText,
+  antonioDankeschoenText,
+  antonioIstHandyNummer,
   antonioReservierungBestaetigungText,
   antonioWhatsAppSenden,
 } from '../utils/antonioWhatsApp'
+import { antonioKundeStand } from '../utils/antonioGastStand'
 import {
   ANTONIO_KUNDEN_EVENT,
   antonioKundenSuche,
@@ -71,32 +91,43 @@ import {
   antonioAdminTitel,
   antonioEingangSchluessel,
   antonioHandyWecken,
-  antonioNachrichtErlauben,
-  antonioNachrichtStand,
-  antonioNachrichtZeigen,
   antonioNeueEingaenge,
   antonioWartendeEingaenge,
   type AntonioEingang,
 } from '../utils/antonioAdminEingang'
 import {
   ANTONIO_PROTOKOLL_EVENT,
+  antonioAlltagBegruessung,
   antonioProtokollFuer,
   antonioProtokollZeile,
+  loadAntonioAdminHandy,
   loadAntonioAdminWer,
   loadAntonioProtokoll,
-  saveAntonioAdminWer,
+  saveAntonioAdminHandy,
+  saveAntonioAdminHandyAusQr,
   type AntonioProtokollEintrag,
 } from '../utils/antonioProtokoll'
+import { antonioSocialBeitraege } from '../utils/antonioSocial'
+import {
+  ANTONIO_KALENDER_WOCHENTAGE,
+  ANTONIO_MONATSNAMEN,
+  antonioAnfragenAmTag,
+  antonioFeedbackKurz,
+  antonioKalenderMonat,
+  antonioKundenStatistik,
+  antonioSpeisenStatistik,
+} from '../utils/antonioUeberblick'
 
 const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
 
-type AntonioAdminBereich = 'heute' | 'gaeste' | 'lokal' | 'karte'
+type AntonioAdminBereich = 'heute' | 'gaeste' | 'lokal' | 'karte' | 'zeigen'
 
 const ADMIN_BEREICHE: { id: AntonioAdminBereich; titel: string; text: string }[] = [
-  { id: 'heute', titel: 'Heute', text: 'Reservierung und Abholung' },
-  { id: 'gaeste', titel: 'Gäste', text: 'Kunden und Feedback' },
-  { id: 'lokal', titel: 'Lokal', text: 'Team, Zeiten, Fotos' },
-  { id: 'karte', titel: 'Karte', text: 'Speisekarte pflegen' },
+  { id: 'heute', titel: 'Heute', text: 'Reservierung und Kalender' },
+  { id: 'gaeste', titel: 'Gäste', text: 'Bestellungen, Kunden, Feedback' },
+  { id: 'lokal', titel: 'Lokal', text: 'Stammdaten, Zeiten, Fotos' },
+  { id: 'karte', titel: 'Speisekarte', text: 'Gerichte und Angebote' },
+  { id: 'zeigen', titel: 'Drucksorten', text: 'Karten, Flyer, Social Media' },
 ]
 
 function FeedbackBalken({ name, schnitt }: { name: string; schnitt: AntonioFeedbackSchnitt }) {
@@ -143,11 +174,16 @@ function FeedbackAuswertung({ liste }: { liste: AntonioFeedback[] }) {
   )
 }
 
-/** Admin: Fotos, Speisekarte, Lokal-Daten, Anfragen, Bestellungen und Kunden. Nur auf diesem Gerät. */
+/** Admin: Fotos, Speisekarte, Lokal-Daten, Anfragen, Bestellungen und Kunden. Pflege-Daten im gemeinsamen Stand. */
 export default function RistoranteAntonioAdminPage() {
   useAntonioGastTitel('Admin')
   const [inhalt, setInhalt] = useState<AntonioInhalt>(() => loadAntonioInhalt())
+  const inhaltDirty = useRef(false)
+  const inhaltBereit = useRef(false)
+  const ignoreInhaltDirty = useRef(false)
   const [bilder, setBilder] = useState<Record<AntonioFotoSlot, string> | null>(null)
+  const [fotoFokus, setFotoFokus] = useState<Record<AntonioFotoSlot, AntonioFotoFokus>>(() => antonioFotoStandardFokus())
+  const [fotoEigen, setFotoEigen] = useState<Partial<Record<AntonioFotoSlot, boolean>>>({})
   const [bestellungen, setBestellungen] = useState<AntonioBestellung[]>(() => loadAntonioBestellungen())
   const [anfragen, setAnfragen] = useState<AntonioAnfrage[]>(() => loadAntonioAnfragen())
   const [kunden, setKunden] = useState<AntonioKunde[]>(() => loadAntonioKunden())
@@ -161,17 +197,61 @@ export default function RistoranteAntonioAdminPage() {
   const [suche, setSuche] = useState('')
   const [eingang, setEingang] = useState<AntonioEingang | null>(null)
   const [bereich, setBereich] = useState<AntonioAdminBereich>('heute')
-  const [nachrichtStand, setNachrichtStand] = useState(() => antonioNachrichtStand())
-  const [adminWer, setAdminWer] = useState(() => loadAntonioAdminWer())
+  const [adminWer, setAdminWer] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const ausQr = saveAntonioAdminHandyAusQr(window.location.search)
+      if (ausQr) return ausQr
+    }
+    return loadAntonioAdminWer()
+  })
+  const [adminHandy, setAdminHandy] = useState(() => loadAntonioAdminHandy())
+  const [handyEingabe, setHandyEingabe] = useState('')
+  const [paechterQr, setPaechterQr] = useState<Record<string, string>>({})
   const [protokoll, setProtokoll] = useState<AntonioProtokollEintrag[]>(() => loadAntonioProtokoll())
+  const [kalenderJahr, setKalenderJahr] = useState(() => new Date().getFullYear())
+  const [kalenderMonat, setKalenderMonat] = useState(() => new Date().getMonth())
+  const [kalenderTag, setKalenderTag] = useState(() => antonioTagIso())
   const bekanntEingang = useRef<Set<string>>(new Set())
   const ersterEingang = useRef(true)
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('handy')) return
+    params.delete('handy')
+    const rest = params.toString()
+    const next = `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`
+    window.history.replaceState(null, '', next)
+  }, [])
+
+  useEffect(() => {
+    let aktiv = true
+    const next: Record<string, string> = {}
+    void Promise.all(
+      inhalt.team.map(async (person) => {
+        next[person.id] = await QRCode.toDataURL(antonioPaechterQrUrl(person.id), {
+          width: 220,
+          margin: 1,
+          color: { dark: '#1a120e', light: '#fffaf4' },
+        })
+      }),
+    ).then(() => {
+      if (aktiv) setPaechterQr(next)
+    }).catch(() => {
+      if (aktiv) setPaechterQr({})
+    })
+    return () => {
+      aktiv = false
+    }
+  }, [inhalt.team])
+
+  useEffect(() => {
     let aktiv = true
     const vorherTitel = document.title
-    void loadAntonioFotos().then((fotos) => {
-      if (aktiv) setBilder(fotos)
+    void loadAntonioFotoBibliothek().then((stand) => {
+      if (!aktiv) return
+      setBilder(stand.bilder)
+      setFotoFokus(stand.fokus)
+      setFotoEigen(stand.eigen)
     })
     const ladenKontakt = () => {
       if (!aktiv) return
@@ -195,7 +275,6 @@ export default function RistoranteAntonioAdminPage() {
       if (neu[0]) {
         setEingang(neu[0])
         antonioHandyWecken()
-        antonioNachrichtZeigen(neu[0].titel, neu[0].text)
         return
       }
       setEingang((aktuell) => {
@@ -211,9 +290,37 @@ export default function RistoranteAntonioAdminPage() {
     window.addEventListener(ANTONIO_FEEDBACK_EVENT, ladenKontakt)
     window.addEventListener(ANTONIO_PROTOKOLL_EVENT, ladenKontakt)
     window.addEventListener('storage', ladenKontakt)
+    const ladenWer = () => {
+      if (!aktiv) return
+      setAdminHandy(loadAntonioAdminHandy())
+      setAdminWer(loadAntonioAdminWer())
+    }
+    const ladenPflege = () => {
+      if (!aktiv || inhaltDirty.current) return
+      ignoreInhaltDirty.current = true
+      setInhalt(loadAntonioInhalt())
+      void loadAntonioFotoBibliothek().then((stand) => {
+        if (!aktiv) return
+        setBilder(stand.bilder)
+        setFotoFokus(stand.fokus)
+        setFotoEigen(stand.eigen)
+      })
+    }
+    const vomServer = () => {
+      void zieheAntonioStand().then(() => {
+        if (aktiv) ladenPflege()
+      })
+    }
+    vomServer()
+    const standTakt = window.setInterval(vomServer, 4000)
+    window.addEventListener(ANTONIO_INHALT_EVENT, ladenWer)
+    window.addEventListener(ANTONIO_INHALT_EVENT, ladenPflege)
+    window.addEventListener('storage', ladenWer)
+    window.addEventListener('storage', ladenPflege)
     return () => {
       aktiv = false
       window.clearInterval(takt)
+      window.clearInterval(standTakt)
       document.title = vorherTitel
       window.removeEventListener(ANTONIO_BESTELLUNG_EVENT, ladenKontakt)
       window.removeEventListener(ANTONIO_ANFRAGE_EVENT, ladenKontakt)
@@ -221,12 +328,28 @@ export default function RistoranteAntonioAdminPage() {
       window.removeEventListener(ANTONIO_FEEDBACK_EVENT, ladenKontakt)
       window.removeEventListener(ANTONIO_PROTOKOLL_EVENT, ladenKontakt)
       window.removeEventListener('storage', ladenKontakt)
+      window.removeEventListener(ANTONIO_INHALT_EVENT, ladenWer)
+      window.removeEventListener(ANTONIO_INHALT_EVENT, ladenPflege)
+      window.removeEventListener('storage', ladenWer)
+      window.removeEventListener('storage', ladenPflege)
     }
   }, [])
 
+  useEffect(() => {
+    if (!inhaltBereit.current) {
+      inhaltBereit.current = true
+      return
+    }
+    if (ignoreInhaltDirty.current) {
+      ignoreInhaltDirty.current = false
+      return
+    }
+    inhaltDirty.current = true
+  }, [inhalt])
+
   function teamBereit(): boolean {
     if (adminWer.trim()) return true
-    setFehler('Zuerst oben eintragen, wer gerade arbeitet.')
+    setFehler('Zuerst den eigenen QR scannen.')
     setBereich('heute')
     return false
   }
@@ -257,20 +380,18 @@ export default function RistoranteAntonioAdminPage() {
     setEingang(rest[0] ?? null)
   }
 
-  async function nachrichtenAmHandy() {
-    const stand = await antonioNachrichtErlauben()
-    setNachrichtStand(stand)
-    if (stand === 'an') setStatus('Hinweis ist an. Neue Reservierung oder Bestellung meldet sich am Handy.')
-    else if (stand === 'blockiert') setFehler('Das Handy hat Hinweise gesperrt. In den Browser-Einstellungen wieder erlauben.')
-    else if (stand === 'geht-nicht') setFehler('Dieses Gerät zeigt keinen Hinweis. Die Reservierung geht trotzdem im Admin auf.')
-  }
-
   function speichern() {
     const next = { ...inhalt, phoneTel: telefonZuTel(inhalt.phoneDisplay) }
     saveAntonioInhalt(next)
+    ignoreInhaltDirty.current = true
     setInhalt(loadAntonioInhalt())
+    inhaltDirty.current = false
     setFehler('')
-    setStatus('Gespeichert. Die Kundenseite zeigt den neuen Stand.')
+    setStatus('Gespeichert. Gemeinsamer Stand wird geschrieben …')
+    void sendeAntonioStand().then((stand) => {
+      setStatus(stand.hinweis || 'Gespeichert. Die Kundenseite zeigt den neuen Stand auf den verbundenen Geräten.')
+      if (!stand.ok) setFehler(stand.hinweis)
+    })
   }
 
   async function fotoErsetzen(slot: AntonioFotoSlot, datei: File | undefined) {
@@ -278,13 +399,38 @@ export default function RistoranteAntonioAdminPage() {
     setFehler('')
     setStatus('Foto wird vorbereitet …')
     try {
-      const dataUrl = await compressImageForStorage(datei, { context: 'artwork' })
+      const dataUrl = await compressImageForStorage(datei, { context: 'pageHero' })
       await saveAntonioFoto(slot, dataUrl)
-      setBilder((prev) => (prev ? { ...prev, [slot]: dataUrl } : prev))
+      const stand = await loadAntonioFotoBibliothek()
+      setBilder(stand.bilder)
+      setFotoFokus(stand.fokus)
+      setFotoEigen(stand.eigen)
       setStatus('Foto gespeichert. Die Kundenseite zeigt es sofort.')
     } catch {
       setStatus('')
       setFehler('Das Foto konnte nicht übernommen werden.')
+    }
+  }
+
+  async function fotosNeuLaden() {
+    const stand = await loadAntonioFotoBibliothek()
+    setBilder(stand.bilder)
+    setFotoFokus(stand.fokus)
+    setFotoEigen(stand.eigen)
+  }
+
+  async function fotoLoeschen(slot: AntonioFotoSlot) {
+    setFehler('')
+    try {
+      await deleteAntonioFoto(slot)
+      const stand = await loadAntonioFotoBibliothek()
+      setBilder(stand.bilder)
+      setFotoFokus(stand.fokus)
+      setFotoEigen(stand.eigen)
+      setStatus(stand.bilder[slot] ? 'Foto gelöscht. Wieder das bisherige Bild vom Lokal.' : 'Foto gelöscht. Bitte neu fotografieren oder ein Bild wählen.')
+    } catch {
+      setStatus('')
+      setFehler('Das Foto konnte nicht gelöscht werden.')
     }
   }
 
@@ -309,6 +455,25 @@ export default function RistoranteAntonioAdminPage() {
   }
 
   const wartend = useMemo(() => antonioWartendeEingaenge(anfragen, bestellungen), [anfragen, bestellungen])
+  const wartendHeute = useMemo(() => anfragen.filter((a) => a.status === 'neu'), [anfragen])
+  const wartendAbholung = useMemo(() => bestellungen.filter((b) => b.status === 'neu'), [bestellungen])
+  const heuteStand = useMemo(() => antonioHeute(new Date(), inhalt), [inhalt])
+  const begruessung = useMemo(
+    () => antonioAlltagBegruessung({
+      name: adminWer,
+      ruhetag: heuteStand.ruhetag,
+      wartend: wartend.length,
+    }),
+    [adminWer, heuteStand.ruhetag, wartend.length],
+  )
+  const kalenderTage = useMemo(
+    () => antonioKalenderMonat(kalenderJahr, kalenderMonat, anfragen, inhalt.ruhetag),
+    [kalenderJahr, kalenderMonat, anfragen, inhalt.ruhetag],
+  )
+  const kalenderListe = useMemo(() => antonioAnfragenAmTag(anfragen, kalenderTag), [anfragen, kalenderTag])
+  const kundenZahlen = useMemo(() => antonioKundenStatistik(kunden), [kunden])
+  const speisenZahlen = useMemo(() => antonioSpeisenStatistik(anfragen, bestellungen), [anfragen, bestellungen])
+  const feedbackZahlen = useMemo(() => antonioFeedbackKurz(feedbacks), [feedbacks])
   const sucheKlein = suche.trim().toLowerCase()
   function gerichtPasst(g: { nr: string; name: string; note: string; preis: string; menge: string }): boolean {
     if (!sucheKlein) return true
@@ -331,16 +496,35 @@ export default function RistoranteAntonioAdminPage() {
         }
         .antonio-admin-shell { max-width: 52rem; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
         .antonio-admin-nav {
-          display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 0.9rem 0 0.2rem;
+          display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin: 0.9rem 0 0.2rem;
         }
         .antonio-admin-nav button {
           text-align: left; border: 1px solid #e4d3c2; background: #fffefb; color: #1c1a18;
           border-radius: 14px; padding: 0.7rem 0.75rem; cursor: pointer;
         }
         .antonio-admin-nav button.an { background: #1a120e; color: #f6efe6; border-color: #1a120e; }
+        .antonio-admin-nav button.wartet {
+          border-color: #b54a1e;
+          animation: antonio-heute-blink 1.1s ease-in-out infinite;
+        }
+        .antonio-admin-nav button.an.wartet { animation-name: antonio-heute-blink-an; }
+        @keyframes antonio-heute-blink {
+          0%, 100% { background: #fffefb; box-shadow: 0 0 0 0 rgba(181, 74, 30, 0); }
+          50% { background: #f6d2c2; box-shadow: 0 0 0 4px rgba(181, 74, 30, 0.28); }
+        }
+        @keyframes antonio-heute-blink-an {
+          0%, 100% { background: #1a120e; box-shadow: 0 0 0 0 rgba(243, 199, 164, 0); }
+          50% { background: #b54a1e; box-shadow: 0 0 0 4px rgba(243, 199, 164, 0.45); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .antonio-admin-nav button.wartet { animation: none; background: #f6d2c2; }
+          .antonio-admin-nav button.an.wartet { background: #b54a1e; }
+        }
         .antonio-admin-nav strong { display: block; font-size: 1rem; }
         .antonio-admin-nav span { display: block; margin-top: 0.15rem; font-size: 0.75rem; color: #5c5650; }
         .antonio-admin-nav button.an span { color: #f3c7a4; }
+        .antonio-admin-nav button.wartet span { color: #5c5650; }
+        .antonio-admin-nav button.an.wartet span { color: #f3c7a4; }
         .antonio-admin-nav em {
           display: inline-block; margin-top: 0.35rem; font-style: normal; font-weight: 800;
           background: #b54a1e; color: #fff; border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.75rem;
@@ -350,6 +534,9 @@ export default function RistoranteAntonioAdminPage() {
           padding: 1rem 1.05rem 1.15rem; margin-top: 0.9rem;
         }
         .antonio-admin-karte h2 { margin: 0 0 0.7rem; font-size: 1.2rem; }
+        .antonio-admin-gruss { background: #fff7f1; border-color: #c45c26; }
+        .antonio-admin-gruss h2 { margin: 0 0 0.35rem; font-size: 1.45rem; color: #1c1a18; }
+        .antonio-admin-gruss p { margin: 0; color: #1c1a18; }
         .antonio-admin-hinweis { margin: 0.55rem 0 0; color: #5c5650; }
         .antonio-admin label { display: block; font-size: 0.82rem; font-weight: 700; margin: 0.55rem 0 0.2rem; }
         .antonio-admin input, .antonio-admin select, .antonio-admin textarea {
@@ -359,10 +546,22 @@ export default function RistoranteAntonioAdminPage() {
         }
         .antonio-admin-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; }
         .antonio-admin-foto { border: 1px solid #e4d3c2; border-radius: 12px; overflow: hidden; background: #fff; }
-        .antonio-admin-foto img { width: 100%; height: 110px; object-fit: cover; display: block; background: #efe6db; }
+        .antonio-admin-foto-bild { position: relative; }
+        .antonio-admin-foto img { width: 100%; height: 110px; object-fit: cover; display: block; background: #efe6db; cursor: pointer; }
+        .antonio-admin-foto-leer {
+          height: 110px; display: flex; align-items: center; justify-content: center;
+          background: #efe6db; color: #5c5650; font-size: 0.82rem; text-align: center; padding: 0.6rem;
+        }
+        .antonio-foto-punkt {
+          position: absolute; width: 12px; height: 12px; border-radius: 50%;
+          background: #c45c26; border: 2px solid #fff; transform: translate(-50%, -50%);
+          pointer-events: none;
+        }
         .antonio-admin-foto div { padding: 0.55rem 0.6rem 0.7rem; }
         .antonio-admin-foto strong { display: block; font-size: 0.88rem; margin-bottom: 0.35rem; }
-        .antonio-admin-foto input { font-size: 0.78rem; padding: 0.3rem; }
+        .antonio-admin-foto input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        .antonio-admin-foto-knoepfe { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+        .antonio-admin-foto-knoepfe button { font-size: 0.78rem; padding: 0.4rem 0.65rem; min-height: 40px; }
         .antonio-karte-sprung { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.55rem 0 0.2rem; }
         .antonio-karte-sprung a {
           color: #1c1a18; background: #efe6db; border-radius: 999px; padding: 0.28rem 0.6rem;
@@ -413,10 +612,6 @@ export default function RistoranteAntonioAdminPage() {
         }
         .antonio-eingang-ja { background: #b54a1e; color: #fff; }
         .antonio-eingang-spaeter { background: #efe6db; color: #1c1a18; }
-        .antonio-nachricht-knopf {
-          background: #fff; color: #1c1a18; border: 1px solid #b54a1e; border-radius: 999px;
-          padding: 0.55rem 0.9rem; font-weight: 700; cursor: pointer; min-height: 44px;
-        }
         .antonio-analyse { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; margin: 0.6rem 0 0.8rem; }
         .antonio-analyse-zahl {
           background: #fff7f1; border: 1px solid #e4d3c2; border-radius: 12px; padding: 0.65rem 0.7rem;
@@ -443,9 +638,9 @@ export default function RistoranteAntonioAdminPage() {
           font-weight: 800; padding: 0.7rem 1rem; cursor: pointer;
         }
         .antonio-team { border: 1px solid #e4d3c2; border-radius: 12px; padding: 0.75rem; margin-top: 0.6rem; background: #fff; }
-        .antonio-team-wahl { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.45rem; }
-        .antonio-team-wahl label { display: flex; align-items: center; gap: 0.35rem; margin: 0; }
-        .antonio-team-wahl input { width: auto; }
+        .antonio-paechter-qr { margin-top: 0.65rem; text-align: center; }
+        .antonio-paechter-qr span { display: block; color: #5c5650; font-size: 0.82rem; }
+        .antonio-paechter-qr img { width: min(100%, 180px); height: auto; margin-top: 0.45rem; }
         .antonio-protokoll-kurz { margin-top: 0.55rem; }
         .antonio-protokoll-kurz p { margin: 0.15rem 0; color: #5c5650; font-size: 0.82rem; }
         .antonio-druck-zeile { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.45rem 0 0.2rem; }
@@ -454,6 +649,52 @@ export default function RistoranteAntonioAdminPage() {
           padding: 0.55rem 0.9rem; font-weight: 700; text-decoration: none;
           min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center;
         }
+        .antonio-druck-stueck {
+          border: 1px solid #e4d3c2; border-radius: 14px; background: #fff;
+          padding: 0.85rem 0.9rem 1rem; margin-top: 0.75rem;
+        }
+        .antonio-druck-stueck h3 { margin: 0 0 0.45rem; }
+        .antonio-druck-foto { margin: 0.2rem 0 0.7rem; }
+        .antonio-druck-foto .antonio-admin-foto-bild img { width: 100%; height: 140px; object-fit: cover; display: block; background: #efe6db; cursor: pointer; border-radius: 10px; }
+        .antonio-druck-foto input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        .antonio-druck-foto label { margin-top: 0.55rem; }
+        .antonio-druck-gruppe { margin-top: 1.15rem; }
+        .antonio-druck-gruppe h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+        .antonio-druck-gruppe > p { margin: 0 0 0.55rem; color: #5c5650; }
+        .antonio-zeigen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-top: 0.55rem; }
+        .antonio-zeigen-karte {
+          display: block; background: #fff; color: #1c1a18; border: 1px solid #e4d3c2;
+          border-radius: 14px; padding: 0.8rem 0.85rem; text-decoration: none;
+        }
+        .antonio-zeigen-karte strong { display: block; font-size: 1rem; }
+        .antonio-zeigen-karte span { display: block; margin-top: 0.2rem; color: #5c5650; font-size: 0.82rem; line-height: 1.35; }
+        .antonio-zeigen-karte em {
+          display: block; margin-top: 0.5rem; font-style: normal; font-weight: 800; color: #b54a1e; font-size: 0.86rem;
+        }
+        .antonio-kalender-kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.2rem 0 0.55rem; }
+        .antonio-kalender-kopf strong { font-size: 1.05rem; }
+        .antonio-kalender-kopf button {
+          border: 1px solid #b54a1e; background: #fff; color: #1c1a18; border-radius: 999px;
+          min-width: 44px; min-height: 44px; font-weight: 800; cursor: pointer;
+        }
+        .antonio-kalender { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.28rem; }
+        .antonio-kalender span { text-align: center; font-size: 0.72rem; font-weight: 700; color: #5c5650; }
+        .antonio-kalender button {
+          min-height: 44px; border: 1px solid #e4d3c2; background: #fff; color: #1c1a18;
+          border-radius: 10px; padding: 0.2rem 0.1rem; cursor: pointer; font-weight: 700;
+        }
+        .antonio-kalender button.fremd { color: #9a9188; background: #f6f1ea; }
+        .antonio-kalender button.ruhe { background: #efe6db; }
+        .antonio-kalender button.heute { border-color: #c45c26; }
+        .antonio-kalender button.an { background: #1a120e; color: #f6efe6; border-color: #1a120e; }
+        .antonio-kalender button em {
+          display: block; font-style: normal; font-size: 0.68rem; font-weight: 800; color: #b54a1e;
+        }
+        .antonio-kalender button.an em { color: #f3c7a4; }
+        .antonio-zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; margin-top: 0.55rem; }
+        .antonio-zahlen div { background: #fff7f1; border: 1px solid #e4d3c2; border-radius: 12px; padding: 0.65rem 0.7rem; }
+        .antonio-zahlen strong { display: block; font-size: 1.2rem; }
+        .antonio-zahlen span { color: #5c5650; font-size: 0.82rem; }
         @media (max-width: 720px) {
           .antonio-admin-nav { grid-template-columns: 1fr 1fr; }
           .antonio-gericht, .antonio-urlaub, .antonio-angebot-admin-zeile, .antonio-angebot-admin-daten { grid-template-columns: 1fr; }
@@ -461,10 +702,19 @@ export default function RistoranteAntonioAdminPage() {
       `}</style>
 
       <div className="antonio-admin-bar">
-        <Link to={RISTORANTE_ANTONIO_ROUTE}>← Marketing-Menü</Link>
-        <strong>Admin · Ristorante Antonio</strong>
-        <Link to={RISTORANTE_ANTONIO_KUNDE}>Kundenseite ansehen</Link>
+        <strong>Alltag · Ristorante Antonio</strong>
+        <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, true)}>Kundenseite ansehen</Link>
         <button type="button" onClick={speichern}>Speichern</button>
+        {antonioStandBrauchtSchutz() ? (
+          <button type="button" onClick={() => {
+            setFehler('')
+            setStatus('Stand wird hochgebracht …')
+            void bringeAntonioStandHoch().then((stand) => {
+              setStatus(stand.hinweis)
+              if (!stand.ok) setFehler(stand.hinweis)
+            })
+          }}>Stand hochbringen</button>
+        ) : null}
       </div>
 
       {eingang ? (
@@ -492,7 +742,24 @@ export default function RistoranteAntonioAdminPage() {
       ) : null}
 
       <div className="antonio-admin-shell">
-        <p className="antonio-admin-hinweis">Arbeit am Handy. Telefonnummer ist der Gast. Anrufen oder WhatsApp.</p>
+        {begruessung ? (
+          <section className="antonio-admin-karte antonio-admin-gruss" aria-live="polite">
+            <h2>{begruessung.titel}</h2>
+            <p>{begruessung.satz}</p>
+          </section>
+        ) : null}
+        <p className="antonio-admin-hinweis">Ein Einstieg für den Alltag. Entwurf, noch nicht öffentlich. Speisekarte, Fotos, Zeiten und Stammdaten liegen im gemeinsamen Stand. Reservierung und Bestellung bleiben auf diesem Gerät. Telefonnummer ist der Gast. Anrufen oder WhatsApp.</p>
+        <section className="antonio-admin-karte">
+          <h2>Aufs Handy</h2>
+          <p className="antonio-admin-hinweis">Duli und Toni holen die App aufs eigene Handy und scannen den eigenen QR. Die Kundenseite bleibt zu. Online ist der Alltag geschützt. Bis dahin: Mac an und gleiches WLAN.</p>
+          <div className="antonio-zeigen-grid">
+            <Link className="antonio-zeigen-karte" to={antonioDruckPfad('handbuch', 'admin')}>
+              <strong>Anleitung Aufs Handy</strong>
+              <span>Eigener QR, Home-Bildschirm, dann selbst eintragen. Kundenseite bleibt zu.</span>
+              <em>Öffnen und drucken</em>
+            </Link>
+          </div>
+        </section>
         {wartend.length > 0 ? (
           <div className="antonio-admin-warten">
             <strong>{wartend.length} {wartend.length === 1 ? 'wartet' : 'warten'} auf Bestätigung</strong>
@@ -501,12 +768,24 @@ export default function RistoranteAntonioAdminPage() {
         ) : null}
         <nav className="antonio-admin-nav" aria-label="Admin-Bereiche">
           {ADMIN_BEREICHE.map((eintrag) => {
-            const zahl = eintrag.id === 'heute' ? wartend.length : eintrag.id === 'gaeste' ? feedbacks.filter((f) => f.status === 'neu').length : 0
+            const zahl = eintrag.id === 'heute'
+              ? wartendHeute.length
+              : eintrag.id === 'gaeste'
+                ? (wartendAbholung.length > 0 ? wartendAbholung.length : feedbacks.filter((f) => f.status === 'neu').length)
+                : 0
+            const blinkt = (eintrag.id === 'heute' && wartendHeute.length > 0) || (eintrag.id === 'gaeste' && wartendAbholung.length > 0)
             return (
               <button
                 key={eintrag.id}
                 type="button"
-                className={bereich === eintrag.id ? 'an' : ''}
+                className={[bereich === eintrag.id ? 'an' : '', blinkt ? 'wartet' : ''].filter(Boolean).join(' ')}
+                aria-label={
+                  eintrag.id === 'heute' && wartendHeute.length > 0
+                    ? `Heute, ${wartendHeute.length} warten auf Bestätigung`
+                    : eintrag.id === 'gaeste' && wartendAbholung.length > 0
+                      ? `Gäste, ${wartendAbholung.length} Abholungen warten auf Bestätigung`
+                      : undefined
+                }
                 onClick={() => {
                   setBereich(eintrag.id)
                   window.scrollTo({ top: 0 })
@@ -519,63 +798,82 @@ export default function RistoranteAntonioAdminPage() {
             )
           })}
         </nav>
-        {nachrichtStand !== 'an' ? (
-          <p style={{ margin: '0.55rem 0 0' }}>
-            <button type="button" className="antonio-nachricht-knopf" onClick={() => { void nachrichtenAmHandy() }}>
-              Hinweis bei neuer Reservierung
-            </button>
-          </p>
-        ) : (
-          <p className="antonio-admin-status">Hinweis bei neuer Reservierung ist an.</p>
-        )}
         {status ? <p className="antonio-admin-status">{status}</p> : null}
         {fehler ? <p className="antonio-admin-fehler">{fehler}</p> : null}
 
         <section className="antonio-admin-karte">
           <h2>Wer arbeitet gerade?</h2>
-          <p className="antonio-admin-hinweis">Ohne Namen kein Bestätigen und kein Löschen. So steht im Protokoll, wer was gemacht hat.</p>
-          {inhalt.team.filter((p) => p.name.trim()).length > 0 ? (
-            <label>
-              Ich bin
-              <select
-                value={adminWer}
-                onChange={(e) => {
-                  const wert = e.target.value
-                  setAdminWer(wert)
-                  saveAntonioAdminWer(wert)
-                  setFehler('')
+          <p className="antonio-admin-hinweis">Den eigenen QR unter Lokal scannen. Die App merkt sich dieses Handy. Das steht so im Protokoll. Ohne erkanntes Handy kein Bestätigen und kein Löschen.</p>
+          {adminWer ? (
+            <>
+              <p className="antonio-admin-status" style={{ marginTop: 0 }}>Dieses Handy: {adminWer}{adminHandy ? ` · ${adminHandy}` : ''}</p>
+              <button
+                type="button"
+                className="antonio-admin-neben"
+                onClick={() => {
+                  saveAntonioAdminHandy('')
+                  setAdminHandy('')
+                  setAdminWer('')
+                  setHandyEingabe('')
+                  setStatus('')
                 }}
               >
-                <option value="">Bitte wählen</option>
-                {inhalt.team.filter((p) => p.name.trim()).map((p) => (
-                  <option key={p.id} value={p.name.trim()}>{p.name.trim()}</option>
-                ))}
-              </select>
-            </label>
+                Anderes Handy
+              </button>
+            </>
           ) : (
-            <label>
-              Dein Name
-              <input
-                value={adminWer}
-                placeholder="z. B. Georg"
-                onChange={(e) => {
-                  const wert = e.target.value
-                  setAdminWer(wert)
-                  saveAntonioAdminWer(wert)
+            <>
+              <label>
+                Nummer dieses Handys
+                <input
+                  value={handyEingabe}
+                  placeholder="0664 …"
+                  inputMode="tel"
+                  onChange={(e) => {
+                    setHandyEingabe(e.target.value)
+                    setFehler('')
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="antonio-admin-speichern"
+                style={{ marginTop: '0.7rem' }}
+                onClick={() => {
+                  const name = saveAntonioAdminHandy(handyEingabe)
+                  if (!name) {
+                    setFehler('Diese Nummer gehört nicht zu Duli oder Toni.')
+                    return
+                  }
+                  setAdminHandy(loadAntonioAdminHandy())
+                  setAdminWer(name)
+                  setHandyEingabe('')
                   setFehler('')
+                  setStatus(`Dieses Handy: ${name}`)
                 }}
-              />
-            </label>
+              >
+                Dieses Handy merken
+              </button>
+            </>
           )}
         </section>
 
         {bereich === 'lokal' ? (
         <section className="antonio-admin-karte">
-          <h2>Team</h2>
+          <h2>Stammdaten</h2>
           <p style={{ margin: '0 0 0.4rem', color: '#5c5650' }}>
-            Die Lokalnummer ist Festnetz und kann kein WhatsApp. Admins tragen hier ihre Handynummer ein. Diese Handys bekommen die WhatsApp von Reservierung und Bestellung. Admin darf bestätigen.
+            Name, Adresse und Telefon vom Lokal. Duli und Toni betreiben die App. WhatsApp geht an ihre Handys, nicht an die Festnetznummer.
           </p>
-          {inhalt.team.length === 0 ? <p style={{ margin: 0, color: '#5c5650' }}>Noch kein Admin mit Handy eingetragen. WhatsApp geht erst an diese Handys, nicht an die Festnetznummer.</p> : null}
+          <label>Name<input value={inhalt.name} onChange={(e) => setInhalt({ ...inhalt, name: e.target.value })} /></label>
+          <label>Satz oben<input value={inhalt.tagline} onChange={(e) => setInhalt({ ...inhalt, tagline: e.target.value })} /></label>
+          <label>Satz zu den Wirten<input value={inhalt.wirte} onChange={(e) => setInhalt({ ...inhalt, wirte: e.target.value })} /></label>
+          <label>Adresse<input value={inhalt.address} onChange={(e) => setInhalt({ ...inhalt, address: e.target.value })} /></label>
+          <label>Ort<input value={inhalt.city} onChange={(e) => setInhalt({ ...inhalt, city: e.target.value })} /></label>
+          <label>Telefon Festnetz<input value={inhalt.phoneDisplay} onChange={(e) => setInhalt({ ...inhalt, phoneDisplay: e.target.value })} /></label>
+          <label>Facebook<input value={inhalt.facebook} placeholder="https://…" onChange={(e) => setInhalt({ ...inhalt, facebook: e.target.value })} /></label>
+          <label>Instagram<input value={inhalt.instagram} placeholder="https://…" onChange={(e) => setInhalt({ ...inhalt, instagram: e.target.value })} /></label>
+          <p className="antonio-admin-hinweis">Nur eintragen, wenn die Seite wirklich besteht. Leer lassen, dann sieht der Gast keinen Link.</p>
+          <p style={{ margin: '0.9rem 0 0.2rem', fontWeight: 700 }}>Pächter</p>
           {inhalt.team.map((person, i) => (
             <div className="antonio-team" key={person.id}>
               <label>Name<input value={person.name} onChange={(e) => {
@@ -588,39 +886,64 @@ export default function RistoranteAntonioAdminPage() {
                 setInhalt({ ...inhalt, team })
                 setStatus('')
               }} /></label>
-              <div className="antonio-team-wahl">
-                <label><input type="checkbox" checked={person.admin} onChange={(e) => {
-                  const team = inhalt.team.map((p, n) => (n === i ? { ...p, admin: e.target.checked } : p))
-                  setInhalt({ ...inhalt, team })
-                  setStatus('')
-                }} /> Admin</label>
-                <label><input type="checkbox" checked={person.handy} onChange={(e) => {
-                  const team = inhalt.team.map((p, n) => (n === i ? { ...p, handy: e.target.checked } : p))
-                  setInhalt({ ...inhalt, team })
-                  setStatus('')
-                }} /> Handy</label>
-                <button type="button" className="antonio-admin-neben" onClick={() => {
-                  setInhalt({ ...inhalt, team: inhalt.team.filter((_, n) => n !== i) })
-                  setStatus('')
-                }}>Löschen</button>
-              </div>
+              {paechterQr[person.id] ? (
+                <div className="antonio-paechter-qr">
+                  <span>QR für {person.name}: einmal scannen, dann kennt die App dieses Handy. Danach Zum Home-Bildschirm.</span>
+                  <img src={paechterQr[person.id]} alt={`QR für ${person.name}`} />
+                </div>
+              ) : null}
             </div>
           ))}
-          <button
-            type="button"
-            className="antonio-admin-neben"
-            style={{ marginTop: '0.7rem' }}
-            onClick={() => setInhalt({
-              ...inhalt,
-              team: [...inhalt.team, { id: antonioNeuesTeamId(), name: '', telefon: '', admin: true, handy: true }],
-            })}
-          >
-            Person dazu
-          </button>
         </section>
         ) : null}
 
         {bereich === 'heute' ? (
+        <section className="antonio-admin-karte">
+          <h2>Reservierungskalender</h2>
+          <p className="antonio-admin-hinweis">Ein Tag antippen. Die Zahl zeigt, wie viele Tische an dem Tag kommen.</p>
+          <div className="antonio-kalender-kopf">
+            <button type="button" onClick={() => {
+              const d = new Date(kalenderJahr, kalenderMonat - 1, 1)
+              setKalenderJahr(d.getFullYear())
+              setKalenderMonat(d.getMonth())
+            }} aria-label="Voriger Monat">‹</button>
+            <strong>{ANTONIO_MONATSNAMEN[kalenderMonat]} {kalenderJahr}</strong>
+            <button type="button" onClick={() => {
+              const d = new Date(kalenderJahr, kalenderMonat + 1, 1)
+              setKalenderJahr(d.getFullYear())
+              setKalenderMonat(d.getMonth())
+            }} aria-label="Nächster Monat">›</button>
+          </div>
+          <div className="antonio-kalender" role="grid" aria-label="Reservierungskalender">
+            {ANTONIO_KALENDER_WOCHENTAGE.map((tag) => <span key={tag}>{tag}</span>)}
+            {kalenderTage.map((tag) => (
+              <button
+                key={tag.iso}
+                type="button"
+                className={`${tag.imMonat ? '' : 'fremd'} ${tag.ruhetag ? 'ruhe' : ''} ${tag.heute ? 'heute' : ''} ${kalenderTag === tag.iso ? 'an' : ''}`.trim()}
+                onClick={() => setKalenderTag(tag.iso)}
+              >
+                {tag.tag}
+                {tag.anzahl > 0 ? <em>{tag.anzahl}</em> : tag.ruhetag && tag.imMonat ? <em>zu</em> : null}
+              </button>
+            ))}
+          </div>
+          <p className="antonio-admin-hinweis">
+            {antonioDatumKurz(kalenderTag)}
+            {kalenderListe.length === 0
+              ? ' · keine Reservierung'
+              : ` · ${kalenderListe.length} ${kalenderListe.length === 1 ? 'Tisch' : 'Tische'} · ${kalenderListe.reduce((n, a) => n + (Number(a.personen) || 1), 0)} Personen`}
+          </p>
+          {kalenderListe.map((a) => (
+            <p key={`kal-${a.id}`} style={{ margin: '0.25rem 0 0' }}>
+              {a.uhrzeit} · {a.name} · {a.personen} Personen · {a.status === 'neu' ? 'wartet' : 'bestätigt'}
+            </p>
+          ))}
+        </section>
+        ) : null}
+
+        {bereich === 'heute' ? (
+        <>
         <section className="antonio-admin-karte">
           <h2>Tischreservierungen</h2>
           <p className="antonio-admin-hinweis">
@@ -668,17 +991,122 @@ export default function RistoranteAntonioAdminPage() {
                   label="WhatsApp an den Gast"
                 />
               ) : null}
+              {a.status === 'bestaetigt' && antonioIstHandyNummer(a.telefon, inhalt.phoneTel) ? (
+                <AntonioWhatsAppKnopf
+                  telefon={a.telefon}
+                  text={antonioDankeschoenText(a.name, inhalt.name)}
+                  label="Dankeschön an den Gast"
+                />
+              ) : null}
             </div>
           ))}
         </section>
-
+        {wartendAbholung.length > 0 ? (
+        <section className="antonio-admin-karte">
+          <h2>Abholung wartet</h2>
+          <p className="antonio-admin-hinweis">
+            {wartendAbholung.length} {wartendAbholung.length === 1 ? 'Abholbestellung wartet' : 'Abholbestellungen warten'} unter Gäste. Bestätigen antippen, sonst gilt die Bestellung nicht.
+          </p>
+          <button
+            type="button"
+            className="antonio-admin-speichern"
+            onClick={() => {
+              setBereich('gaeste')
+              window.scrollTo({ top: 0 })
+            }}
+          >
+            Zu Gäste
+          </button>
+        </section>
+        ) : null}
+        </>
         ) : null}
 
         {bereich === 'gaeste' ? (
         <>
         <section className="antonio-admin-karte">
+          <h2>Zahlen</h2>
+          <p className="antonio-admin-hinweis">Einfacher Überblick: Gäste, Speisen und Feedback. Reservierung und Bestellung gelten für das Gerät, auf dem sie eingegangen sind.</p>
+          <div className="antonio-zahlen">
+            <div><strong>{kundenZahlen.gaeste}</strong><span>Gäste</span></div>
+            <div><strong>{kundenZahlen.stamm}</strong><span>Stammgäste</span></div>
+            <div><strong>{kundenZahlen.neu30}</strong><span>neu in 30 Tagen</span></div>
+            <div><strong>{speisenZahlen.portionen}</strong><span>bestellte Speisen</span></div>
+            <div><strong>{feedbackZahlen.anzahl}</strong><span>Feedback</span></div>
+            <div><strong>{antonioSchnittText(feedbackZahlen.besuch)}</strong><span>Schnitt Besuch</span></div>
+          </div>
+          {speisenZahlen.beliebt.length === 0 ? (
+            <p className="antonio-admin-hinweis">Noch keine Speise bestellt oder vorbestellt.</p>
+          ) : (
+            <div style={{ marginTop: '0.7rem' }}>
+              <strong>Oft bestellt</strong>
+              {speisenZahlen.beliebt.map((s) => (
+                <p key={s.name} style={{ margin: '0.25rem 0 0' }}>{s.anzahl} × {s.name}</p>
+              ))}
+            </div>
+          )}
+          {feedbackZahlen.schwachstelle ? (
+            <p className="antonio-admin-hinweis">Beim Feedback am schwächsten: {feedbackZahlen.schwachstelle}.</p>
+          ) : null}
+        </section>
+        <section className="antonio-admin-karte">
+          <h2>Abholbestellungen</h2>
+          <p className="antonio-admin-hinweis">Bestätigen antippen, sonst gilt die Bestellung nicht. Danach WhatsApp an den Gast.</p>
+          <p className="antonio-druck-zeile">
+            <Link to={antonioDruckPfad('bestellungen', 'admin')}>Drucken / PDF</Link>
+          </p>
+          {bestellungen.length === 0 ? <p style={{ margin: 0, color: '#5c5650' }}>Noch keine Bestellung.</p> : null}
+          {bestellungen.map((b) => (
+            <div className={`antonio-bestellung ${b.status === 'neu' ? 'neu' : ''}`} key={b.id}>
+              <p><strong>{b.status === 'neu' ? 'Wartet' : 'Bestätigt'} · {b.name}</strong> · {b.telefon}</p>
+              <p>Abholung {b.tag} um {b.uhrzeit} · {b.summe}</p>
+              <p>{b.zeilen.map((z) => `${z.anzahl} × ${z.nr ? `${z.nr} ` : ''}${z.name}`).join(', ')}</p>
+              {b.notiz ? <p>Notiz: {b.notiz}</p> : null}
+              <div className="antonio-bestellung-knoepfe">
+                {b.status === 'neu' ? (
+                  <button type="button" className="antonio-admin-neben" onClick={() => {
+                    if (!teamBereit()) return
+                    setAntonioBestellungStatus(b.id, 'bestaetigt')
+                    setBestellungen(loadAntonioBestellungen())
+                    setProtokoll(loadAntonioProtokoll())
+                    void antonioWhatsAppSenden(b.telefon, antonioBestellungBestaetigungText(b, inhalt.name)).then((ergebnis) => {
+                      if (ergebnis === 'kopiert') setStatus('Bestätigungstext ist kopiert. Am Handy öffnet sich WhatsApp.')
+                      else if (ergebnis === 'whatsapp') setStatus('WhatsApp ist offen. Bitte dort auf Senden tippen.')
+                    })
+                  }}>Bestätigen</button>
+                ) : (
+                  <button type="button" className="antonio-admin-neben" onClick={() => { if (!teamBereit()) return; setAntonioBestellungStatus(b.id, 'neu'); bekanntEingang.current.delete(antonioEingangSchluessel('bestellung', b.id)); setBestellungen(loadAntonioBestellungen()); setProtokoll(loadAntonioProtokoll()) }}>Wieder warten</button>
+                )}
+                <AntonioAnrufKnopf telefon={b.telefon} />
+                <button type="button" className="antonio-admin-neben" onClick={() => { if (!teamBereit()) return; removeAntonioBestellung(b.id); setBestellungen(loadAntonioBestellungen()); setProtokoll(loadAntonioProtokoll()) }}>Löschen</button>
+              </div>
+              {antonioProtokollFuer(b.id).length > 0 ? (
+                <div className="antonio-protokoll-kurz">
+                  {antonioProtokollFuer(b.id).slice(0, 4).map((eintrag) => (
+                    <p key={eintrag.id}>{antonioProtokollZeile(eintrag)}</p>
+                  ))}
+                </div>
+              ) : null}
+              {b.status === 'bestaetigt' ? (
+                <AntonioWhatsAppKnopf
+                  telefon={b.telefon}
+                  text={antonioBestellungBestaetigungText(b, inhalt.name)}
+                  label="WhatsApp an den Gast"
+                />
+              ) : null}
+              {b.status === 'bestaetigt' && antonioIstHandyNummer(b.telefon, inhalt.phoneTel) ? (
+                <AntonioWhatsAppKnopf
+                  telefon={b.telefon}
+                  text={antonioDankeschoenText(b.name, inhalt.name)}
+                  label="Dankeschön an den Gast"
+                />
+              ) : null}
+            </div>
+          ))}
+        </section>
+        <section className="antonio-admin-karte">
           <h2>Kunden</h2>
-          <p className="antonio-admin-hinweis">Dieselbe Telefonnummer bleibt ein Gast. Notiz merken, wenn ihr etwas behalten wollt.</p>
+          <p className="antonio-admin-hinweis">Dieselbe Telefonnummer bleibt ein Gast. Ab dem zweiten Besuch steht Stammgast ja. Notiz merken, wenn ihr etwas behalten wollt. Dankeschön geht nur per Klick, und nur an eine Handy-Nummer.</p>
           <p className="antonio-druck-zeile">
             <Link to={antonioDruckPfad('kunden', 'admin')}>Drucken / PDF</Link>
           </p>
@@ -687,10 +1115,16 @@ export default function RistoranteAntonioAdminPage() {
             <input value={kundenSuche} placeholder="Name oder Telefon" onChange={(e) => setKundenSuche(e.target.value)} />
           </label>
           {antonioKundenSuche(kunden, kundenSuche).length === 0 ? <p style={{ margin: '0.5rem 0 0', color: '#5c5650' }}>Noch kein Gast.</p> : null}
-          {antonioKundenSuche(kunden, kundenSuche).map((k) => (
+          {antonioKundenSuche(kunden, kundenSuche).map((k) => {
+            const stand = antonioKundeStand(k)
+            return (
             <div className="antonio-bestellung" key={k.id}>
               <p><strong>{k.name}</strong> · {k.telefon}</p>
-              <p>{k.verlauf.length} Kontakte · zuletzt {k.zuletzt.slice(0, 10)}</p>
+              <p>
+                {stand.besuche} {stand.besuche === 1 ? 'Besuch' : 'Besuche'}
+                {' · '}letzter Besuch {stand.letzterBesuch || '–'}
+                {' · '}Stammgast {stand.stammgast ? 'ja' : 'nein'}
+              </p>
               <div className="antonio-bestellung-knoepfe">
                 <AntonioAnrufKnopf telefon={k.telefon} />
                 <button type="button" className="antonio-admin-neben" onClick={() => setOffenerKunde(offenerKunde === k.id ? '' : k.id)}>
@@ -698,7 +1132,18 @@ export default function RistoranteAntonioAdminPage() {
                 </button>
                 <button type="button" className="antonio-admin-neben" onClick={() => { removeAntonioKunde(k.id); setKunden(loadAntonioKunden()); if (offenerKunde === k.id) setOffenerKunde('') }}>Löschen</button>
               </div>
-              <AntonioWhatsAppKnopf telefon={k.telefon} text="" label="WhatsApp an den Gast" />
+              {antonioIstHandyNummer(k.telefon, inhalt.phoneTel) ? (
+                <>
+                  <AntonioWhatsAppKnopf telefon={k.telefon} text="" label="WhatsApp an den Gast" />
+                  <AntonioWhatsAppKnopf
+                    telefon={k.telefon}
+                    text={antonioDankeschoenText(k.name, inhalt.name)}
+                    label="Dankeschön an den Gast"
+                  />
+                </>
+              ) : (
+                <p className="antonio-admin-hinweis">Festnetz: anrufen. WhatsApp geht an eine Handy-Nummer.</p>
+              )}
               {offenerKunde === k.id ? (
                 <div style={{ marginTop: '0.55rem' }}>
                   {k.verlauf.map((e, i) => (
@@ -726,7 +1171,8 @@ export default function RistoranteAntonioAdminPage() {
                 </div>
               ) : null}
             </div>
-          ))}
+            )
+          })}
         </section>
 
         <section className="antonio-admin-karte">
@@ -782,60 +1228,6 @@ export default function RistoranteAntonioAdminPage() {
             </div>
           ))}
         </section>
-        </>
-        ) : null}
-
-        {bereich === 'heute' ? (
-        <>
-        <section className="antonio-admin-karte">
-          <h2>Abholbestellungen</h2>
-          <p className="antonio-admin-hinweis">Bestätigen antippen, sonst gilt die Bestellung nicht. Danach WhatsApp an den Gast.</p>
-          <p className="antonio-druck-zeile">
-            <Link to={antonioDruckPfad('bestellungen', 'admin')}>Drucken / PDF</Link>
-          </p>
-          {bestellungen.length === 0 ? <p style={{ margin: 0, color: '#5c5650' }}>Noch keine Bestellung.</p> : null}
-          {bestellungen.map((b) => (
-            <div className={`antonio-bestellung ${b.status === 'neu' ? 'neu' : ''}`} key={b.id}>
-              <p><strong>{b.status === 'neu' ? 'Wartet' : 'Bestätigt'} · {b.name}</strong> · {b.telefon}</p>
-              <p>Abholung {b.tag} um {b.uhrzeit} · {b.summe}</p>
-              <p>{b.zeilen.map((z) => `${z.anzahl} × ${z.nr ? `${z.nr} ` : ''}${z.name}`).join(', ')}</p>
-              {b.notiz ? <p>Notiz: {b.notiz}</p> : null}
-              <div className="antonio-bestellung-knoepfe">
-                {b.status === 'neu' ? (
-                  <button type="button" className="antonio-admin-neben" onClick={() => {
-                    if (!teamBereit()) return
-                    setAntonioBestellungStatus(b.id, 'bestaetigt')
-                    setBestellungen(loadAntonioBestellungen())
-                    setProtokoll(loadAntonioProtokoll())
-                    void antonioWhatsAppSenden(b.telefon, antonioBestellungBestaetigungText(b, inhalt.name)).then((ergebnis) => {
-                      if (ergebnis === 'kopiert') setStatus('Bestätigungstext ist kopiert. Am Handy öffnet sich WhatsApp.')
-                      else if (ergebnis === 'whatsapp') setStatus('WhatsApp ist offen. Bitte dort auf Senden tippen.')
-                    })
-                  }}>Bestätigen</button>
-                ) : (
-                  <button type="button" className="antonio-admin-neben" onClick={() => { if (!teamBereit()) return; setAntonioBestellungStatus(b.id, 'neu'); bekanntEingang.current.delete(antonioEingangSchluessel('bestellung', b.id)); setBestellungen(loadAntonioBestellungen()); setProtokoll(loadAntonioProtokoll()) }}>Wieder warten</button>
-                )}
-                <AntonioAnrufKnopf telefon={b.telefon} />
-                <button type="button" className="antonio-admin-neben" onClick={() => { if (!teamBereit()) return; removeAntonioBestellung(b.id); setBestellungen(loadAntonioBestellungen()); setProtokoll(loadAntonioProtokoll()) }}>Löschen</button>
-              </div>
-              {antonioProtokollFuer(b.id).length > 0 ? (
-                <div className="antonio-protokoll-kurz">
-                  {antonioProtokollFuer(b.id).slice(0, 4).map((eintrag) => (
-                    <p key={eintrag.id}>{antonioProtokollZeile(eintrag)}</p>
-                  ))}
-                </div>
-              ) : null}
-              {b.status === 'bestaetigt' ? (
-                <AntonioWhatsAppKnopf
-                  telefon={b.telefon}
-                  text={antonioBestellungBestaetigungText(b, inhalt.name)}
-                  label="WhatsApp an den Gast"
-                />
-              ) : null}
-            </div>
-          ))}
-        </section>
-
         <section className="antonio-admin-karte">
           <h2>Protokoll</h2>
           <p className="antonio-admin-hinweis">Zur Kontrolle: wer hat reserviert, bestätigt, zurückgesetzt oder gelöscht. Löschen der Reservierung löscht das Protokoll nicht.</p>
@@ -853,18 +1245,12 @@ export default function RistoranteAntonioAdminPage() {
           ))}
         </section>
         </>
-
         ) : null}
 
         {bereich === 'lokal' ? (
         <>
         <section className="antonio-admin-karte">
-          <h2>Lokal</h2>
-          <label>Name<input value={inhalt.name} onChange={(e) => setInhalt({ ...inhalt, name: e.target.value })} /></label>
-          <label>Satz oben<input value={inhalt.tagline} onChange={(e) => setInhalt({ ...inhalt, tagline: e.target.value })} /></label>
-          <label>Adresse<input value={inhalt.address} onChange={(e) => setInhalt({ ...inhalt, address: e.target.value })} /></label>
-          <label>Ort<input value={inhalt.city} onChange={(e) => setInhalt({ ...inhalt, city: e.target.value })} /></label>
-          <label>Telefon Festnetz<input value={inhalt.phoneDisplay} onChange={(e) => setInhalt({ ...inhalt, phoneDisplay: e.target.value })} /></label>
+          <h2>Zeiten</h2>
           <label>
             Ruhetag
             <select value={inhalt.ruhetag} onChange={(e) => setInhalt({ ...inhalt, ruhetag: Number(e.target.value) })}>
@@ -946,6 +1332,203 @@ export default function RistoranteAntonioAdminPage() {
             })}
           >
             Eintrag dazu
+          </button>
+        </section>
+
+        <section className="antonio-admin-karte">
+          <h2>Fotos</h2>
+          <p className="antonio-admin-hinweis">Foto antippen, damit der wichtige Teil im Ausschnitt bleibt. Am Handy direkt fotografieren oder ein Bild wählen. Löschen nimmt das eigene Foto wieder weg. Gastgarten, Gewölbe und Extrazimmer bitte fotografieren. Ohne Foto sieht der Gast diese Räume noch nicht.</p>
+          <div className="antonio-admin-fotos">
+            {ANTONIO_FOTO_SLOTS.map((slot) => (
+              <div className="antonio-admin-foto" key={slot.id}>
+                <div className="antonio-admin-foto-bild">
+                  {bilder && bilder[slot.id] ? (
+                    <img
+                      src={bilder[slot.id]}
+                      alt={slot.label}
+                      style={{ objectPosition: antonioFotoPosition(fotoFokus[slot.id], slot.id) }}
+                      onClick={(e) => {
+                        const feld = e.currentTarget.getBoundingClientRect()
+                        const x = ((e.clientX - feld.left) / feld.width) * 100
+                        const y = ((e.clientY - feld.top) / feld.height) * 100
+                        void saveAntonioFotoFokus(slot.id, x, y).then(async () => {
+                          const stand = await loadAntonioFotoBibliothek()
+                          setFotoFokus(stand.fokus)
+                          setFotoEigen(stand.eigen)
+                          setStatus('Ausschnitt gespeichert. Die Kundenseite zeigt ihn sofort.')
+                        })
+                      }}
+                    />
+                  ) : (
+                    <div className="antonio-admin-foto-leer">Noch kein Foto</div>
+                  )}
+                  {bilder && bilder[slot.id] ? (
+                    <span
+                      className="antonio-foto-punkt"
+                      style={{ left: `${fotoFokus[slot.id].x}%`, top: `${fotoFokus[slot.id].y}%` }}
+                    />
+                  ) : null}
+                </div>
+                <div>
+                  <strong>{slot.label}</strong>
+                  <div className="antonio-admin-foto-knoepfe">
+                    <button
+                      type="button"
+                      className="antonio-admin-neben"
+                      onClick={() => document.getElementById(`antonio-foto-kamera-${slot.id}`)?.click()}
+                    >
+                      Fotografieren
+                    </button>
+                    <button
+                      type="button"
+                      className="antonio-admin-neben"
+                      onClick={() => document.getElementById(`antonio-foto-wahl-${slot.id}`)?.click()}
+                    >
+                      Bild wählen
+                    </button>
+                    {fotoEigen[slot.id] ? (
+                      <button
+                        type="button"
+                        className="antonio-admin-neben"
+                        onClick={() => { void fotoLoeschen(slot.id) }}
+                      >
+                        Löschen
+                      </button>
+                    ) : null}
+                  </div>
+                  <input
+                    id={`antonio-foto-kamera-${slot.id}`}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => {
+                      const datei = e.target.files?.[0]
+                      e.target.value = ''
+                      void fotoErsetzen(slot.id, datei)
+                    }}
+                  />
+                  <input
+                    id={`antonio-foto-wahl-${slot.id}`}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const datei = e.target.files?.[0]
+                      e.target.value = ''
+                      void fotoErsetzen(slot.id, datei)
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        </>
+        ) : null}
+
+        {bereich === 'karte' ? (
+        <>
+        <section className="antonio-admin-karte" id="admin-karte">
+          <h2>Speisekarte</h2>
+          <p style={{ margin: '0 0 0.4rem', color: '#5c5650' }}>
+            Nummer, Name, Text und Preis in einer Zeile. Suchen, Bereich antippen, ändern, Speichern. Was auf den Fotos unten abgeschnitten war, einfach mit Gericht dazu ergänzen. Aktionen und Angebote stehen darunter. Drucken unter Drucksorten.
+          </p>
+          <label>
+            Suchen
+            <input value={suche} placeholder="z. B. Pizza, 110, Tiramisu" onChange={(e) => setSuche(e.target.value)} />
+          </label>
+          <nav className="antonio-karte-sprung" aria-label="Bereiche der Speisekarte">
+            {inhalt.karte.map((block, i) => (
+              <a key={`${block.titel}-${i}`} href={`#admin-karte-${i}`}>{block.titel}</a>
+            ))}
+            <a href="#admin-angebote">Aktionen und Angebote</a>
+          </nav>
+          {inhalt.karte.map((block, bi) => {
+            const sichtbar = block.gerichte
+              .map((g, gi) => ({ g, gi }))
+              .filter(({ g }) => gerichtPasst(g) || block.titel.toLowerCase().includes(sucheKlein))
+            if (sucheKlein && sichtbar.length === 0 && !block.titel.toLowerCase().includes(sucheKlein)) return null
+            return (
+              <div key={`${block.titel}-${bi}`} id={`admin-karte-${bi}`} style={{ marginTop: '0.9rem' }}>
+                <label>
+                  Bereich
+                  <input
+                    value={block.titel}
+                    onChange={(e) => {
+                      const karte = inhalt.karte.map((b, n) => (n === bi ? { ...b, titel: e.target.value } : b))
+                      setInhalt({ ...inhalt, karte })
+                      setStatus('')
+                    }}
+                  />
+                </label>
+                <label>
+                  Hinweis zum Bereich
+                  <input
+                    value={block.hinweis ?? ''}
+                    placeholder="z. B. Beilage nach Wahl"
+                    onChange={(e) => {
+                      const karte = inhalt.karte.map((b, n) => (n === bi ? { ...b, hinweis: e.target.value } : b))
+                      setInhalt({ ...inhalt, karte })
+                      setStatus('')
+                    }}
+                  />
+                </label>
+                {sichtbar.map(({ g, gi }) => (
+                  <div className="antonio-gericht" key={`${bi}-${gi}`}>
+                    <input value={g.nr} placeholder="Nr." onChange={(e) => gerichtAendern(bi, gi, 'nr', e.target.value)} />
+                    <input value={g.name} placeholder="Gericht" onChange={(e) => gerichtAendern(bi, gi, 'name', e.target.value)} />
+                    <input value={g.note} placeholder="Kurzbeschreibung" onChange={(e) => gerichtAendern(bi, gi, 'note', e.target.value)} />
+                    <input value={g.menge} placeholder="Menge" onChange={(e) => gerichtAendern(bi, gi, 'menge', e.target.value)} />
+                    <input value={g.preis} placeholder="Preis" onChange={(e) => gerichtAendern(bi, gi, 'preis', e.target.value)} />
+                    <button
+                      type="button"
+                      className="antonio-admin-neben"
+                      onClick={() => {
+                        const karte = inhalt.karte.map((b, n) =>
+                          n !== bi ? b : { ...b, gerichte: b.gerichte.filter((_, x) => x !== gi) },
+                        )
+                        setInhalt({ ...inhalt, karte })
+                        setStatus('')
+                      }}
+                    >
+                      Löschen
+                    </button>
+                  </div>
+                ))}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="antonio-admin-neben"
+                    onClick={() => {
+                      const karte = inhalt.karte.map((b, n) =>
+                        n !== bi ? b : { ...b, gerichte: [...b.gerichte, { nr: '', name: '', note: '', preis: '', menge: '' }] },
+                      )
+                      setInhalt({ ...inhalt, karte })
+                    }}
+                  >
+                    Gericht dazu
+                  </button>
+                  <button
+                    type="button"
+                    className="antonio-admin-neben"
+                    onClick={() => {
+                      setInhalt({ ...inhalt, karte: inhalt.karte.filter((_, n) => n !== bi) })
+                      setStatus('')
+                    }}
+                  >
+                    Bereich löschen
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+          <button
+            type="button"
+            className="antonio-admin-neben"
+            style={{ marginTop: '0.9rem' }}
+            onClick={() => setInhalt({ ...inhalt, karte: [...inhalt.karte, { titel: 'Neuer Bereich', hinweis: '', gerichte: [] }] })}
+          >
+            Bereich dazu
           </button>
         </section>
 
@@ -1049,140 +1632,181 @@ export default function RistoranteAntonioAdminPage() {
             Angebot dazu
           </button>
         </section>
-
-        <section className="antonio-admin-karte">
-          <h2>Fotos</h2>
-          <div className="antonio-admin-fotos">
-            {ANTONIO_FOTO_SLOTS.map((slot) => (
-              <div className="antonio-admin-foto" key={slot.id}>
-                {bilder ? <img src={bilder[slot.id]} alt={slot.label} /> : <img alt="" />}
-                <div>
-                  <strong>{slot.label}</strong>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const datei = e.target.files?.[0]
-                      e.target.value = ''
-                      void fotoErsetzen(slot.id, datei)
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
         </>
         ) : null}
 
-        {bereich === 'karte' ? (
-        <section className="antonio-admin-karte" id="admin-karte">
-          <h2>Speisekarte</h2>
+        {bereich === 'zeigen' ? (
+        <section className="antonio-admin-karte">
+          <h2>Drucksorten</h2>
           <p style={{ margin: '0 0 0.4rem', color: '#5c5650' }}>
-            Nummer, Name, Text und Preis in einer Zeile. Suchen, Bereich antippen, ändern, Speichern. Was auf den Fotos unten abgeschnitten war, einfach mit Gericht dazu ergänzen.
+            Jede Drucksorte hier pflegen: Foto, Text, dann öffnen und drucken. Name und Zeiten unter Lokal. Gerichte und Angebote unter Speisekarte. Der Gast sieht diese Übersicht nicht. Auf jeder Drucksorte steht der Kunden-QR.
           </p>
-          <p className="antonio-druck-zeile">
-            {ANTONIO_DRUCK_KARTEN.map((karte) => (
-              <Link key={karte.art} to={antonioDruckPfad(karte.art, 'admin')}>{karte.titel} · Drucken / PDF</Link>
-            ))}
-          </p>
-          <label>
-            Suchen
-            <input value={suche} placeholder="z. B. Pizza, 110, Tiramisu" onChange={(e) => setSuche(e.target.value)} />
-          </label>
-          <nav className="antonio-karte-sprung" aria-label="Bereiche der Speisekarte">
-            {inhalt.karte.map((block, i) => (
-              <a key={`${block.titel}-${i}`} href={`#admin-karte-${i}`}>{block.titel}</a>
-            ))}
-          </nav>
-          {inhalt.karte.map((block, bi) => {
-            const sichtbar = block.gerichte
-              .map((g, gi) => ({ g, gi }))
-              .filter(({ g }) => gerichtPasst(g) || block.titel.toLowerCase().includes(sucheKlein))
-            if (sucheKlein && sichtbar.length === 0 && !block.titel.toLowerCase().includes(sucheKlein)) return null
-            return (
-              <div key={`${block.titel}-${bi}`} id={`admin-karte-${bi}`} style={{ marginTop: '0.9rem' }}>
-                <label>
-                  Bereich
-                  <input
-                    value={block.titel}
-                    onChange={(e) => {
-                      const karte = inhalt.karte.map((b, n) => (n === bi ? { ...b, titel: e.target.value } : b))
-                      setInhalt({ ...inhalt, karte })
-                      setStatus('')
-                    }}
-                  />
-                </label>
-                <label>
-                  Hinweis zum Bereich
-                  <input
-                    value={block.hinweis ?? ''}
-                    placeholder="z. B. Beilage nach Wahl"
-                    onChange={(e) => {
-                      const karte = inhalt.karte.map((b, n) => (n === bi ? { ...b, hinweis: e.target.value } : b))
-                      setInhalt({ ...inhalt, karte })
-                      setStatus('')
-                    }}
-                  />
-                </label>
-                {sichtbar.map(({ g, gi }) => (
-                  <div className="antonio-gericht" key={`${bi}-${gi}`}>
-                    <input value={g.nr} placeholder="Nr." onChange={(e) => gerichtAendern(bi, gi, 'nr', e.target.value)} />
-                    <input value={g.name} placeholder="Gericht" onChange={(e) => gerichtAendern(bi, gi, 'name', e.target.value)} />
-                    <input value={g.note} placeholder="Kurzbeschreibung" onChange={(e) => gerichtAendern(bi, gi, 'note', e.target.value)} />
-                    <input value={g.menge} placeholder="Menge" onChange={(e) => gerichtAendern(bi, gi, 'menge', e.target.value)} />
-                    <input value={g.preis} placeholder="Preis" onChange={(e) => gerichtAendern(bi, gi, 'preis', e.target.value)} />
-                    <button
-                      type="button"
-                      className="antonio-admin-neben"
-                      onClick={() => {
-                        const karte = inhalt.karte.map((b, n) =>
-                          n !== bi ? b : { ...b, gerichte: b.gerichte.filter((_, x) => x !== gi) },
-                        )
-                        setInhalt({ ...inhalt, karte })
-                        setStatus('')
-                      }}
-                    >
-                      Löschen
-                    </button>
-                  </div>
-                ))}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.5rem' }}>
-                  <button
-                    type="button"
-                    className="antonio-admin-neben"
-                    onClick={() => {
-                      const karte = inhalt.karte.map((b, n) =>
-                        n !== bi ? b : { ...b, gerichte: [...b.gerichte, { nr: '', name: '', note: '', preis: '', menge: '' }] },
-                      )
-                      setInhalt({ ...inhalt, karte })
-                    }}
-                  >
-                    Gericht dazu
-                  </button>
-                  <button
-                    type="button"
-                    className="antonio-admin-neben"
-                    onClick={() => {
-                      setInhalt({ ...inhalt, karte: inhalt.karte.filter((_, n) => n !== bi) })
-                      setStatus('')
-                    }}
-                  >
-                    Bereich löschen
-                  </button>
-                </div>
+
+          <div className="antonio-druck-stueck">
+            <h3>Speisekarte</h3>
+            <AntonioDruckFotoPflege
+              slot="druckSpeisekarte"
+              titel="Foto Speisekarte"
+              bilder={bilder || { ...ANTONIO_BILDER }}
+              fokus={fotoFokus}
+              eigen={Boolean(fotoEigen.druckSpeisekarte)}
+              onStand={setStatus}
+              onFehler={setFehler}
+              onNeuLaden={fotosNeuLaden}
+            />
+            <p style={{ margin: '0 0 0.55rem', color: '#5c5650' }}>Die Gerichte ändern Sie unter Speisekarte.</p>
+            <p className="antonio-druck-zeile">
+              <button type="button" className="antonio-admin-neben" onClick={() => setBereich('karte')}>Gerichte ändern</button>
+              <Link to={antonioDruckPfad('speisekarte', 'admin')}>Öffnen und drucken</Link>
+            </p>
+          </div>
+
+          <div className="antonio-druck-stueck">
+            <h3>Einladungskarte</h3>
+            <AntonioDruckFotoPflege
+              slot="druckEinladung"
+              titel="Foto Einladung"
+              bilder={bilder || { ...ANTONIO_BILDER }}
+              fokus={fotoFokus}
+              eigen={Boolean(fotoEigen.druckEinladung)}
+              onStand={setStatus}
+              onFehler={setFehler}
+              onNeuLaden={fotosNeuLaden}
+            />
+            <label>
+              Satz auf der Einladung
+              <textarea
+                value={inhalt.einladungText}
+                rows={2}
+                onChange={(e) => {
+                  setInhalt({ ...inhalt, einladungText: e.target.value })
+                  setStatus('')
+                }}
+              />
+            </label>
+            <p className="antonio-druck-zeile">
+              <Link to={antonioDruckPfad('einladung', 'admin')}>Öffnen und drucken</Link>
+            </p>
+          </div>
+
+          <div className="antonio-druck-stueck">
+            <h3>Flyer</h3>
+            <AntonioDruckFotoPflege
+              slot="druckFlyer"
+              titel="Foto Flyer"
+              bilder={bilder || { ...ANTONIO_BILDER }}
+              fokus={fotoFokus}
+              eigen={Boolean(fotoEigen.druckFlyer)}
+              onStand={setStatus}
+              onFehler={setFehler}
+              onNeuLaden={fotosNeuLaden}
+            />
+            <label>
+              Satz auf dem Flyer
+              <textarea
+                value={inhalt.flyerText}
+                rows={3}
+                onChange={(e) => {
+                  setInhalt({ ...inhalt, flyerText: e.target.value })
+                  setStatus('')
+                }}
+              />
+            </label>
+            <p className="antonio-druck-zeile">
+              <Link to={antonioDruckPfad('flyer', 'admin')}>Öffnen und drucken</Link>
+            </p>
+          </div>
+
+          <div className="antonio-druck-stueck">
+            <h3>Tischkarte</h3>
+            <AntonioDruckFotoPflege
+              slot="druckTischkarte"
+              titel="Foto Tischkarte"
+              bilder={bilder || { ...ANTONIO_BILDER }}
+              fokus={fotoFokus}
+              eigen={Boolean(fotoEigen.druckTischkarte)}
+              onStand={setStatus}
+              onFehler={setFehler}
+              onNeuLaden={fotosNeuLaden}
+            />
+            <label>
+              Satz oben
+              <input
+                value={inhalt.tischkarteTitel}
+                onChange={(e) => {
+                  setInhalt({ ...inhalt, tischkarteTitel: e.target.value })
+                  setStatus('')
+                }}
+              />
+            </label>
+            <label>
+              Satz auf der Tischkarte
+              <textarea
+                value={inhalt.tischkarteText}
+                rows={3}
+                onChange={(e) => {
+                  setInhalt({ ...inhalt, tischkarteText: e.target.value })
+                  setStatus('')
+                }}
+              />
+            </label>
+            <p className="antonio-druck-zeile">
+              <Link to={antonioDruckPfad('tischkarte', 'admin')}>Öffnen und drucken</Link>
+            </p>
+          </div>
+
+          <div className="antonio-druck-stueck">
+            <h3>Social Media</h3>
+            <p style={{ margin: '0 0 0.55rem', color: '#5c5650' }}>Fertige Beiträge aus dem aktuellen Stand. Hier das Foto je Beitrag. Text kopieren und Bild speichern auf der Beitragsseite. Die App postet nicht selbst.</p>
+            {antonioSocialBeitraege(inhalt).map((beitrag) => (
+              <div key={beitrag.id} style={{ marginTop: '0.7rem' }}>
+                <strong>{beitrag.titel}</strong>
+                <AntonioDruckFotoPflege
+                  slot={ANTONIO_SOCIAL_FOTO[beitrag.id] || beitrag.slot}
+                  titel={`Foto ${beitrag.titel}`}
+                  bilder={bilder || { ...ANTONIO_BILDER }}
+                  fokus={fotoFokus}
+                  eigen={Boolean(fotoEigen[ANTONIO_SOCIAL_FOTO[beitrag.id] || beitrag.slot])}
+                  onStand={setStatus}
+                  onFehler={setFehler}
+                  onNeuLaden={fotosNeuLaden}
+                />
               </div>
-            )
-          })}
-          <button
-            type="button"
-            className="antonio-admin-neben"
-            style={{ marginTop: '0.9rem' }}
-            onClick={() => setInhalt({ ...inhalt, karte: [...inhalt.karte, { titel: 'Neuer Bereich', hinweis: '', gerichte: [] }] })}
-          >
-            Bereich dazu
-          </button>
+            ))}
+            <p className="antonio-druck-zeile">
+              <Link to={antonioDruckPfad('social', 'admin')}>Beiträge öffnen</Link>
+            </p>
+          </div>
+
+          <p style={{ marginTop: '0.8rem' }}>
+            <button type="button" className="antonio-admin-speichern" onClick={speichern}>Speichern</button>
+          </p>
+
+          <div className="antonio-druck-gruppe">
+            <h3>Ansehen</h3>
+            <p>So sieht der Gast das Lokal. Oben steht dann Zurück zu Admin, damit Sie zurückkommen.</p>
+            <div className="antonio-zeigen-grid">
+              {ANTONIO_MARKETING.filter((item) => ['homepage', 'galerie', 'abholen', 'angebote', 'tisch'].includes(item.id)).map((item) => (
+                <Link className="antonio-zeigen-karte" key={item.id} to={antonioGastPfad(item.to, true)}>
+                  <strong>{item.titel}</strong>
+                  <span>{item.text}</span>
+                  <em>Ansehen</em>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="antonio-druck-gruppe">
+            <h3>Handbuch</h3>
+            <p>Kurze Anleitung für Duli und Toni, auch zum Ausdrucken. Zuerst das Kapitel Aufs Handy.</p>
+            <div className="antonio-zeigen-grid">
+              <Link className="antonio-zeigen-karte" to={antonioDruckPfad('handbuch', 'admin')}>
+                <strong>Bedienerhandbuch</strong>
+                <span>Aufs Handy, Alltag, Muster der Drucksorten, Speisekarte und Angebote.</span>
+                <em>Öffnen und drucken</em>
+              </Link>
+            </div>
+          </div>
         </section>
         ) : null}
 

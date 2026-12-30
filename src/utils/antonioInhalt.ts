@@ -1,19 +1,17 @@
 /**
  * Ristorante Antonio – gespeicherter Stand für Admin und Kundenseite.
  * Eigene Keys, niemals K2-/ök2-/VK2-Daten.
- * Fotos liegen in IndexedDB, Texte in localStorage.
+ * Texte liegen in localStorage. Fotos liegen in antonioFotos.ts.
  * Laden schreibt nichts zurück. Speichern nur nach Klick.
  */
 
 import {
   ANTONIO,
   ANTONIO_ANGEBOTE_START,
-  ANTONIO_BILDER,
   ANTONIO_KARTE,
   antonioAngebotArt,
   antonioIstPlatzhalterKarte,
   type AntonioAngebot,
-  type AntonioFotoSlot,
   type AntonioGericht,
   type AntonioKartenBlock,
   type AntonioSondertag,
@@ -23,9 +21,6 @@ import { antonioTelefonNorm } from './antonioKunden'
 
 export const ANTONIO_INHALT_KEY = 'ristorante-antonio-inhalt'
 export const ANTONIO_INHALT_EVENT = 'antonio-inhalt-updated'
-
-const FOTO_DB = 'ristorante-antonio'
-const FOTO_STORE = 'fotos'
 
 export type AntonioSlot = { von: string; bis: string; name: string }
 
@@ -37,13 +32,40 @@ export type AntonioTeamMitglied = {
   handy: boolean
 }
 
+/** Die beiden Pächter. Sie betreiben die App. Eine Quelle für Standard und leeres Team. */
+export const ANTONIO_PAECHTER: AntonioTeamMitglied[] = [
+  { id: 'paechter-duli', name: 'Duli', telefon: '0664 5576297', admin: true, handy: true },
+  { id: 'paechter-toni', name: 'Toni', telefon: '0660 6650560', admin: true, handy: true },
+]
+
+export function antonioPaechterTeam(): AntonioTeamMitglied[] {
+  return ANTONIO_PAECHTER.map((person) => ({ ...person }))
+}
+
+/** Welche Pächter-Nummer gehört zu diesem Handy. */
+export function antonioPaechterVonHandy(
+  telefon: string,
+  team: AntonioTeamMitglied[],
+): AntonioTeamMitglied | null {
+  const norm = antonioTelefonNorm(telefon)
+  if (!norm) return null
+  return team.find((person) => antonioTelefonNorm(person.telefon) === norm) ?? null
+}
+
 export type AntonioInhalt = {
   name: string
   tagline: string
+  wirte: string
+  einladungText: string
+  flyerText: string
+  tischkarteTitel: string
+  tischkarteText: string
   address: string
   city: string
   phoneDisplay: string
   phoneTel: string
+  facebook: string
+  instagram: string
   ruhetag: number
   slots: AntonioSlot[]
   urlaube: AntonioSondertag[]
@@ -52,20 +74,25 @@ export type AntonioInhalt = {
   team: AntonioTeamMitglied[]
 }
 
-const memoryFotos: Partial<Record<AntonioFotoSlot, string>> = {}
-
 export function antonioStandardInhalt(): AntonioInhalt {
   return {
     name: ANTONIO.name,
     tagline: ANTONIO.tagline,
+    wirte: ANTONIO.wirte,
+    einladungText: ANTONIO.einladungText,
+    flyerText: ANTONIO.flyerText,
+    tischkarteTitel: ANTONIO.tischkarteTitel,
+    tischkarteText: ANTONIO.tischkarteText,
     address: ANTONIO.address,
     city: ANTONIO.city,
     phoneDisplay: ANTONIO.phoneDisplay,
     phoneTel: ANTONIO.phoneTel,
+    facebook: '',
+    instagram: '',
     ruhetag: ANTONIO.ruhetag,
     slots: ANTONIO.slots.map((s) => ({ von: s.von, bis: s.bis, name: s.name })),
     urlaube: [],
-    team: [],
+    team: antonioPaechterTeam(),
     angebote: ANTONIO_ANGEBOTE_START.map((a) => ({ ...a })),
     karte: ANTONIO_KARTE.map((block) => ({
       titel: block.titel,
@@ -133,24 +160,38 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
         aktiv: a?.aktiv !== false,
       }))
     : standard.angebote
-  const team = Array.isArray(d.team)
+  const teamRoh = Array.isArray(d.team)
     ? d.team
         .map((person, i) => ({
           id: text(person?.id, '') || `team-${i + 1}`,
           name: text(person?.name, ''),
           telefon: text(person?.telefon, ''),
-          admin: person?.admin === true,
-          handy: person?.handy === true,
+          admin: true,
+          handy: true,
         }))
         .filter((person) => person.name.trim() || person.telefon.trim())
-    : standard.team
+    : []
+  const hatPaechter = teamRoh.some((person) => (
+    person.id === 'paechter-duli'
+    || person.id === 'paechter-toni'
+    || person.name.trim() === 'Duli'
+    || person.name.trim() === 'Toni'
+  ))
+  const team = hatPaechter ? teamRoh : standard.team
   return {
     name: text(d.name, standard.name) || standard.name,
     tagline: text(d.tagline, standard.tagline),
+    wirte: text(d.wirte, standard.wirte) || standard.wirte,
+    einladungText: text(d.einladungText, standard.einladungText) || standard.einladungText,
+    flyerText: text(d.flyerText, standard.flyerText) || standard.flyerText,
+    tischkarteTitel: text(d.tischkarteTitel, standard.tischkarteTitel) || standard.tischkarteTitel,
+    tischkarteText: text(d.tischkarteText, standard.tischkarteText) || standard.tischkarteText,
     address: text(d.address, standard.address) || standard.address,
     city: text(d.city, standard.city) || standard.city,
     phoneDisplay: text(d.phoneDisplay, standard.phoneDisplay) || standard.phoneDisplay,
     phoneTel: text(d.phoneTel, standard.phoneTel) || standard.phoneTel,
+    facebook: text(d.facebook, ''),
+    instagram: text(d.instagram, ''),
     ruhetag,
     slots,
     urlaube,
@@ -160,11 +201,7 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
   }
 }
 
-export function antonioNeuesTeamId(): string {
-  return `team-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-}
-
-/** WhatsApp nur an Handys im Team. Die Lokalnummer ist Festnetz und bleibt außen vor. */
+/** WhatsApp an die Handys der Pächter. Die Lokalnummer ist Festnetz und bleibt außen vor. */
 export function antonioHandyZiele(inhalt: Pick<AntonioInhalt, 'team' | 'phoneTel'>): { name: string; telefon: string }[] {
   const festnetz = antonioTelefonNorm(inhalt.phoneTel)
   const gesehen = new Set<string>()
@@ -172,7 +209,6 @@ export function antonioHandyZiele(inhalt: Pick<AntonioInhalt, 'team' | 'phoneTel
   for (const person of inhalt.team) {
     const telefon = person.telefon.trim()
     if (!telefon) continue
-    if (!person.admin && !person.handy) continue
     const norm = antonioTelefonNorm(telefon)
     if (!norm || (festnetz && norm === festnetz) || gesehen.has(norm)) continue
     gesehen.add(norm)
@@ -185,6 +221,17 @@ function sondertagArt(wert: unknown): AntonioSondertagArt {
   return wert === 'feiertag' || wert === 'hinweis' || wert === 'urlaub' ? wert : 'urlaub'
 }
 
+export function antonioInhaltNorm(roh: unknown): AntonioInhalt {
+  return mergeInhalt(roh)
+}
+
+/** Server-Inhalt nur übernehmen, wenn wirklich ein gespeicherter Stand da ist. Leeres Objekt darf lokalen Stand nicht ersetzen. */
+export function antonioInhaltBrauchbar(roh: unknown): boolean {
+  if (!roh || typeof roh !== 'object') return false
+  const d = roh as Partial<AntonioInhalt>
+  return typeof d.name === 'string' && d.name.trim().length > 0 && Array.isArray(d.karte) && d.karte.length > 0
+}
+
 export function loadAntonioInhalt(): AntonioInhalt {
   try {
     const raw = localStorage.getItem(ANTONIO_INHALT_KEY)
@@ -195,10 +242,26 @@ export function loadAntonioInhalt(): AntonioInhalt {
   }
 }
 
-export function saveAntonioInhalt(inhalt: AntonioInhalt): void {
+function schreibeAntonioInhaltLokal(inhalt: AntonioInhalt): void {
   const sauber = mergeInhalt(inhalt)
   localStorage.setItem(ANTONIO_INHALT_KEY, JSON.stringify(sauber))
   window.dispatchEvent(new Event(ANTONIO_INHALT_EVENT))
+}
+
+/** Vom gemeinsamen Stand übernehmen. Schreibt nur einen brauchbaren Inhalt, nie leer. */
+export function applyAntonioInhaltLokal(roh: unknown): boolean {
+  if (!antonioInhaltBrauchbar(roh)) return false
+  schreibeAntonioInhaltLokal(mergeInhalt(roh))
+  return true
+}
+
+export function saveAntonioInhalt(inhalt: AntonioInhalt): void {
+  schreibeAntonioInhaltLokal(inhalt)
+  if (typeof window === 'undefined') return
+  void import('./antonioStand').then((m) => {
+    m.merkeAntonioStandLokal()
+    return m.sendeAntonioStand()
+  }).catch(() => {})
 }
 
 export function telefonZuTel(anzeige: string): string {
@@ -207,78 +270,4 @@ export function telefonZuTel(anzeige: string): string {
   if (ziffern.startsWith('43')) return `+${ziffern}`
   if (ziffern.startsWith('0')) return `+43${ziffern.slice(1)}`
   return `+${ziffern}`
-}
-
-function oeffneFotoDb(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === 'undefined') return Promise.resolve(null)
-  return new Promise((resolve) => {
-    try {
-      const req = indexedDB.open(FOTO_DB, 1)
-      req.onupgradeneeded = () => {
-        const db = req.result
-        if (!db.objectStoreNames.contains(FOTO_STORE)) db.createObjectStore(FOTO_STORE)
-      }
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => resolve(null)
-    } catch {
-      resolve(null)
-    }
-  })
-}
-
-export async function loadAntonioFotos(): Promise<Record<AntonioFotoSlot, string>> {
-  const bilder = { ...ANTONIO_BILDER }
-  const db = await oeffneFotoDb()
-  if (!db) {
-    return { ...bilder, ...memoryFotos }
-  }
-  const gelesen = await new Promise<Partial<Record<AntonioFotoSlot, string>>>((resolve) => {
-    try {
-      const tx = db.transaction(FOTO_STORE, 'readonly')
-      const store = tx.objectStore(FOTO_STORE)
-      const out: Partial<Record<AntonioFotoSlot, string>> = {}
-      const slots = Object.keys(ANTONIO_BILDER) as AntonioFotoSlot[]
-      let offen = slots.length
-      if (offen === 0) {
-        resolve(out)
-        return
-      }
-      slots.forEach((slot) => {
-        const req = store.get(slot)
-        req.onsuccess = () => {
-          if (typeof req.result === 'string' && req.result.startsWith('data:image/')) out[slot] = req.result
-          offen -= 1
-          if (offen === 0) resolve(out)
-        }
-        req.onerror = () => {
-          offen -= 1
-          if (offen === 0) resolve(out)
-        }
-      })
-    } catch {
-      resolve({})
-    }
-  })
-  db.close()
-  return { ...bilder, ...memoryFotos, ...gelesen }
-}
-
-export async function saveAntonioFoto(slot: AntonioFotoSlot, dataUrl: string): Promise<void> {
-  if (!dataUrl.startsWith('data:image/')) return
-  memoryFotos[slot] = dataUrl
-  const db = await oeffneFotoDb()
-  if (db) {
-    await new Promise<void>((resolve) => {
-      try {
-        const tx = db.transaction(FOTO_STORE, 'readwrite')
-        tx.objectStore(FOTO_STORE).put(dataUrl, slot)
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => resolve()
-      } catch {
-        resolve()
-      }
-    })
-    db.close()
-  }
-  window.dispatchEvent(new Event(ANTONIO_INHALT_EVENT))
 }

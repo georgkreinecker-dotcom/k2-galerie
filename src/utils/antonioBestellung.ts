@@ -11,7 +11,7 @@ import {
   type AntonioKartenBlock,
   type AntonioSondertag,
 } from '../config/ristoranteAntonio'
-import { merkeAntonioKunde } from './antonioKunden'
+import { merkeAntonioGastTelefon, merkeAntonioKunde } from './antonioKunden'
 import { merkeAntonioProtokoll } from './antonioProtokoll'
 
 export const ANTONIO_BESTELLUNG_KEY = 'ristorante-antonio-bestellungen'
@@ -232,6 +232,7 @@ export function saveAntonioBestellung(bestellung: AntonioBestellung): AntonioBes
     zeit: sauber.erstellt,
   })
   merkeAntonioGastBestellung(sauber.id)
+  merkeAntonioGastTelefon(sauber.telefon, sauber.erstellt)
   merkeAntonioProtokoll({
     art: 'bestellung',
     aktion: 'eingegangen',

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, RISTORANTE_ANTONIO_KUNDE, type AntonioFotoSlot } from '../config/ristoranteAntonio'
+import { ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, RISTORANTE_ANTONIO_KUNDE, antonioFotoHatBild, antonioGastPfad, type AntonioFotoSlot } from '../config/ristoranteAntonio'
 import { useAntonioInhalt } from '../hooks/useAntonioInhalt'
+import { antonioFotoPosition } from '../utils/antonioFotos'
+import AntonioAlltagZurueck, { useAntonioVonAlltag } from '../components/AntonioAlltagZurueck'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioGastLeiste from '../components/AntonioGastLeiste'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
 
 /** Bildergalerie für Gäste. Liest die Fotos aus dem Admin. */
 export default function RistoranteAntonioGaleriePage() {
-  const { inhalt, bilder } = useAntonioInhalt()
+  const { inhalt, bilder, fotoFokus } = useAntonioInhalt()
+  const vonAlltag = useAntonioVonAlltag()
   const [offen, setOffen] = useState<AntonioFotoSlot | null>(null)
   useAntonioGastTitel('Bildergalerie')
 
@@ -119,21 +122,23 @@ export default function RistoranteAntonioGaleriePage() {
         }
       `}</style>
 
+      <AntonioAlltagZurueck />
       <div className="antonio-gal-kopf">
-        <Link to={RISTORANTE_ANTONIO_KUNDE}>← Zurück zum Lokal</Link>
+        <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, vonAlltag)}>← Zurück zum Lokal</Link>
         <h1>Bildergalerie</h1>
         <p>Aufnahmen aus dem Lokal. {inhalt.name} · {inhalt.city}</p>
+        <p>{inhalt.wirte}</p>
       </div>
 
       <div className="antonio-gal-grid">
-        {ANTONIO_FOTO_SLOTS.map((slot) => (
+        {ANTONIO_FOTO_SLOTS.filter((slot) => antonioFotoHatBild(bilder[slot.id])).map((slot) => (
           <button
             key={slot.id}
             type="button"
             className="antonio-gal-karte"
             onClick={() => setOffen(slot.id)}
           >
-            <img src={bilder[slot.id]} alt={slot.label} loading="lazy" />
+            <img src={bilder[slot.id]} alt={slot.label} loading="lazy" style={{ objectPosition: antonioFotoPosition(fotoFokus[slot.id], slot.id) }} />
             <span>{slot.label}</span>
           </button>
         ))}

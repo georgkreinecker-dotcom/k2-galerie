@@ -51,6 +51,25 @@ export function antonioBestellungAnLokalText(bestellung: AntonioBestellung, loka
   return zeilen.join('\n')
 }
 
+/** Handy ja, Festnetz nein. Österreichische Mobilnummern beginnen nach 43 mit 6. */
+export function antonioIstHandyNummer(telefon: string, festnetz = ''): boolean {
+  const norm = antonioTelefonNorm(telefon)
+  if (!norm) return false
+  const fest = festnetz ? antonioTelefonNorm(festnetz) : ''
+  if (fest && norm === fest) return false
+  if (norm.startsWith('436')) return true
+  if (!norm.startsWith('43') && norm.length >= 10) return true
+  return false
+}
+
+export function antonioDankeschoenText(name: string, lokalName: string): string {
+  const gast = name.trim()
+  return [
+    `${lokalName}: Vielen Dank für Ihren Besuch.`,
+    gast ? `${gast}, wir haben uns gefreut, Sie bei uns zu haben.` : 'Wir haben uns gefreut, Sie bei uns zu haben.',
+  ].join('\n')
+}
+
 export function antonioReservierungBestaetigungText(anfrage: AntonioAnfrage, lokalName: string): string {
   const zeilen = [
     `${lokalName}: Tisch bestätigt.`,

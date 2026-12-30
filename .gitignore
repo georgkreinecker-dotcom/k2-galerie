@@ -21,6 +21,10 @@ release/
 # Backup-Dateien (Inhalt lokal; Anleitung versioniert)
 backup/*
 !backup/README.md
+
+# Ristorante Antonio gemeinsamer Stand (nur lokal auf dem Mac, keine K2-Daten)
+data/ristorante-antonio/*
+!data/ristorante-antonio/.gitkeep
 *.backup
 *.bak
 

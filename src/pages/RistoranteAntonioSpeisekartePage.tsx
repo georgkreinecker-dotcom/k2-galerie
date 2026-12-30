@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ANTONIO_FOTO_HINWEIS, RISTORANTE_ANTONIO_KUNDE, antonioDruckPfad } from '../config/ristoranteAntonio'
+import { ANTONIO_FOTO_HINWEIS, RISTORANTE_ANTONIO_KUNDE, antonioDruckPfad, antonioGastPfad } from '../config/ristoranteAntonio'
+import AntonioAlltagZurueck, { useAntonioVonAlltag } from '../components/AntonioAlltagZurueck'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioGastLeiste from '../components/AntonioGastLeiste'
 import AntonioSpeisekarteListe from '../components/AntonioSpeisekarteListe'
@@ -9,6 +10,7 @@ import { useAntonioInhalt } from '../hooks/useAntonioInhalt'
 /** Speisekarte für Gäste, eigene Seite. Liest denselben Stand wie der Admin. */
 export default function RistoranteAntonioSpeisekartePage() {
   const { inhalt } = useAntonioInhalt()
+  const vonAlltag = useAntonioVonAlltag()
   useAntonioGastTitel('Speisekarte')
 
   return (
@@ -55,11 +57,12 @@ export default function RistoranteAntonioSpeisekartePage() {
         }
       `}</style>
 
+      <AntonioAlltagZurueck />
       <div className="antonio-sk-kopf">
-        <Link to={RISTORANTE_ANTONIO_KUNDE}>← Zurück zum Lokal</Link>
+        <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, vonAlltag)}>← Zurück zum Lokal</Link>
         <h1>Speisekarte</h1>
         <p>{inhalt.name} · {inhalt.city}</p>
-        <Link className="antonio-sk-druck" to={antonioDruckPfad('speisekarte', 'gast')}>Drucken / PDF</Link>
+        <Link className="antonio-sk-druck" to={antonioDruckPfad('speisekarte', vonAlltag ? 'admin' : 'gast')}>Drucken / PDF</Link>
       </div>
 
       <main className="antonio-sk-shell">

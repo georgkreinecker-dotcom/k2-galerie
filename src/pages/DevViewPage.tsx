@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react'
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { PROJECT_ROUTES, PLATFORM_ROUTES, getAllProjectIds, isBareK2GalerieApfHubSearch, HUNDRED_GENERATION_ROUTE, HUNDRED_GENERATION_FLAECHE_ROUTE, HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, K2_YOGA_ROUTE, RISTORANTE_ANTONIO_ROUTE } from '../config/navigation'
+import { antonioGastPfad } from '../config/ristoranteAntonio'
 import { usePersistentBoolean } from '../hooks/usePersistentState'
 import { checkMobileUpdates } from '../utils/supabaseClient'
 import { filterK2ArtworksOnly, downloadAllDeveloperVollbackupsSequentially } from '../utils/autoSave'
@@ -39,7 +40,6 @@ import HundredGenerationPage from './HundredGenerationPage'
 import HundredGenerationFlaechePage from './HundredGenerationFlaechePage'
 import HundredGenerationEntwurfsmappePage from './HundredGenerationEntwurfsmappePage'
 import RistoranteAntonioPage from './RistoranteAntonioPage'
-import RistoranteAntonioMarketingPage from './RistoranteAntonioMarketingPage'
 import RistoranteAntonioDruckPage from './RistoranteAntonioDruckPage'
 import RistoranteAntonioAdminPage from './RistoranteAntonioAdminPage'
 import RistoranteAntonioGaleriePage from './RistoranteAntonioGaleriePage'
@@ -528,17 +528,17 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
       case '100-generation-entwurfsmappe': return HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE
       case 'ristorante-antonio': return RISTORANTE_ANTONIO_ROUTE
       case 'ristorante-antonio-admin': return PROJECT_ROUTES['ristorante-antonio'].admin
-      case 'ristorante-antonio-kunde': return PROJECT_ROUTES['ristorante-antonio'].kunde
-      case 'ristorante-antonio-galerie': return PROJECT_ROUTES['ristorante-antonio'].galerie
-      case 'ristorante-antonio-abholen': return PROJECT_ROUTES['ristorante-antonio'].abholen
-      case 'ristorante-antonio-tisch': return PROJECT_ROUTES['ristorante-antonio'].tisch
-      case 'ristorante-antonio-karte': return PROJECT_ROUTES['ristorante-antonio'].speisekarte
-      case 'ristorante-antonio-homepage': return PROJECT_ROUTES['ristorante-antonio'].homepage
-      case 'ristorante-antonio-speisekarte': return `${PROJECT_ROUTES['ristorante-antonio'].druck}?art=speisekarte`
-      case 'ristorante-antonio-einladung': return `${PROJECT_ROUTES['ristorante-antonio'].druck}?art=einladung`
-      case 'ristorante-antonio-flyer': return `${PROJECT_ROUTES['ristorante-antonio'].druck}?art=flyer`
-      case 'ristorante-antonio-tischkarte': return `${PROJECT_ROUTES['ristorante-antonio'].druck}?art=tischkarte`
-      case 'ristorante-antonio-social': return `${PROJECT_ROUTES['ristorante-antonio'].druck}?art=social`
+      case 'ristorante-antonio-kunde': return antonioGastPfad(PROJECT_ROUTES['ristorante-antonio'].kunde, true)
+      case 'ristorante-antonio-galerie': return antonioGastPfad(PROJECT_ROUTES['ristorante-antonio'].galerie, true)
+      case 'ristorante-antonio-abholen': return antonioGastPfad(PROJECT_ROUTES['ristorante-antonio'].abholen, true)
+      case 'ristorante-antonio-tisch': return antonioGastPfad(PROJECT_ROUTES['ristorante-antonio'].tisch, true)
+      case 'ristorante-antonio-karte': return antonioGastPfad(PROJECT_ROUTES['ristorante-antonio'].speisekarte, true)
+      case 'ristorante-antonio-homepage': return antonioGastPfad(PROJECT_ROUTES['ristorante-antonio'].homepage, true)
+      case 'ristorante-antonio-speisekarte': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=speisekarte`, true)
+      case 'ristorante-antonio-einladung': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=einladung`, true)
+      case 'ristorante-antonio-flyer': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=flyer`, true)
+      case 'ristorante-antonio-tischkarte': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=tischkarte`, true)
+      case 'ristorante-antonio-social': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=social`, true)
       case 'mission-control': return PLATFORM_ROUTES.missionControl
       case 'presse':
       case 'oeffentlichkeitsarbeit':
@@ -1139,8 +1139,8 @@ end tell`
     { id: '100-generation', name: '100 Generationen – Keramik', component: HundredGenerationPage },
     { id: '100-generation-entwurfsmappe', name: '100 Generationen – Entwurfsmappe', component: HundredGenerationEntwurfsmappePage },
     { id: '100-generation-flaeche', name: '100 Generationen – Fläche', component: HundredGenerationFlaechePage },
-    { id: 'ristorante-antonio', name: 'Ristorante Antonio – Marketing', component: RistoranteAntonioMarketingPage },
-    { id: 'ristorante-antonio-admin', name: 'Ristorante Antonio – Admin', component: RistoranteAntonioAdminPage },
+    { id: 'ristorante-antonio', name: 'Ristorante Antonio – Alltag', component: RistoranteAntonioAdminPage },
+    { id: 'ristorante-antonio-admin', name: 'Ristorante Antonio – Alltag', component: RistoranteAntonioAdminPage },
     { id: 'ristorante-antonio-kunde', name: 'Ristorante Antonio – Kundenseite', component: RistoranteAntonioPage },
     { id: 'ristorante-antonio-galerie', name: 'Ristorante Antonio – Bildergalerie', component: RistoranteAntonioGaleriePage },
     { id: 'ristorante-antonio-abholen', name: 'Ristorante Antonio – Zum Mitnehmen', component: RistoranteAntonioAbholenPage },

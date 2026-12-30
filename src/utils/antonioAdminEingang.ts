@@ -1,6 +1,6 @@
 /**
  * Ristorante Antonio – Admin-Eingang.
- * Neue Reservierung oder Bestellung: aufgehen, Nachricht, Ton.
+ * Neue Reservierung oder Bestellung: aufgehen, Ton. Heute blinkt bei wartender Reservierung. Gäste blinkt bei wartender Abholung.
  * Eigene Keys, niemals K2-/ök2-/VK2-Daten.
  */
 
@@ -76,40 +76,6 @@ export function antonioNeueEingaenge(
 
 export function antonioAdminTitel(wartet: number): string {
   return wartet > 0 ? `(${wartet}) Admin · Ristorante Antonio` : 'Admin · Ristorante Antonio'
-}
-
-export function antonioNachrichtStand(): 'an' | 'aus' | 'blockiert' | 'geht-nicht' {
-  if (typeof Notification === 'undefined') return 'geht-nicht'
-  if (Notification.permission === 'granted') return 'an'
-  if (Notification.permission === 'denied') return 'blockiert'
-  return 'aus'
-}
-
-export async function antonioNachrichtErlauben(): Promise<'an' | 'aus' | 'blockiert' | 'geht-nicht'> {
-  if (typeof Notification === 'undefined') return 'geht-nicht'
-  if (Notification.permission === 'granted') return 'an'
-  if (Notification.permission === 'denied') return 'blockiert'
-  try {
-    const stand = await Notification.requestPermission()
-    if (stand === 'granted') return 'an'
-    if (stand === 'denied') return 'blockiert'
-    return 'aus'
-  } catch {
-    return 'geht-nicht'
-  }
-}
-
-export function antonioNachrichtZeigen(titel: string, text: string): void {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
-  try {
-    const hinweis = new Notification(titel, { body: text, tag: 'antonio-eingang' })
-    hinweis.onclick = () => {
-      window.focus()
-      hinweis.close()
-    }
-  } catch {
-    /* Browser ohne Hinweis bleibt still. */
-  }
 }
 
 export function antonioHandyWecken(): void {

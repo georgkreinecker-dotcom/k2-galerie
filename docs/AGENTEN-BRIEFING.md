@@ -37,7 +37,7 @@
 
 ## Proaktiv (Vorschläge)
 
-- Beim Wiedereinstieg: DIALOG-STAND lesen, dann einen klaren nächsten Schritt wählen.
+- **Uncommitted:** Es gibt noch nicht committete Änderungen – vor Session-Ende: Commit + Push?
 
 ---
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { RISTORANTE_ANTONIO_KUNDE, antonioGerichtZeile, antonioTagIso } from '../config/ristoranteAntonio'
+import { RISTORANTE_ANTONIO_KUNDE, antonioGastPfad, antonioGerichtZeile, antonioTagIso } from '../config/ristoranteAntonio'
+import AntonioAlltagZurueck, { useAntonioVonAlltag } from '../components/AntonioAlltagZurueck'
 import AntonioAngeboteListe from '../components/AntonioAngeboteListe'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
@@ -25,10 +26,13 @@ import {
 } from '../utils/antonioBestellung'
 import { antonioFormularWert } from '../utils/antonioFormular'
 import { antonioBestellungAnLokalText, antonioWhatsAppSenden } from '../utils/antonioWhatsApp'
+import { ANTONIO_KUNDEN_EVENT } from '../utils/antonioKunden'
+import { antonioGastStandAufDiesemGeraet, antonioStammgastGruss } from '../utils/antonioGastStand'
 
 /** Gäste bestellen Gerichte zum Mitnehmen. Pizza steht oben. */
 export default function RistoranteAntonioAbholenPage() {
   const { inhalt } = useAntonioInhalt()
+  const vonAlltag = useAntonioVonAlltag()
   useAntonioGastTitel('Zum Mitnehmen')
   const [jetzt, setJetzt] = useState(() => new Date())
   const karte = useMemo(() => antonioAbholKarte(inhalt.karte), [inhalt.karte])
@@ -46,6 +50,8 @@ export default function RistoranteAntonioAbholenPage() {
   const gewaehlteZeit = zeiten.includes(uhrzeit) ? uhrzeit : (zeiten[0] ?? '')
   const summe = antonioAbholSumme(korb)
   const handyZiele = useMemo(() => antonioHandyZiele(inhalt), [inhalt])
+  const [gastStand, setGastStand] = useState(() => antonioGastStandAufDiesemGeraet())
+  const stammgastGruss = antonioStammgastGruss(gastStand)
 
   useEffect(() => {
     const takt = window.setInterval(() => setJetzt(new Date()), 60_000)
@@ -57,14 +63,27 @@ export default function RistoranteAntonioAbholenPage() {
   }, [jetzt, tag, startTag])
 
   useEffect(() => {
-    const laden = () => setBestellung(loadAntonioGastBestellung())
+    const laden = () => {
+      setBestellung(loadAntonioGastBestellung())
+      setGastStand(antonioGastStandAufDiesemGeraet())
+    }
     window.addEventListener(ANTONIO_BESTELLUNG_EVENT, laden)
+    window.addEventListener(ANTONIO_KUNDEN_EVENT, laden)
     window.addEventListener('storage', laden)
     return () => {
       window.removeEventListener(ANTONIO_BESTELLUNG_EVENT, laden)
+      window.removeEventListener(ANTONIO_KUNDEN_EVENT, laden)
       window.removeEventListener('storage', laden)
     }
   }, [])
+
+  useEffect(() => {
+    if (name || telefon) return
+    const kunde = gastStand.kunde
+    if (!kunde) return
+    setName(kunde.name)
+    setTelefon(kunde.telefon)
+  }, [gastStand.kunde, name, telefon])
 
   function anzahlVon(schluessel: string): number {
     return korb.find((z) => antonioGerichtSchluessel(z) === schluessel)?.anzahl ?? 0
@@ -190,9 +209,11 @@ export default function RistoranteAntonioAbholenPage() {
         .antonio-ab-meta { margin: 0.2rem 0; font-family: ui-sans-serif, system-ui, sans-serif; }
       `}</style>
 
+      <AntonioAlltagZurueck />
       <div className="antonio-ab-kopf">
-        <Link to={RISTORANTE_ANTONIO_KUNDE}>← Zurück zum Lokal</Link>
+        <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, vonAlltag)}>← Zurück zum Lokal</Link>
         <h1>Zum Mitnehmen</h1>
+        {stammgastGruss ? <p>{stammgastGruss}</p> : null}
         <p>Bitte Gerichte und Abholzeit wählen. Telefonisch erreichen Sie uns unter {inhalt.phoneDisplay}.</p>
       </div>
 

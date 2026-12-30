@@ -14,7 +14,19 @@
     }
     main { max-width: 42rem; margin: 0 auto; padding: 1.2rem 1.1rem 2.4rem; }
     h1 { margin: 0 0 0.4rem; font-size: 1.55rem; font-weight: 650; }
+    h2 { margin: 1.2rem 0 0.35rem; font-size: 1.05rem; font-weight: 650; }
     p { margin: 0.35rem 0 0; color: #f0dcc8; line-height: 1.45; }
+    ol { margin: 0.45rem 0 0; padding-left: 1.2rem; color: #f0dcc8; line-height: 1.5; }
+    a.anleitung {
+      display: inline-block;
+      margin-top: 0.85rem;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background: #c45c26;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
     .karten { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 1.1rem; }
     .karte {
       background: #fffaf4;
@@ -27,26 +39,62 @@
     .karte span { display: block; margin-top: 0.25rem; color: #5c5650; font-size: 0.88rem; }
     img { width: min(100%, 240px); height: auto; margin-top: 0.7rem; background: #fffaf4; }
     .fuss { margin-top: 1.2rem; color: #cbb8a4; font-size: 0.82rem; text-align: center; }
+    .zu { display: none; }
+    body.online .nur-lokal { display: none; }
+    body.online .zu { display: block; }
     @media (max-width: 640px) { .karten { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <main>
     <h1>Aufs Handy</h1>
-    <p>Handy und Mac im gleichen WLAN. QR mit der Kamera scannen. Gast und Admin im selben Browser lassen.</p>
+    <p>Duli und Toni holen die App aufs eigene Handy. Sie tragen die fehlenden Angaben selbst ein. Die Kundenseite bleibt zu.</p>
+    <h2>So geht es</h2>
+    <ol class="nur-lokal">
+      <li>Mac anlassen. Handy und Mac im gleichen WLAN.</li>
+      <li>Duli scannt den QR Duli. Toni scannt den QR Toni.</li>
+      <li>Auf der Alltag-Seite: Teilen, Zum Home-Bildschirm, Hinzufügen.</li>
+      <li>Fehlende Eintragungen selbst machen, mit der Anleitung.</li>
+    </ol>
+    <ol class="zu">
+      <li>Duli scannt den QR Duli. Toni scannt den QR Toni.</li>
+      <li>Alltag-Schlüssel eintragen. Den gibt Georg.</li>
+      <li>Auf der Alltag-Seite: Teilen, Zum Home-Bildschirm, Hinzufügen.</li>
+      <li>Fehlende Eintragungen selbst machen, mit der Anleitung.</li>
+    </ol>
+    <p class="nur-lokal">Bis zum Online-Schritt: Mac an, gleiches WLAN. Speisekarte, Fotos, Zeiten und Stammdaten liegen nach Speichern im gemeinsamen Stand. Reservierung und Bestellung bleiben auf dem Gerät. Die Kundenseite bleibt zu.</p>
+    <p class="zu">Nach dem Online-Schritt muss der Mac nicht mehr laufen. Der Alltag ist geschützt. Die Kundenseite bleibt zu. Gäste sehen: Noch nicht geöffnet.</p>
+    <a class="anleitung" href="/projects/ristorante-antonio/druck?art=handbuch&amp;von=admin">Anleitung öffnen und drucken</a>
     <div class="karten">
-      <div class="karte">
+      <div class="karte nur-lokal">
         <strong>1 · Gast</strong>
-        <span>Reservieren mit deiner Nummer</span>
-        <img src="/ristorante-antonio/qr-handy-gast.png" alt="QR Kundenseite" />
+        <span>Nur zum Testen am Mac und im WLAN. Online bleibt die Kundenseite zu.</span>
+        <img src="/ristorante-antonio/qr-handy-gast.png" alt="QR Kundenseite zum Testen" />
       </div>
       <div class="karte">
-        <strong>2 · Admin</strong>
-        <span>Als Team bestätigen</span>
-        <img src="/ristorante-antonio/qr-handy-admin.png" alt="QR Admin" />
+        <strong>2 · Duli</strong>
+        <span>Einmal scannen. Dann arbeitet Duli.</span>
+        <img class="qr-duli" src="/ristorante-antonio/qr-handy-duli.png" alt="QR Alltag für Duli" />
+      </div>
+      <div class="karte">
+        <strong>3 · Toni</strong>
+        <span>Einmal scannen. Dann arbeitet Toni.</span>
+        <img class="qr-toni" src="/ristorante-antonio/qr-handy-toni.png" alt="QR Alltag für Toni" />
       </div>
     </div>
     <p class="fuss">Entwurf · noch nicht öffentlich · Copyright © 2026 kgm solution</p>
   </main>
+  <script>
+    (function () {
+      var h = String(location.hostname || '').toLowerCase()
+      var lokal = !h || h === 'localhost' || h === '127.0.0.1' || h.indexOf('192.168.') === 0 || h.indexOf('10.') === 0
+      if (lokal) return
+      document.body.className = 'online'
+      var duli = document.querySelector('.qr-duli')
+      var toni = document.querySelector('.qr-toni')
+      if (duli) duli.src = '/ristorante-antonio/qr-handy-duli-online.png'
+      if (toni) toni.src = '/ristorante-antonio/qr-handy-toni-online.png'
+    })()
+  </script>
 </body>
 </html>

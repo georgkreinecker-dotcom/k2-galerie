@@ -2,24 +2,31 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ANTONIO_FOTO_HINWEIS,
+  ANTONIO_FOTO_SLOTS,
+  antonioFotoHatBild,
   RISTORANTE_ANTONIO_ABHOLEN,
   RISTORANTE_ANTONIO_GALERIE,
   RISTORANTE_ANTONIO_SPEISEKARTE,
-  RISTORANTE_ANTONIO_TISCH,
+  RISTORANTE_ANTONIO_RUECKMELDUNG,
+  antonioGastPfad,
   antonioGerichtZeile,
   antonioHeute,
   antonioSondertageSichtbar,
   antonioSondertagText,
   antonioTagIso,
 } from '../config/ristoranteAntonio'
+import AntonioAlltagZurueck, { useAntonioVonAlltag } from '../components/AntonioAlltagZurueck'
 import AntonioAngeboteListe from '../components/AntonioAngeboteListe'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioGastLeiste from '../components/AntonioGastLeiste'
 import AntonioKarteOrt from '../components/AntonioKarteOrt'
+import AntonioKundenseiteTeilen from '../components/AntonioKundenseiteTeilen'
 import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
 import { useAntonioInhalt } from '../hooks/useAntonioInhalt'
+import { antonioFotoPosition } from '../utils/antonioFotos'
 import { antonioHandyZiele } from '../utils/antonioInhalt'
+import { antonioSocialProfilOeffnen, antonioSocialUrlSauber } from '../utils/antonioSocial'
 import {
   ANTONIO_ANFRAGE_EVENT,
   antonioAnfrageStandText,
@@ -32,6 +39,7 @@ import {
   type AntonioAnfrage,
 } from '../utils/antonioAnfrage'
 import {
+  ANTONIO_BESTELLUNG_EVENT,
   antonioGerichtSchluessel,
   antonioTischSumme,
   antonioTischVorbestellKarte,
@@ -40,6 +48,13 @@ import {
 } from '../utils/antonioBestellung'
 import { antonioFormularWert } from '../utils/antonioFormular'
 import { antonioReservierungAnLokalText, antonioWhatsAppSenden } from '../utils/antonioWhatsApp'
+import { ANTONIO_KUNDEN_EVENT } from '../utils/antonioKunden'
+import {
+  antonioGastStandAufDiesemGeraet,
+  antonioStammgastGruss,
+  antonioWiederKnopf,
+  antonioWiederSatz,
+} from '../utils/antonioGastStand'
 
 /**
  * Kundenseite für Gäste. Liest den Stand aus dem Admin.
@@ -48,8 +63,12 @@ import { antonioReservierungAnLokalText, antonioWhatsAppSenden } from '../utils/
 export default function RistoranteAntonioPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { inhalt, bilder } = useAntonioInhalt()
+  const vonAlltag = useAntonioVonAlltag()
+  const { inhalt, bilder, fotoFokus } = useAntonioInhalt()
+  const facebookUrl = antonioSocialUrlSauber(inhalt.facebook)
+  const instagramUrl = antonioSocialUrlSauber(inhalt.instagram)
   const [jetzt, setJetzt] = useState(() => new Date())
+  const [socialStand, setSocialStand] = useState('')
   const heute = useMemo(() => antonioHeute(jetzt, inhalt), [jetzt, inhalt])
   const sondertage = useMemo(() => antonioSondertageSichtbar(inhalt.urlaube, jetzt), [inhalt, jetzt])
   const [name, setName] = useState('')
@@ -66,6 +85,10 @@ export default function RistoranteAntonioPage() {
   const vorbestellKarte = useMemo(() => antonioTischVorbestellKarte(inhalt.karte), [inhalt.karte])
   const korbSumme = useMemo(() => antonioTischSumme(korb), [korb])
   const handyZiele = useMemo(() => antonioHandyZiele(inhalt), [inhalt])
+  const [gastStand, setGastStand] = useState(() => antonioGastStandAufDiesemGeraet())
+  const stammgastGruss = antonioStammgastGruss(gastStand)
+  const wiederSatz = antonioWiederSatz(gastStand)
+  const wiederKnopf = antonioWiederKnopf(gastStand)
   useAntonioGastTitel()
 
   useEffect(() => {
@@ -82,22 +105,37 @@ export default function RistoranteAntonioPage() {
     const id = location.hash.replace('#', '')
     if (!id) return
     if (id === 'karte') {
-      navigate(RISTORANTE_ANTONIO_SPEISEKARTE, { replace: true })
+      navigate(antonioGastPfad(RISTORANTE_ANTONIO_SPEISEKARTE, vonAlltag), { replace: true })
       return
     }
     const ziel = document.getElementById(id)
     if (ziel) ziel.scrollIntoView({ block: 'start' })
-  }, [location.hash, location.pathname, navigate])
+  }, [location.hash, location.pathname, navigate, vonAlltag])
 
   useEffect(() => {
-    const laden = () => setAnfrage(loadAntonioGastAnfrage())
+    const laden = () => {
+      setAnfrage(loadAntonioGastAnfrage())
+      setGastStand(antonioGastStandAufDiesemGeraet())
+    }
     window.addEventListener(ANTONIO_ANFRAGE_EVENT, laden)
+    window.addEventListener(ANTONIO_BESTELLUNG_EVENT, laden)
+    window.addEventListener(ANTONIO_KUNDEN_EVENT, laden)
     window.addEventListener('storage', laden)
     return () => {
       window.removeEventListener(ANTONIO_ANFRAGE_EVENT, laden)
+      window.removeEventListener(ANTONIO_BESTELLUNG_EVENT, laden)
+      window.removeEventListener(ANTONIO_KUNDEN_EVENT, laden)
       window.removeEventListener('storage', laden)
     }
   }, [])
+
+  useEffect(() => {
+    if (name || telefon) return
+    const kunde = gastStand.kunde
+    if (!kunde) return
+    setName(kunde.name)
+    setTelefon(kunde.telefon)
+  }, [gastStand.kunde, name, telefon])
 
   function anfragen(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -185,7 +223,8 @@ export default function RistoranteAntonioPage() {
           color: #f6efe6;
           font-family: "Palatino Linotype", Palatino, Georgia, serif;
         }
-        .antonio-page.vor-offen { padding-bottom: 5.4rem; }
+        .antonio-page.vor-offen { padding-bottom: 6.5rem; }
+        .antonio-page.vor-offen .antonio-shell { padding-bottom: 6.5rem; }
         .antonio-hero {
           position: relative;
           min-height: min(78vh, 640px);
@@ -361,19 +400,22 @@ export default function RistoranteAntonioPage() {
           position: fixed;
           left: 0.7rem;
           right: 0.7rem;
-          bottom: calc(4.6rem + env(safe-area-inset-bottom));
+          bottom: calc(0.7rem + env(safe-area-inset-bottom));
           z-index: 20;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 0.6rem;
+          max-width: 42rem;
+          margin: 0 auto;
           padding: 0.65rem 0.75rem;
           border-radius: 16px;
           background: #2a1812;
           color: #fff;
           box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+          font-family: ui-sans-serif, system-ui, sans-serif;
         }
-        .antonio-vor-leiste span { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; }
+        .antonio-vor-leiste span { font-size: 0.9rem; }
         .antonio-vor-leiste button {
           border: 0;
           border-radius: 999px;
@@ -381,7 +423,7 @@ export default function RistoranteAntonioPage() {
           color: #fff;
           font-family: ui-sans-serif, system-ui, sans-serif;
           font-weight: 700;
-          padding: 0.7rem 0.95rem;
+          padding: 0.75rem 1.15rem;
           cursor: pointer;
         }
         .antonio-foot {
@@ -391,14 +433,26 @@ export default function RistoranteAntonioPage() {
           font-size: 0.78rem;
           margin-top: 1.4rem;
         }
+        .antonio-social-link {
+          background: none;
+          border: 0;
+          color: #f3c7a4;
+          font: inherit;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 0;
+        }
       `}</style>
 
+      <AntonioAlltagZurueck />
       <div className="antonio-hero">
-        <img className="antonio-hero-bild" src={bilder.hero} alt="Gastraum im Ristorante Antonio" />
+        <img className="antonio-hero-bild" src={bilder.hero} alt="Gastraum im Ristorante Antonio" style={{ objectPosition: antonioFotoPosition(fotoFokus.hero, 'hero') }} />
         <div className="antonio-hero-text">
           <p className="antonio-kicker">{inhalt.city}</p>
           <h1>{inhalt.name}</h1>
           <p>{inhalt.tagline}</p>
+          <p>{inhalt.wirte}</p>
+          {stammgastGruss ? <p>{stammgastGruss}</p> : null}
           <div className={`antonio-status ${heute.offen ? 'offen' : 'zu'}`}>
             {heute.offen ? '● ' : '○ '}
             {heute.hinweis}
@@ -406,12 +460,28 @@ export default function RistoranteAntonioPage() {
           <div className="antonio-actions">
             <a className="antonio-call" href={`tel:${inhalt.phoneTel}`}>Anrufen</a>
             <a className="antonio-book" href="#tisch">Tisch reservieren</a>
-            <Link className="antonio-book" to={RISTORANTE_ANTONIO_ABHOLEN}>Zum Mitnehmen</Link>
+            <Link className="antonio-book" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>Zum Mitnehmen</Link>
           </div>
+          <AntonioKundenseiteTeilen dunkel />
         </div>
       </div>
 
       <main className="antonio-shell">
+        {wiederKnopf ? (
+          <section className="antonio-card">
+            {wiederSatz && wiederSatz !== wiederKnopf ? <p className="antonio-meta">{wiederSatz}</p> : null}
+            {gastStand.letzteAktion?.art === 'bestellung' ? (
+              <Link className="antonio-book" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)} style={{ display: 'inline-block', background: '#c45c26', color: '#fff', textDecoration: 'none', borderRadius: 999, padding: '0.75rem 1.2rem', fontFamily: 'ui-sans-serif, system-ui, sans-serif', fontWeight: 700 }}>
+                {wiederKnopf}
+              </Link>
+            ) : (
+              <a className="antonio-book" href="#tisch" style={{ display: 'inline-block', background: '#c45c26', color: '#fff', textDecoration: 'none', borderRadius: 999, padding: '0.75rem 1.2rem', fontFamily: 'ui-sans-serif, system-ui, sans-serif', fontWeight: 700 }}>
+                {wiederKnopf}
+              </a>
+            )}
+          </section>
+        ) : null}
+
         <section className="antonio-card">
           <h2>Heute</h2>
           <p className="antonio-meta">{heute.wochentag} · {inhalt.address}, {inhalt.city}</p>
@@ -431,18 +501,21 @@ export default function RistoranteAntonioPage() {
           ) : null}
           <p className="antonio-meta">Garten, kinderfreundlich, Gerichte auch zum Mitnehmen.</p>
           <nav className="antonio-neben" aria-label="Weitere Seiten">
-            <Link to={RISTORANTE_ANTONIO_SPEISEKARTE}>Speisekarte</Link>
+            <Link to={antonioGastPfad(RISTORANTE_ANTONIO_SPEISEKARTE, vonAlltag)}>Speisekarte</Link>
             <a href="#angebote">Angebote</a>
-            <Link to={RISTORANTE_ANTONIO_GALERIE}>Bildergalerie</Link>
-            <Link to={RISTORANTE_ANTONIO_TISCH}>Rückmeldung</Link>
+            <Link to={antonioGastPfad(RISTORANTE_ANTONIO_GALERIE, vonAlltag)}>Bildergalerie</Link>
+            <Link to={antonioGastPfad(RISTORANTE_ANTONIO_RUECKMELDUNG, vonAlltag)}>Rückmeldung</Link>
           </nav>
           <div className="antonio-fotos">
-            <img src={bilder.pizza} alt="Pizza im Lokal" loading="lazy" />
-            <img src={bilder.pasta} alt="Pasta im Lokal" loading="lazy" />
-            <img src={bilder.gewoelbe} alt="Gastraum" loading="lazy" />
-            <img src={bilder.garten} alt="Außenansicht in der Schlossergasse" loading="lazy" />
-            <img src={bilder.fassade} alt="Fassade in der Schlossergasse" loading="lazy" />
-            <img src={bilder.eingang} alt="Eingang" loading="lazy" />
+            {ANTONIO_FOTO_SLOTS.filter((slot) => slot.id !== 'hero' && antonioFotoHatBild(bilder[slot.id])).map((slot) => (
+              <img
+                key={slot.id}
+                src={bilder[slot.id]}
+                alt={slot.label}
+                loading="lazy"
+                style={{ objectPosition: antonioFotoPosition(fotoFokus[slot.id], slot.id) }}
+              />
+            ))}
           </div>
           <p className="antonio-foto-hinweis">{ANTONIO_FOTO_HINWEIS}</p>
         </section>
@@ -456,7 +529,7 @@ export default function RistoranteAntonioPage() {
           <h2>Speisekarte</h2>
           <p className="antonio-meta">Die vollständige Speisekarte finden Sie auf einer eigenen Seite.</p>
           <p className="antonio-mehr" style={{ margin: '0.7rem 0 0' }}>
-            <Link className="antonio-book" to={RISTORANTE_ANTONIO_SPEISEKARTE} style={{ display: 'inline-block', background: '#c45c26', color: '#fff', textDecoration: 'none', borderRadius: 999, padding: '0.55rem 1rem', fontFamily: 'ui-sans-serif, system-ui, sans-serif', fontWeight: 700 }}>
+            <Link className="antonio-book" to={antonioGastPfad(RISTORANTE_ANTONIO_SPEISEKARTE, vonAlltag)} style={{ display: 'inline-block', background: '#c45c26', color: '#fff', textDecoration: 'none', borderRadius: 999, padding: '0.55rem 1rem', fontFamily: 'ui-sans-serif, system-ui, sans-serif', fontWeight: 700 }}>
               Speisekarte ansehen
             </Link>
           </p>
@@ -501,7 +574,7 @@ export default function RistoranteAntonioPage() {
               </button>
             </div>
           ) : (
-            <form className="antonio-form" onSubmit={anfragen}>
+            <form id="antonio-tisch-form" className="antonio-form" onSubmit={anfragen}>
               <p className="antonio-meta">Bitte tragen Sie Ihre Angaben für die Tischreservierung ein.</p>
               <label>
                 Name
@@ -548,11 +621,7 @@ export default function RistoranteAntonioPage() {
               </label>
               {vorbestellen ? (
                 <div>
-                  <div className="antonio-vor-leiste">
-                    <span>{korb.length ? `${korb.reduce((n, z) => n + z.anzahl, 0)} gewählt · ${korbSumme.text}` : 'Noch keine Auswahl'}</span>
-                    <button type="submit">Tisch reservieren</button>
-                  </div>
-                  <p className="antonio-meta">Bitte Speisen und Getränke wählen. Die Reservierung lässt sich unten absenden. Getränke mit zwei Größen bitte in der Notiz angeben.</p>
+                  <p className="antonio-meta">Bitte Speisen und Getränke wählen. Die Reservierung lässt sich in der Leiste absenden. Getränke mit zwei Größen bitte in der Notiz angeben.</p>
                   <nav className="antonio-vor-sprung" aria-label="Vorbestellung">
                     {vorbestellKarte.map((block, i) => (
                       <a key={`${block.titel}-${i}`} href={`#vor-${i}`}>{block.titel}</a>
@@ -594,7 +663,7 @@ export default function RistoranteAntonioPage() {
                 </div>
               ) : null}
               {fehler ? <p className="antonio-meta" style={{ color: '#b54a1e' }}>{fehler}</p> : null}
-              <button className="antonio-book" type="submit">Tisch reservieren</button>
+              {vorbestellen ? null : <button className="antonio-book" type="submit">Tisch reservieren</button>}
             </form>
           )}
         </section>
@@ -603,12 +672,39 @@ export default function RistoranteAntonioPage() {
           <AntonioKarteOrt address={inhalt.address} city={inhalt.city} />
         </div>
 
+        {facebookUrl || instagramUrl ? (
+          <p className="antonio-foot">
+            {facebookUrl ? (
+              <button type="button" className="antonio-social-link" onClick={() => {
+                void antonioSocialProfilOeffnen(facebookUrl).then((stand) => {
+                  setSocialStand(stand === 'kopiert' ? 'Facebook-Adresse kopiert.' : '')
+                })
+              }}>Facebook</button>
+            ) : null}
+            {facebookUrl && instagramUrl ? ' · ' : null}
+            {instagramUrl ? (
+              <button type="button" className="antonio-social-link" onClick={() => {
+                void antonioSocialProfilOeffnen(instagramUrl).then((stand) => {
+                  setSocialStand(stand === 'kopiert' ? 'Instagram-Adresse kopiert.' : '')
+                })
+              }}>Instagram</button>
+            ) : null}
+            {socialStand ? ` · ${socialStand}` : ''}
+          </p>
+        ) : null}
         <p className="antonio-foot">
           {inhalt.address} · {inhalt.city} · {ANTONIO_FOTO_HINWEIS}
         </p>
         <AntonioCopyrightFuss />
       </main>
-      <AntonioGastLeiste telefon={inhalt.phoneTel} />
+      {vorbestellen && !anfrage ? (
+        <div className="antonio-vor-leiste">
+          <span>{korb.length ? `${korb.reduce((n, z) => n + z.anzahl, 0)} gewählt · ${korbSumme.text}` : 'Noch keine Auswahl'}</span>
+          <button type="submit" form="antonio-tisch-form">Tisch reservieren</button>
+        </div>
+      ) : (
+        <AntonioGastLeiste telefon={inhalt.phoneTel} />
+      )}
     </div>
   )
 }

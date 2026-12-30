@@ -9,7 +9,7 @@ import {
   antonioTagIso,
   type AntonioSondertag,
 } from '../config/ristoranteAntonio'
-import { merkeAntonioKunde } from './antonioKunden'
+import { merkeAntonioGastTelefon, merkeAntonioKunde } from './antonioKunden'
 import { merkeAntonioProtokoll } from './antonioProtokoll'
 import {
   antonioBestellzeilenAusRoh,
@@ -146,6 +146,7 @@ export function saveAntonioAnfrage(
     zeit: sauber.erstellt,
   })
   merkeAntonioGastAnfrage(sauber.id)
+  merkeAntonioGastTelefon(sauber.telefon, sauber.erstellt)
   merkeAntonioProtokoll({
     art: 'anfrage',
     aktion: 'eingegangen',
