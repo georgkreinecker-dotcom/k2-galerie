@@ -1,16 +1,16 @@
 # Dialog-Stand
 
-**Was wir JETZT tun:** Ristorante Antonio – Entwurf so absichern, dass Duli und Toni nach einem späteren Deploy ohne Georgs Mac arbeiten können und die Kundenseite trotzdem zu bleibt. Noch nicht öffentlich. Kein Commit, kein Push.
+**Was wir JETZT tun:** Ristorante Antonio – Zwischenschritt ist auf GitHub (`9fe7d5dc`), Vercel Production ist aber fehlgeschlagen. Kundenseite bleibt Entwurf. Noch nicht öffentlich online.
 
-**Einordnung:** Gemeinsamer Admin-Stand steht. Als Nächstes: Kundenseite schließen, Alltag schützen, QR auf die öffentliche Admin-Adresse, Stand einmal bewusst hochbringen. Veröffentlichung der Kundenseite kommt erst danach.
+**Einordnung:** Gemeinsamer Admin-Stand und geschlossene Kundenseite sind committed und gepusht. Live ist weiter der letzte erfolgreiche Stand vom 11.10.26. Duli und Toni können online noch nicht arbeiten, bis Deploy Ready und Schlüssel da sind.
 
-**Nächster Schritt:** Georg prüft lokal: Kundenseite am Mac noch sichtbar, Admin speichert, Gastseite ohne Admin. Push und Deploy erst, wenn Georg das ausdrücklich sagt. Nach Deploy: `ANTONIO_STAND_SCHLUESSEL` in Vercel setzen, denselben Alltag-Schlüssel an Duli und Toni geben, Mac-Stand einmal mit „Stand hochbringen“ nach oben.
+**Nächster Schritt:** Im Vercel-Dashboard das rote Deployment zu Commit `9fe7d5dc` öffnen und die Build-Logs lesen. CLI ist nicht eingeloggt, Schlüssel `ANTONIO_STAND_SCHLUESSEL` ist online nicht gesetzt. Nach Ready: Schlüssel setzen, denselben Wert an Duli und Toni, dann im Admin einmal „Stand hochbringen“.
 
 **Daneben offen:** Exposé Tätigkeit / Gmunden. Töpferscheibe, Riemen-Entwurf. 100 Generationen Rundgang. Fehlende Speisekarten-Zeilen und Fotos Gastgarten, Gewölbe, Extrazimmer tragen Duli und Toni selbst nach, wenn sie die echte Karte und die Fotos haben. Facebook und Instagram erst, wenn die Seiten wirklich bestehen.
 
 **Was zuletzt gemacht:**
-- Kundenseite öffentlich zu: Gäste sehen „Noch nicht geöffnet“. Lokal und WLAN sowie Alltag mit `von=admin` bleiben offen.
-- Admin und `/api/antonio-stand` online mit Alltag-Schlüssel. Lokal ohne Extra-Schritt. Kein K2-Passwort.
-- QR: lokal weiter LAN. Online zeigen Duli/Toni-QR auf die öffentliche Admin-Adresse. Gast-QR macht die geschlossene Kundenseite nicht öffentlich.
-- Leerer Blob löscht den Mac-Stand nicht. Erstes Schreiben online nur mit „Stand hochbringen“.
-- Antonio-Tests 29/29 grün, qs:local grün. Browser lokal: Kundenseite sichtbar, Admin speichert, Galerie ohne Admin. Kein Commit, kein Push.
+- Commit `9fe7d5dc` auf `origin/main`: Admin online vorbereiten, Kundenseite öffentlich zu, gemeinsamer Stand über `/api/antonio-stand`. Tests 1006/1006, Build grün. Lokaler `stand.json` bleibt gitignored.
+- Push ja. Vercel Production zu diesem Commit: **fehlgeschlagen** (nicht Ready). Live `build-info.json` weiter `11.10.26 17:34`. Seit 26.10.26 sind alle Production-Deployments rot; letzter Erfolg 11.10.26.
+- `/api/antonio-stand` online noch 404, weil der neue Stand nicht deployed ist. Kundenseite mit „Noch nicht geöffnet“ ist online noch nicht da.
+- Admin-Schlüssel: Vercel CLI ausgeloggt, Wert nicht gesetzt und nicht erzeugt.
+- Stand nicht hochgebracht. Georgs lokaler Stand und Reservierung unberührt. K2 Galerie live weiter erreichbar.

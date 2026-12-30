@@ -425,6 +425,8 @@ Wenn nein: wir lassen es.
 
 **Session-Reflexion (30.12.26, Nachmittag):** Ristorante Antonio: Kundenseite bleibt öffentlich zu, Alltag online nur mit Alltag-Schlüssel, QR für Duli und Toni zeigt nach dem Online-Schritt auf die Admin-Adresse. Der Mac-Stand geht erst bewusst hoch, ein leerer Blob löscht ihn nicht.
 
+**Session-Reflexion (30.12.26, Abend):** Push auf main reicht nicht, wenn Vercel Production rot bleibt – ohne Deploy-Logs und ohne Schlüssel können Duli und Toni online noch nicht arbeiten.
+
 **Session-Reflexion (30.12.26):** Ristorante Antonio: Vor dem Online-Gang holen Duli und Toni die App selbst aufs Handy. Die Anleitung sagt ehrlich, was schon gemeinsam ist und was noch am Gerät bleibt.
 
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Die gedruckte Speisekarte liegt im Admin mit Nummer, Preis und Suche. Abgeschnittene Foto-Ränder nicht als Gasttext stehen lassen; fehlende Zeilen bleiben im Admin ergänzbar.
