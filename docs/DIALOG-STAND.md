@@ -11,4 +11,4 @@
 **Was zuletzt gemacht:**
 - Zum Mitnehmen: feste Leiste unten mit Auswahl, Summe und **Bestellung absenden**. Man muss nicht mehr durch die ganze Karte scrollen.
 - Fehlt der Name, springt die Seite zum Formular. Probe hat keine Bestellung gespeichert.
-- Tests grün, Build grün. Im Browser geprüft. Noch nicht auf GitHub, damit der Entwurf nicht auf Vercel geht.
+- Tests grün, Build grün. Im Browser geprüft. Commit: **5ffcbf33**. Noch nicht auf GitHub, damit der Entwurf nicht auf Vercel geht.
