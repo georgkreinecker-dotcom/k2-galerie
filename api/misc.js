@@ -1,12 +1,13 @@
 /**
  * Sitemap, Rückmeldungen, Marketing-Zuordnung: eine Function.
+ * Feste import()/require()-Pfade, damit Vercel die Handler-Dateien mitpackt.
  */
 const { dispatchK2Route } = require('./_lib/dispatch.js')
 
 const ROUTES = {
-  sitemap: './handlers/sitemap.js',
-  'user-wishes': './handlers/user-wishes.js',
-  'marketing-attribution': './handlers/marketing-attribution.js',
+  sitemap: () => import('./_lib/handlers/sitemap.js'),
+  'user-wishes': () => require('./_lib/handlers/user-wishes.js'),
+  'marketing-attribution': () => import('./_lib/handlers/marketing-attribution.js'),
 }
 
 module.exports = async function handler(req, res) {

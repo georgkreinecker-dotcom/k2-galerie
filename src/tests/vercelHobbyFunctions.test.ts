@@ -63,4 +63,15 @@ describe('Vercel Hobby: höchstens 12 Serverless Functions', () => {
       expect(src, name).not.toContain('import.meta')
     }
   })
+
+  it('Sammel-Einstiege laden Handler mit festem Pfad, sonst fehlen die Dateien auf Vercel', () => {
+    const gallery = readFileSync(join(API_DIR, 'gallery.js'), 'utf8')
+    expect(gallery).toContain("import('./_lib/handlers/gallery-data-get.js')")
+    expect(gallery).toContain("import('./_lib/handlers/write-gallery-data.js')")
+    const misc = readFileSync(join(API_DIR, 'misc.js'), 'utf8')
+    expect(misc).toContain("require('./_lib/handlers/user-wishes.js')")
+    const dispatch = readFileSync(join(API_DIR, '_lib', 'dispatch.js'), 'utf8')
+    expect(dispatch).not.toContain('pathToFileURL')
+    expect(dispatch).not.toContain('__dirname')
+  })
 })
