@@ -18,7 +18,7 @@
 
 **Lösung:** Sammel-Einstiege `gallery.js`, `misc.js`, `pilot.js`, `stripe.js`, `upload.js` und `dispatch.js` sind CommonJS ohne `import.meta`. Handler werden mit festem `import()`/`require()`-Pfad geladen, damit Vercel die Dateien mitpackt. Regression: `src/tests/vercelHobbyFunctions.test.ts`.
 
-**Status:** Erster Deploy 31.12.26 09:23 startete die Function, Handler-Dateien fehlten (`MODULE_NOT_FOUND`). Feste Pfade nachgezogen.
+**Status:** ✅ Live 31.12.26 09:52: `/api/gallery-data` HTTP 200, Schreiben Dry-Run HTTP 200.
 
 ---
 

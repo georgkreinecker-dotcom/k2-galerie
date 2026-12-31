@@ -1,13 +1,12 @@
 # Dialog-Stand
 
-**Was wir JETZT tun:** Live prüfen, dass `api/gallery-data` nicht mehr 500 ist. Kundeseite bleibt öffentlich zu.
+**Was wir JETZT tun:** Ristorante Antonio – Rechnung und Alltag. Kundeseite bleibt öffentlich zu.
 
-**Einordnung:** Die rote Diagnose kam von den Sammel-APIs. Zuerst CommonJS/`import.meta`, danach fehlende Handler-Dateien auf Vercel.
+**Einordnung:** Die rote Vercel-Diagnose ist live behoben. Stand 31.12.26 09:52. gallery-data und Schreiben antworten mit 200.
 
-**Nächster Schritt:** Nach dem neuen Deploy live `/api/gallery-data` und Schreiben prüfen. Georg öffnet die Seite neu und tippt „Jetzt prüfen“.
+**Nächster Schritt:** Georg trägt Kontoinhaber und IBAN unter Lokal ein und speichert.
 
-**Daneben offen:** Georg trägt Kontoinhaber und IBAN unter Lokal ein. Handy-App und Kundenseiten-Stand online.
+**Daneben offen:** Handy-App und Kundenseiten-Stand online. Mac und Handy teilen Reservierung und Bestellung noch nicht.
 
 **Was zuletzt gemacht:**
-- Handler werden mit festem Pfad geladen, damit Vercel sie mitpackt. Tests 1012/1012, Build grün.
-- Commit folgt mit Push.
+- Sammel-APIs wieder live: gallery-data HTTP 200, write-gallery-data Dry-Run HTTP 200. Commit 1dee52e1. Stand 31.12.26 09:52.
