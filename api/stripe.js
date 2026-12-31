@@ -2,7 +2,7 @@
  * Stripe, Lizenz und Kündigung: eine Function, öffentliche Pfade per Rewrite.
  * Webhook braucht den Roh-Body – der Handler liest den Stream selbst.
  */
-import { dispatchK2Route } from './_lib/dispatch.js'
+const { dispatchK2Route } = require('./_lib/dispatch.js')
 
 const ROUTES = {
   'create-checkout': './handlers/create-checkout.js',
@@ -13,6 +13,6 @@ const ROUTES = {
   'delete-tenant-data': './handlers/delete-tenant-data.js',
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   return dispatchK2Route(req, res, ROUTES)
 }

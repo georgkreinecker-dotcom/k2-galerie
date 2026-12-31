@@ -28,7 +28,7 @@ export default function AntonioAdminTor({ children }: { children: ReactNode }) {
     setPrueft(true)
     setFehler('')
     try {
-      const antwort = await fetch(ANTONIO_STAND_API, {
+      const antwort = await fetch(`${ANTONIO_STAND_API}?pruefen=1`, {
         cache: 'no-store',
         headers: { 'X-Antonio-Schluessel': wert },
       })

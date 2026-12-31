@@ -122,7 +122,7 @@ async function holeServerStand(): Promise<AntonioStandPaket | null> {
   return antonioStandPaketBrauchbar(roh) ? roh : null
 }
 
-export async function zieheAntonioStand(): Promise<AntonioStandErgebnis> {
+export async function zieheAntonioStand(optionen?: { serverGewinnt?: boolean }): Promise<AntonioStandErgebnis> {
   if (inTest()) return { ok: true, gezogen: false, gesendet: false, hinweis: '' }
   try {
     const server = await holeServerStand()
@@ -131,7 +131,7 @@ export async function zieheAntonioStand(): Promise<AntonioStandErgebnis> {
     }
     const serverZeit = server.updatedAt || ''
     const lokalZeit = lokaleZeit()
-    if (lokalZeit && serverZeit && serverZeit <= lokalZeit) {
+    if (!optionen?.serverGewinnt && lokalZeit && serverZeit && serverZeit <= lokalZeit) {
       return { ok: true, gezogen: false, gesendet: false, hinweis: '' }
     }
     const ok = await wendeAntonioStandPaketAn(server)

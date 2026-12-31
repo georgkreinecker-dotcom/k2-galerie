@@ -24,6 +24,16 @@ export function antonioStandPaketNorm(roh) {
   }
 }
 
+/** Kundenseite ohne Alltag-Schlüssel: Konto für die Benützungsgebühr bleibt draußen. */
+export function antonioStandPaketOhneKonto(paket) {
+  if (!paket || typeof paket !== 'object' || !paket.inhalt || typeof paket.inhalt !== 'object') return paket
+  const inhalt = { ...paket.inhalt }
+  delete inhalt.lizenzKontoinhaber
+  delete inhalt.lizenzIban
+  delete inhalt.lizenzBic
+  return { ...paket, inhalt }
+}
+
 /** Leere Speisekarte darf einen vorhandenen Stand nicht überschreiben. */
 export function antonioStandDarfSchreiben(neu, bisher) {
   if (!neu) return false
@@ -52,7 +62,7 @@ export function antonioStandKopfWert(headers, name) {
   return ''
 }
 
-/** Online: ohne gesetzten Schlüssel bleibt Lesen und Schreiben zu. */
+/** Online: Schreiben braucht den Alltag-Schlüssel. Lesen darf die Kundenseite ohne Schlüssel. */
 export function antonioStandSchutzOk(headers, env = process.env) {
   const erwartet = antonioStandSchluesselAusEnv(env)
   if (!erwartet) return false

@@ -15,6 +15,7 @@ const ENV_KEYS_FOR_MIDDLEWARE = [
   'PILOT_INVITE_SECRET',
   'RESEND_API_KEY',
   'RESEND_FROM',
+  'ANTONIO_STAND_SCHLUESSEL',
 ] as const
 
 function loadEnvFromFile(projectRoot: string): {
@@ -26,6 +27,7 @@ function loadEnvFromFile(projectRoot: string): {
   PILOT_INVITE_SECRET?: string
   RESEND_API_KEY?: string
   RESEND_FROM?: string
+  ANTONIO_STAND_SCHLUESSEL?: string
 } {
   const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development'
   let fromFiles: Record<string, string> = {}
@@ -286,6 +288,21 @@ const antonioStandMiddleware = () => {
             if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true })
             paket.updatedAt = new Date().toISOString()
             fs.writeFileSync(standFile, JSON.stringify(paket), 'utf8')
+            const env = loadEnvFromFile(path.resolve(__dirname))
+            const schluessel = String(env.ANTONIO_STAND_SCHLUESSEL || '').trim()
+            if (schluessel) {
+              void fetch('https://k2-galerie.vercel.app/api/antonio-stand', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-Antonio-Schluessel': schluessel,
+                  'X-Antonio-Hochbringen': '1',
+                },
+                body: JSON.stringify(paket),
+              }).catch(() => {
+                /* Lokal bleibt. Online kommt beim nächsten Speichern. */
+              })
+            }
             res.writeHead(200, { 'Content-Type': 'application/json' })
             res.end(JSON.stringify({ success: true, updatedAt: paket.updatedAt }))
           } catch (e: any) {

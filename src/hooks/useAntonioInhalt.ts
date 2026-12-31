@@ -32,7 +32,7 @@ export function useAntonioInhalt(): {
       })
     }
     const vomServer = () => {
-      void zieheAntonioStand().then(() => {
+      void zieheAntonioStand({ serverGewinnt: true }).then(() => {
         if (aktiv) laden()
       })
     }

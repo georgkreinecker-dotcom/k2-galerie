@@ -20,12 +20,15 @@
       (p === '/antonio' ||
         p === '/antonio/' ||
         p.indexOf('/projects/ristorante-antonio') === 0)
+    var q = location.search || ''
+    var vonAlltag = /(?:\?|&)von=(?:admin|alltag)(?:&|$)/.test(q)
     var antonioAdmin =
       antonio &&
       (p === '/projects/ristorante-antonio' ||
         p === '/projects/ristorante-antonio/' ||
         p === '/projects/ristorante-antonio/admin' ||
-        p === '/projects/ristorante-antonio/admin/')
+        p === '/projects/ristorante-antonio/admin/' ||
+        vonAlltag)
     var m = document.createElement('link')
     m.rel = 'manifest'
     m.href = familie

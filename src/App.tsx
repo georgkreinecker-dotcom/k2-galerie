@@ -781,8 +781,8 @@ function App() {
   useLayoutEffect(() => {
     const meta = getPageMeta(location.pathname)
     applyPageMeta(meta)
-    applyK2FamiliePwaBranding(location.pathname)
-  }, [location.pathname])
+    applyK2FamiliePwaBranding(location.pathname, location.search)
+  }, [location.pathname, location.search])
 
   // Beim Start: Gespeicherten Admin-Login wiederherstellen (Mobil: Kasse/Admin bleibt gültig)
   useEffect(() => {

@@ -1,16 +1,24 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ANTONIO, ANTONIO_ANGEBOTE_START, ANTONIO_BILDER, ANTONIO_FOTO_FOKUS, ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, ANTONIO_HANDY_SEITE, ANTONIO_KARTE, ANTONIO_MARKETING, ANTONIO_OEFFENTLICHE_BASIS, antonioAngeboteSichtbar, antonioDruckArt, antonioDruckPfad, antonioFotoHatBild, antonioGastPfad, antonioGastQrDarfZeigen, antonioGeorgAdminQrUrl, antonioGeorgMitnehmenAdminQrUrl, antonioGeorgMitnehmenZeigenQrUrl, antonioGeorgZeigenQrUrl, antonioGerichtZeile, antonioHandyQrBasis, antonioHeute, antonioKundenseiteDarfZeigen, antonioOeffentlicheAppBereit, antonioPaechterQrUrl, antonioStandBrauchtSchutz, antonioVonAlltag, isAntonioAdminPwaPath, isAntonioPwaPath } from '../config/ristoranteAntonio'
+import { ANTONIO, ANTONIO_ANGEBOTE_START, ANTONIO_BILDER, ANTONIO_FOTO_FOKUS, ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, ANTONIO_HANDY_SEITE, ANTONIO_KARTE, ANTONIO_MARKETING, ANTONIO_OEFFENTLICHE_BASIS, antonioAngeboteSichtbar, antonioDruckArt, antonioDruckPfad, antonioFotoHatBild, antonioGastPfad, antonioGastQrDarfZeigen, antonioGeorgAdminQrUrl, antonioGeorgMitnehmenAdminQrUrl, antonioGeorgMitnehmenZeigenQrUrl, antonioGeorgZeigenQrUrl, antonioGerichtZeile, antonioHandyQrBasis, antonioHeute, antonioKundenseiteDarfZeigen, antonioLizenzDruckPfad, antonioNutztAdminManifest, antonioOeffentlicheAppBereit, antonioPaechterQrUrl, antonioStandBrauchtSchutz, antonioVonAlltag, isAntonioAdminPwaPath, isAntonioPwaPath } from '../config/ristoranteAntonio'
 import {
   antonioStandDarfErstesSchreiben,
+  antonioStandPaketOhneKonto,
   antonioStandSchutzOk,
 } from '../../api/_lib/antonioStandShared.js'
 import { ANTONIO_KUNDEN_QR_TEXT } from '../utils/antonioQr'
 import { antonioKundenseiteTeilUrl } from '../utils/antonioTeilen'
 import { PROJECT_ROUTES } from '../config/navigation'
-import { ANTONIO_INHALT_KEY, antonioHandyZiele, antonioPaechterVonHandy, loadAntonioInhalt, saveAntonioInhalt, antonioStandardInhalt, ANTONIO_PAECHTER } from '../utils/antonioInhalt'
+import { ANTONIO_INHALT_KEY, antonioHandyZiele, antonioPaechterVonHandy, applyAntonioInhaltLokal, loadAntonioInhalt, saveAntonioInhalt, antonioStandardInhalt, ANTONIO_PAECHTER } from '../utils/antonioInhalt'
 import { antonioFotoPosition, deleteAntonioFoto, loadAntonioFotoBibliothek, saveAntonioFoto, saveAntonioFotoFokus } from '../utils/antonioFotos'
 import { baueAntonioStandPaket, wendeAntonioStandPaketAn } from '../utils/antonioStand'
 import { antonioSocialBeitraege, antonioSocialUrlSauber } from '../utils/antonioSocial'
+import {
+  ANTONIO_LIZENZ_AUSSTELLER_NAME,
+  antonioLizenzMonatRechnung,
+  antonioLizenzRechnungDatum,
+  antonioLizenzRechnungNr,
+  antonioSummeEuro,
+} from '../utils/antonioLizenz'
 import {
   ANTONIO_BESTELLUNG_KEY,
   antonioAbholKarte,
@@ -251,6 +259,10 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(antonioDruckArt('unbekannt')).toBe('einladung')
     expect(antonioDruckArt('protokoll')).toBe('protokoll')
     expect(antonioDruckArt('handbuch')).toBe('handbuch')
+    expect(antonioDruckArt('lizenz')).toBe('lizenz')
+    expect(antonioLizenzDruckPfad('2026-12')).toContain('art=lizenz')
+    expect(antonioLizenzDruckPfad('2026-12')).toContain('monat=2026-12')
+    expect(antonioLizenzDruckPfad('2026-12')).toContain('von=admin')
     expect(antonioDruckPfad('handbuch', 'admin')).toContain('art=handbuch')
     expect(antonioDruckPfad('kunden', 'admin')).toContain('art=kunden')
     expect(antonioDruckPfad('kunden', 'admin')).toContain('von=admin')
@@ -294,6 +306,9 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(isAntonioAdminPwaPath('/projects/ristorante-antonio/admin')).toBe(true)
     expect(isAntonioAdminPwaPath('/projects/ristorante-antonio')).toBe(true)
     expect(isAntonioAdminPwaPath('/antonio')).toBe(false)
+    expect(antonioNutztAdminManifest('/antonio', '?von=admin')).toBe(true)
+    expect(antonioNutztAdminManifest('/antonio', '')).toBe(false)
+    expect(antonioNutztAdminManifest('/projects/ristorante-antonio/admin', '')).toBe(true)
     expect(ANTONIO_HANDY_SEITE).toBe('/ristorante-antonio/handy.html')
     expect(antonioKundenseiteTeilUrl('http://192.168.0.31:5177')).toBe('http://192.168.0.31:5177/antonio')
     const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'manifest-ristorante-antonio.json'), 'utf8')) as {
@@ -310,12 +325,16 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(boot).toContain('manifest-ristorante-antonio.json')
     expect(boot).toContain('manifest-ristorante-antonio-admin.json')
     expect(boot).toContain('/antonio')
+    expect(boot).toContain('vonAlltag')
     const adminManifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'manifest-ristorante-antonio-admin.json'), 'utf8')) as {
+      id?: string
       start_url?: string
       short_name?: string
     }
+    expect(adminManifest.id).toBe('ristorante-antonio-admin-pwa')
     expect(adminManifest.start_url).toBe('/projects/ristorante-antonio/admin')
     expect(adminManifest.short_name).toBe('Antonio')
+    expect(adminManifest.id).not.toBe(manifest.id)
     expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'handy.html'))).toBe(true)
     expect(fs.existsSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioMarketingPage.tsx'))).toBe(false)
   })
@@ -1192,6 +1211,7 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(druck).toContain("art === 'kunden'")
     expect(druck).toContain("art === 'feedback'")
     expect(druck).toContain("art === 'protokoll'")
+    expect(druck).toContain("art === 'lizenz'")
     expect(druck).toContain("art === 'handbuch'")
     expect(druck).toContain('seitenfuss')
     expect(druck).toContain("art === 'speisekarte'")
@@ -1435,7 +1455,7 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(handy).not.toContain('href="https://k2-galerie.vercel.app')
   })
 
-  it('schützt Schreiben und Lesen online und lässt den ersten Handy-Stand nicht den leeren Blob füllen', () => {
+  it('schützt Schreiben online, lässt Lesen für die Kundenseite und den ersten Handy-Stand nicht den leeren Blob füllen', () => {
     expect(antonioStandBrauchtSchutz('localhost')).toBe(false)
     expect(antonioStandBrauchtSchutz('192.168.0.31')).toBe(false)
     expect(antonioStandBrauchtSchutz('k2-galerie.vercel.app')).toBe(true)
@@ -1449,11 +1469,141 @@ describe('Ristorante Antonio Entwurf', () => {
     const api = fs.readFileSync(path.join(process.cwd(), 'api', 'antonio-stand.js'), 'utf8')
     expect(api).toContain('antonioStandSchutzOk')
     expect(api).toContain('antonioStandDarfErstesSchreiben')
+    expect(api).toContain('cacheControlMaxAge: 60')
+    expect(api).toContain("cache: 'no-store'")
+    const getBlock = api.slice(api.indexOf("if (req.method === 'GET')"), api.indexOf("if (!antonioStandSchutzOk(req.headers))"))
+    expect(getBlock).toContain("req.method === 'GET'")
+    expect(getBlock).toContain('pruefen=1')
+    expect(api).toContain('pruefen=1')
+    expect(api).toContain('antonioStandPaketOhneKonto')
+    const ohneKonto = antonioStandPaketOhneKonto({
+      version: 1,
+      updatedAt: '2026-12-31T00:00:00.000Z',
+      inhalt: { name: 'Ristorante Antonio', karte: [{ titel: 'Pizza', gerichte: [] }], lizenzIban: 'AT00TEST', lizenzKontoinhaber: 'Georg', lizenzBic: 'TESTBIC' },
+      fotos: {},
+    })
+    expect(ohneKonto.inhalt.lizenzIban).toBeUndefined()
+    expect(ohneKonto.inhalt.lizenzKontoinhaber).toBeUndefined()
+    expect(ohneKonto.inhalt.name).toBe('Ristorante Antonio')
     const stand = fs.readFileSync(path.join(process.cwd(), 'src', 'utils', 'antonioStand.ts'), 'utf8')
     expect(stand).toContain('bringeAntonioStandHoch')
+    expect(stand).toContain('serverGewinnt')
     expect(stand).not.toContain('return await sendeAntonioStand()')
+    const inhaltHook = fs.readFileSync(path.join(process.cwd(), 'src', 'hooks', 'useAntonioInhalt.ts'), 'utf8')
+    expect(inhaltHook).toContain('serverGewinnt: true')
+    const vite = fs.readFileSync(path.join(process.cwd(), 'vite.config.ts'), 'utf8')
+    expect(vite).toContain('ANTONIO_STAND_SCHLUESSEL')
+    expect(vite).toContain('https://k2-galerie.vercel.app/api/antonio-stand')
     const adminTor = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'AntonioAdminTor.tsx'), 'utf8')
     expect(adminTor).toContain('Alltag-Schlüssel')
+    expect(adminTor).toContain('pruefen=1')
     expect(adminTor).not.toContain('k2-admin')
+    const schutz = fs.readFileSync(path.join(process.cwd(), 'src', 'utils', 'antonioAdminSchutz.ts'), 'utf8')
+    expect(schutz).toContain('localStorage.setItem(ANTONIO_ADMIN_SCHLUESSEL_KEY')
+  })
+
+  it('rechnet die Benützungsgebühr nur aus bestätigten Vorgängen und druckt die Rechnung', () => {
+    expect(antonioSummeEuro('80,00 €')).toBe(80)
+    const stand = antonioLizenzMonatRechnung(
+      '2026-12',
+      [
+        {
+          id: 'a1',
+          erstellt: '2026-12-02T10:00:00.000Z',
+          name: 'Wartet',
+          telefon: '0664 1',
+          tag: '2026-12-10',
+          uhrzeit: '18:00',
+          personen: '4',
+          notiz: '',
+          status: 'neu',
+          zeilen: [],
+          summe: '',
+        },
+        {
+          id: 'a2',
+          erstellt: '2026-12-02T10:00:00.000Z',
+          name: 'Ohne Essen',
+          telefon: '0664 2',
+          tag: '2026-12-11',
+          uhrzeit: '19:00',
+          personen: '4',
+          notiz: '',
+          status: 'bestaetigt',
+          zeilen: [],
+          summe: '',
+        },
+        {
+          id: 'a3',
+          erstellt: '2026-12-02T10:00:00.000Z',
+          name: 'Mit Essen',
+          telefon: '0664 3',
+          tag: '2026-12-12',
+          uhrzeit: '19:30',
+          personen: '2',
+          notiz: '',
+          status: 'bestaetigt',
+          zeilen: [{ nr: '110', name: 'Margherita', preis: '7,50 €', anzahl: 8 }],
+          summe: '60,00 €',
+        },
+      ],
+      [
+        {
+          id: 'b1',
+          erstellt: '2026-12-02T10:00:00.000Z',
+          name: 'Abholung',
+          telefon: '0664 4',
+          tag: '2026-12-13',
+          uhrzeit: '17:00',
+          notiz: '',
+          zeilen: [{ nr: '1', name: 'Pizza', preis: '10,00 €', anzahl: 8 }],
+          summe: '80,00 €',
+          status: 'bestaetigt',
+        },
+        {
+          id: 'b2',
+          erstellt: '2026-12-02T10:00:00.000Z',
+          name: 'Noch offen',
+          telefon: '0664 5',
+          tag: '2026-12-14',
+          uhrzeit: '17:30',
+          notiz: '',
+          zeilen: [{ nr: '1', name: 'Pizza', preis: '10,00 €', anzahl: 2 }],
+          summe: '20,00 €',
+          status: 'neu',
+        },
+      ],
+    )
+    expect(stand.zeilen).toHaveLength(3)
+    expect(stand.bestellSummeEuro).toBe(140)
+    expect(stand.bestellGebuehrEuro).toBe(7)
+    expect(stand.plaetze).toBe(4)
+    expect(stand.platzGebuehrEuro).toBe(4)
+    expect(stand.gesamtEuro).toBe(11)
+    expect(ANTONIO_LIZENZ_AUSSTELLER_NAME).toBe('Georg Kreinecker')
+    expect(antonioLizenzRechnungNr('2026-12')).toBe('RE-ANT-2026-12')
+    expect(antonioLizenzRechnungDatum('2026-12')).toBe('31.12.2026')
+    const admin = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioAdminPage.tsx'), 'utf8')
+    expect(admin).toContain('Benützungsgebühr')
+    expect(admin).toContain('antonioLizenzDruckPfad')
+    expect(admin).toContain('lizenzIban')
+    const druck = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioDruckPage.tsx'), 'utf8')
+    expect(druck).toContain('>Rechnung<')
+    expect(druck).toContain('Rechnungsempfänger')
+    expect(druck).toContain('ANTONIO_LIZENZ_AUSSTELLER_NAME')
+    expect(druck).toContain('Gesamtbetrag:')
+    expect(druck).toContain('Zahlung per Überweisung')
+    expect(druck).toContain("von === 'admin'")
+    expect(druck).toContain('Diese Rechnung ist nur im Alltag.')
+    expect(admin).toContain('Rechnung drucken / PDF')
+    saveAntonioInhalt({ ...antonioStandardInhalt(), lizenzIban: 'AT00LOKAL', lizenzKontoinhaber: 'Lokal' })
+    const ohneKontoInhalt = { ...antonioStandardInhalt(), tagline: 'Ohne Konto vom Server' }
+    delete (ohneKontoInhalt as { lizenzIban?: string }).lizenzIban
+    delete (ohneKontoInhalt as { lizenzKontoinhaber?: string }).lizenzKontoinhaber
+    delete (ohneKontoInhalt as { lizenzBic?: string }).lizenzBic
+    expect(applyAntonioInhaltLokal(ohneKontoInhalt)).toBe(true)
+    expect(loadAntonioInhalt().lizenzIban).toBe('AT00LOKAL')
+    expect(loadAntonioInhalt().lizenzKontoinhaber).toBe('Lokal')
+    expect(loadAntonioInhalt().tagline).toBe('Ohne Konto vom Server')
   })
 })

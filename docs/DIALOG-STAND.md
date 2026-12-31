@@ -1,12 +1,13 @@
 # Dialog-Stand
 
-**Was wir JETZT tun:** Session-Ende 30.12.26. API auf 7 Functions, Deploy Ready.
+**Was wir JETZT tun:** Vercel-Diagnose wieder grün machen. Live `api/gallery-data` darf nicht mehr 500 sein. Kundenseite bleibt öffentlich zu.
 
-**Einordnung:** Hobby max. 12. Jetzt 7 Einstiege, alte Pfade per Rewrite. Kundeseite zu.
+**Einordnung:** Die rote APf-Meldung kam von zwei Dingen: lokaler Stand neuer als Server, und seit dem Hobby-Zusammenlegen stürzten die Sammel-APIs ab. Ursache war CommonJS plus `import.meta` in `dispatch.js`. Rechnung und Konto bleiben daneben offen.
 
-**Nächster Schritt:** Morgen: `ANTONIO_STAND_SCHLUESSEL` auf Vercel setzen, falls Alltag online den Stand nicht holt. Mitnehmen-QR erst danach.
+**Nächster Schritt:** Nach Deploy live prüfen: `/api/gallery-data` und Schreiben. Georg öffnet die Seite neu und tippt „Jetzt prüfen“.
+
+**Daneben offen:** Georg trägt Kontoinhaber und IBAN unter Lokal ein. Handy-App und Kundenseiten-Stand online. Mac und Handy teilen Reservierung und Bestellung noch nicht. Facebook- und Instagram-Adressen erst eintragen, wenn die Seiten wirklich bestehen.
 
 **Was zuletzt gemacht:**
-- Commit `f941a18a` auf main, Push ja.
-- Live Stand `30.12.26 18:56`. `/antonio` zeigt „Noch nicht geöffnet“. `/api/antonio-stand` antwortet 401, nicht 404.
-- Tests 1009/1009, Build grün.
+- Sammel-APIs laden wieder: `gallery.js`, `misc.js`, `pilot.js`, `stripe.js`, `upload.js` und `dispatch.js` sind CommonJS ohne `import.meta`. BUG-046.
+- Tests 1011/1011 grün. Build grün. Live erst nach Push prüfen.

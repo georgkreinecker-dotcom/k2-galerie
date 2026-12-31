@@ -10,6 +10,18 @@
 
 ---
 
+## BUG-046 · Vercel-Diagnose immer rot: gallery-data HTTP 500 (gelöst 31.12.26)
+
+**Symptom:** Georg sah in der APf immer die rote Meldung „Nicht aktuell: Push fehlt“ und die Vercel-Diagnose: `api/gallery-data` HTTP 500, `write-gallery-data (POST)` nicht erreichbar bzw. 500. `build-info` und `gallery-data.json` waren grün.
+
+**Ursache:** Nach dem Zusammenlegen auf 7 Hobby-Functions lud Vercel `api/gallery.js` und `api/_lib/dispatch.js` als CommonJS. `dispatch.js` nutzte `import.meta.url`. Log: `Cannot use 'import.meta' outside a module`. Die Function stürzte vor dem Handler ab. `visit-and-build.js` (CommonJS) und `antonio-stand.js` (gebündelt) liefen weiter.
+
+**Lösung:** Sammel-Einstiege `gallery.js`, `misc.js`, `pilot.js`, `stripe.js`, `upload.js` und `dispatch.js` sind CommonJS ohne `import.meta`. Handler bleiben per dynamischem `import()` ladbar. Regression: `src/tests/vercelHobbyFunctions.test.ts`.
+
+**Status:** Fix im Code. Live erst nach Deploy prüfen (`/api/gallery-data` darf nicht mehr 500 sein).
+
+---
+
 ## BUG-045 · Lizenznehmer-Stammdaten/Sparte fielen nach Galerie-Rückkehr zurück (gelöst 07.05.26)
 
 **Symptom:** Ein Lizenznehmer änderte Stammdaten und wählte z. B. **Handwerk**, aber nach **Galerie ansehen → Galerie bearbeiten** standen Stammdaten bzw. Sparte wieder auf Start-/Kunst-Werten. Eine leere Lizenznehmer-Galerie zeigte außerdem keine Muster-Erstgalerie.

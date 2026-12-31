@@ -1,7 +1,7 @@
 /**
  * Testpilot-Einladung und Katalog: eine Function.
  */
-import { dispatchK2Route } from './_lib/dispatch.js'
+const { dispatchK2Route } = require('./_lib/dispatch.js')
 
 const ROUTES = {
   'send-pilot-invite': './handlers/send-pilot-invite.js',
@@ -12,6 +12,6 @@ const ROUTES = {
   'send-testuser-anmeldung': './handlers/send-testuser-anmeldung.js',
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   return dispatchK2Route(req, res, ROUTES)
 }

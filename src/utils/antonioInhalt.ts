@@ -66,6 +66,9 @@ export type AntonioInhalt = {
   phoneTel: string
   facebook: string
   instagram: string
+  lizenzKontoinhaber: string
+  lizenzIban: string
+  lizenzBic: string
   ruhetag: number
   slots: AntonioSlot[]
   urlaube: AntonioSondertag[]
@@ -89,6 +92,9 @@ export function antonioStandardInhalt(): AntonioInhalt {
     phoneTel: ANTONIO.phoneTel,
     facebook: '',
     instagram: '',
+    lizenzKontoinhaber: '',
+    lizenzIban: '',
+    lizenzBic: '',
     ruhetag: ANTONIO.ruhetag,
     slots: ANTONIO.slots.map((s) => ({ von: s.von, bis: s.bis, name: s.name })),
     urlaube: [],
@@ -192,6 +198,9 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
     phoneTel: text(d.phoneTel, standard.phoneTel) || standard.phoneTel,
     facebook: text(d.facebook, ''),
     instagram: text(d.instagram, ''),
+    lizenzKontoinhaber: text(d.lizenzKontoinhaber, ''),
+    lizenzIban: text(d.lizenzIban, ''),
+    lizenzBic: text(d.lizenzBic, ''),
     ruhetag,
     slots,
     urlaube,
@@ -248,10 +257,22 @@ function schreibeAntonioInhaltLokal(inhalt: AntonioInhalt): void {
   window.dispatchEvent(new Event(ANTONIO_INHALT_EVENT))
 }
 
+function behalteKontoWennFehlt(next: AntonioInhalt, roh: unknown, bisher: AntonioInhalt): AntonioInhalt {
+  if (!roh || typeof roh !== 'object') return next
+  const d = roh as Partial<AntonioInhalt>
+  return {
+    ...next,
+    lizenzKontoinhaber: 'lizenzKontoinhaber' in d ? next.lizenzKontoinhaber : bisher.lizenzKontoinhaber,
+    lizenzIban: 'lizenzIban' in d ? next.lizenzIban : bisher.lizenzIban,
+    lizenzBic: 'lizenzBic' in d ? next.lizenzBic : bisher.lizenzBic,
+  }
+}
+
 /** Vom gemeinsamen Stand übernehmen. Schreibt nur einen brauchbaren Inhalt, nie leer. */
 export function applyAntonioInhaltLokal(roh: unknown): boolean {
   if (!antonioInhaltBrauchbar(roh)) return false
-  schreibeAntonioInhaltLokal(mergeInhalt(roh))
+  const bisher = loadAntonioInhalt()
+  schreibeAntonioInhaltLokal(behalteKontoWennFehlt(mergeInhalt(roh), roh, bisher))
   return true
 }
 

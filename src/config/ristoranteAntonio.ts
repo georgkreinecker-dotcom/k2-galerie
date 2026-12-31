@@ -30,6 +30,12 @@ export function isAntonioAdminPwaPath(pathname: string): boolean {
   return p === RISTORANTE_ANTONIO_ROUTE || p === RISTORANTE_ANTONIO_ADMIN
 }
 
+/** Home-Bildschirm vom Alltag oder vom Zeigen mit von=admin: Admin-Manifest, nicht die Gast-App. */
+export function antonioNutztAdminManifest(pathname: string, search = ''): boolean {
+  if (isAntonioAdminPwaPath(pathname)) return true
+  return isAntonioPwaPath(pathname) && antonioVonAlltag(search)
+}
+
 /** Statische Seite zum Aufs-Handy-Legen. Relativ, gleiche Origin. */
 export const ANTONIO_HANDY_SEITE = '/ristorante-antonio/handy.html' as const
 
@@ -231,8 +237,9 @@ export type AntonioDruckArt =
   | 'feedback'
   | 'protokoll'
   | 'handbuch'
+  | 'lizenz'
 
-export const ANTONIO_DRUCK_LISTEN: AntonioDruckArt[] = ['reservierungen', 'bestellungen', 'kunden', 'feedback', 'protokoll']
+export const ANTONIO_DRUCK_LISTEN: AntonioDruckArt[] = ['reservierungen', 'bestellungen', 'kunden', 'feedback', 'protokoll', 'lizenz']
 
 export const ANTONIO_DRUCK_KARTEN: { art: AntonioDruckArt; titel: string }[] = [
   { art: 'speisekarte', titel: 'Speisekarte' },
@@ -333,7 +340,8 @@ export function antonioDruckArt(raw: string | null): AntonioDruckArt {
     raw === 'kunden' ||
     raw === 'feedback' ||
     raw === 'protokoll' ||
-    raw === 'handbuch'
+    raw === 'handbuch' ||
+    raw === 'lizenz'
   ) {
     return raw
   }
@@ -347,6 +355,11 @@ export function antonioDruckIstListe(art: AntonioDruckArt): boolean {
 /** Ein Druckweg: dieselbe Druckseite, Art in der Adresse. */
 export function antonioDruckPfad(art: AntonioDruckArt, von?: 'admin' | 'gast'): string {
   return von ? `${RISTORANTE_ANTONIO_DRUCK}?art=${art}&von=${von}` : `${RISTORANTE_ANTONIO_DRUCK}?art=${art}`
+}
+
+/** Monatsrechnung der Benützungsgebühr. Dieselbe Druckseite, Monat in der Adresse. */
+export function antonioLizenzDruckPfad(monat: string): string {
+  return `${antonioDruckPfad('lizenz', 'admin')}&monat=${encodeURIComponent(monat)}`
 }
 
 export type AntonioGericht = {

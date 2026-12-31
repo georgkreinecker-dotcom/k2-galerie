@@ -22,6 +22,7 @@ import {
   antonioPaechterQrUrl,
   antonioDatumKurz,
   antonioDruckPfad,
+  antonioLizenzDruckPfad,
   antonioHeute,
   antonioNeuesAngebotId,
   antonioTagIso,
@@ -123,6 +124,12 @@ import {
   antonioKundenStatistik,
   antonioSpeisenStatistik,
 } from '../utils/antonioUeberblick'
+import {
+  antonioLizenzBetragText,
+  antonioLizenzMonatIso,
+  antonioLizenzMonatRechnung,
+  antonioLizenzMonatTitel,
+} from '../utils/antonioLizenz'
 
 const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
 
@@ -195,6 +202,7 @@ export default function RistoranteAntonioAdminPage() {
   const [kunden, setKunden] = useState<AntonioKunde[]>(() => loadAntonioKunden())
   const [feedbacks, setFeedbacks] = useState<AntonioFeedback[]>(() => loadAntonioFeedback())
   const [kundenSuche, setKundenSuche] = useState('')
+  const [lizenzMonat, setLizenzMonat] = useState(() => antonioLizenzMonatIso())
   const [feedbackSuche, setFeedbackSuche] = useState('')
   const [feedbackStand, setFeedbackStand] = useState<'alle' | AntonioFeedbackStatus>('alle')
   const [offenerKunde, setOffenerKunde] = useState('')
@@ -504,7 +512,7 @@ export default function RistoranteAntonioAdminPage() {
   const heuteStand = useMemo(() => antonioHeute(new Date(), inhalt), [inhalt])
   const begruessung = useMemo(
     () => antonioAlltagBegruessung({
-      name: antonioAdminIstMac() ? 'Georg' : adminWer,
+      name: adminWer,
       ruhetag: heuteStand.ruhetag,
       wartend: wartend.length,
     }),
@@ -517,6 +525,10 @@ export default function RistoranteAntonioAdminPage() {
   const kalenderListe = useMemo(() => antonioAnfragenAmTag(anfragen, kalenderTag), [anfragen, kalenderTag])
   const kundenZahlen = useMemo(() => antonioKundenStatistik(kunden), [kunden])
   const speisenZahlen = useMemo(() => antonioSpeisenStatistik(anfragen, bestellungen), [anfragen, bestellungen])
+  const lizenzStand = useMemo(
+    () => antonioLizenzMonatRechnung(lizenzMonat, anfragen, bestellungen),
+    [lizenzMonat, anfragen, bestellungen],
+  )
   const feedbackZahlen = useMemo(() => antonioFeedbackKurz(feedbacks), [feedbacks])
   const sucheKlein = suche.trim().toLowerCase()
   function gerichtPasst(g: { nr: string; name: string; note: string; preis: string; menge: string }): boolean {
@@ -947,6 +959,11 @@ export default function RistoranteAntonioAdminPage() {
           <label>Facebook<input value={inhalt.facebook} placeholder="https://…" onChange={(e) => setInhalt({ ...inhalt, facebook: e.target.value })} /></label>
           <label>Instagram<input value={inhalt.instagram} placeholder="https://…" onChange={(e) => setInhalt({ ...inhalt, instagram: e.target.value })} /></label>
           <p className="antonio-admin-hinweis">Nur eintragen, wenn die Seite wirklich besteht. Leer lassen, dann sieht der Gast keinen Link.</p>
+          <p style={{ margin: '0.9rem 0 0.2rem', fontWeight: 700 }}>Konto für die Benützungsgebühr</p>
+          <p className="antonio-admin-hinweis">Dieses Konto steht auf der Monatsrechnung von Georg Kreinecker. Der Gast sieht es nicht.</p>
+          <label>Kontoinhaber<input value={inhalt.lizenzKontoinhaber} onChange={(e) => setInhalt({ ...inhalt, lizenzKontoinhaber: e.target.value })} /></label>
+          <label>IBAN<input value={inhalt.lizenzIban} placeholder="AT00 0000 0000 0000 0000" onChange={(e) => setInhalt({ ...inhalt, lizenzIban: e.target.value })} /></label>
+          <label>BIC<input value={inhalt.lizenzBic} placeholder="optional" onChange={(e) => setInhalt({ ...inhalt, lizenzBic: e.target.value })} /></label>
           <p style={{ margin: '0.9rem 0 0.2rem', fontWeight: 700 }}>Pächter</p>
           {inhalt.team.map((person, i) => (
             <div className="antonio-team" key={person.id}>
@@ -1123,6 +1140,22 @@ export default function RistoranteAntonioAdminPage() {
           {feedbackZahlen.schwachstelle ? (
             <p className="antonio-admin-hinweis">Beim Feedback am schwächsten: {feedbackZahlen.schwachstelle}.</p>
           ) : null}
+        </section>
+        <section className="antonio-admin-karte">
+          <h2>Benützungsgebühr</h2>
+          <p className="antonio-admin-hinweis">Nur bestätigte Vorgänge. 5 % auf Bestellung, 1 € pro Platz wenn keine Bestellung. Die Rechnung ist für die Buchhaltung.</p>
+          <label>Monat<input type="month" value={lizenzMonat} onChange={(e) => setLizenzMonat(e.target.value || antonioLizenzMonatIso())} /></label>
+          <div className="antonio-zahlen">
+            <div><strong>{antonioLizenzBetragText(lizenzStand.bestellGebuehrEuro)}</strong><span>5 % aus {antonioLizenzBetragText(lizenzStand.bestellSummeEuro)}</span></div>
+            <div><strong>{antonioLizenzBetragText(lizenzStand.platzGebuehrEuro)}</strong><span>{lizenzStand.plaetze} {lizenzStand.plaetze === 1 ? 'Platz' : 'Plätze'} ohne Bestellung</span></div>
+            <div><strong>{antonioLizenzBetragText(lizenzStand.gesamtEuro)}</strong><span>{antonioLizenzMonatTitel(lizenzMonat)}</span></div>
+          </div>
+          {!inhalt.lizenzIban.trim() ? (
+            <p className="antonio-admin-hinweis">Konto noch leer. Unter Lokal eintragen, dann steht es auf der Rechnung.</p>
+          ) : null}
+          <p className="antonio-druck-zeile">
+            <Link to={antonioLizenzDruckPfad(lizenzMonat)}>Rechnung drucken / PDF</Link>
+          </p>
         </section>
         <section className="antonio-admin-karte">
           <h2>Abholbestellungen</h2>

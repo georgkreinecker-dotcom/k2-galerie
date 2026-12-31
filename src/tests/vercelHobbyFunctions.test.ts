@@ -51,4 +51,16 @@ describe('Vercel Hobby: höchstens 12 Serverless Functions', () => {
     expect(src).toContain('antonioStandSchutzOk')
     expect(src).toContain('./_lib/antonioStandShared.js')
   })
+
+  it('Sammel-Einstiege bleiben CommonJS ohne import.meta, sonst stürzt Vercel ab', () => {
+    const dispatch = readFileSync(join(API_DIR, '_lib', 'dispatch.js'), 'utf8')
+    expect(dispatch).toContain('module.exports')
+    expect(dispatch).not.toContain('import.meta')
+    for (const name of ['gallery.js', 'misc.js', 'pilot.js', 'stripe.js', 'upload.js']) {
+      const src = readFileSync(join(API_DIR, name), 'utf8')
+      expect(src, name).toContain("require('./_lib/dispatch.js')")
+      expect(src, name).toContain('module.exports')
+      expect(src, name).not.toContain('import.meta')
+    }
+  })
 })

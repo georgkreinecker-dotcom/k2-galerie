@@ -7,7 +7,7 @@
  * - Familie: `k2-familie-pwa` → `manifest-k2-familie.json` (start_url /familie)
  * - APf: `k2-apf-pwa` → `manifest-apf.json` (start_url /dev-view)
  * - Ristorante Antonio Gast: `ristorante-antonio-pwa` → `manifest-ristorante-antonio.json` (start_url /antonio)
- * - Ristorante Antonio Alltag: dieselbe App, `manifest-ristorante-antonio-admin.json` (start_url Admin)
+ * - Ristorante Antonio Alltag: `ristorante-antonio-admin-pwa` → `manifest-ristorante-antonio-admin.json` (start_url Admin)
  *
  * Familie: `start_url` = volle Vercel-URL auf `/familie` (iOS zuverlässiger).
  * APf: volle URL auf `/dev-view`. Install nur von diesen Pfaden (boot-manifest.js + hier).
@@ -15,7 +15,7 @@
  */
 
 import { isApfPwaPath } from './apfPwaBranding'
-import { isAntonioAdminPwaPath, isAntonioPwaPath } from '../config/ristoranteAntonio'
+import { antonioNutztAdminManifest, isAntonioPwaPath } from '../config/ristoranteAntonio'
 
 /** Kurz-URL für K2 Familie (Manifest start_url, Nav „Meine Familie“). */
 export const K2_FAMILIE_APP_SHORT_PATH = '/familie'
@@ -46,9 +46,10 @@ function resolvePwaBrand(pathname: string): PwaBrand {
   return 'galerie'
 }
 
-export function applyK2FamiliePwaBranding(pathname: string): void {
+export function applyK2FamiliePwaBranding(pathname: string, search = ''): void {
   if (typeof document === 'undefined') return
   const brand = resolvePwaBrand(pathname)
+  const query = search || (typeof window !== 'undefined' ? window.location.search : '')
 
   const manifestHref =
     brand === 'familie'
@@ -56,7 +57,7 @@ export function applyK2FamiliePwaBranding(pathname: string): void {
       : brand === 'apf'
         ? '/manifest-apf.json'
         : brand === 'antonio'
-          ? (isAntonioAdminPwaPath(pathname)
+          ? (antonioNutztAdminManifest(pathname, query)
             ? '/manifest-ristorante-antonio-admin.json'
             : '/manifest-ristorante-antonio.json')
           : '/manifest.json'

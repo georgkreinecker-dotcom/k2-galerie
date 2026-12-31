@@ -37,6 +37,17 @@ import {
   loadAntonioFeedback,
 } from '../utils/antonioFeedback'
 import { antonioProtokollZeile, loadAntonioProtokoll } from '../utils/antonioProtokoll'
+import {
+  ANTONIO_LIZENZ_AUSSTELLER_EMAIL,
+  ANTONIO_LIZENZ_AUSSTELLER_FIRMA,
+  ANTONIO_LIZENZ_AUSSTELLER_NAME,
+  antonioLizenzBetragText,
+  antonioLizenzMonatGueltig,
+  antonioLizenzMonatRechnung,
+  antonioLizenzMonatTitel,
+  antonioLizenzRechnungDatum,
+  antonioLizenzRechnungNr,
+} from '../utils/antonioLizenz'
 import { antonioHandbuchHtml, loadAntonioHandbuch, type AntonioHandbuchKapitel } from '../utils/antonioHandbuch'
 import { antonioKundenQrBild } from '../utils/antonioQr'
 import AntonioKundenQr from '../components/AntonioKundenQr'
@@ -99,7 +110,9 @@ export default function RistoranteAntonioDruckPage() {
                       ? 'Protokoll'
                       : art === 'handbuch'
                         ? 'Bedienerhandbuch'
-                        : 'Einladungskarte'
+                        : art === 'lizenz'
+                          ? 'Rechnung'
+                          : 'Einladungskarte'
   const von = params.get('von')
   const zurueck = art === 'handbuch' || antonioDruckIstListe(art) || von === 'admin'
     ? { to: RISTORANTE_ANTONIO_ADMIN, text: 'Zurück zu Admin' }
@@ -112,6 +125,8 @@ export default function RistoranteAntonioDruckPage() {
   const feedbacks = loadAntonioFeedback()
   const protokoll = loadAntonioProtokoll()
   const feedbackStand = antonioFeedbackAnalyse(feedbacks)
+  const lizenzMonat = antonioLizenzMonatGueltig(params.get('monat'))
+  const lizenzStand = antonioLizenzMonatRechnung(lizenzMonat, anfragen, bestellungen)
 
   return (
     <div className="antonio-druck">
@@ -169,6 +184,13 @@ export default function RistoranteAntonioDruckPage() {
         .antonio-liste { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92rem; }
         .antonio-liste th, .antonio-liste td { border-bottom: 1px solid #e4d3c2; text-align: left; padding: 0.4rem 0.35rem; vertical-align: top; }
         .antonio-liste th { color: #5c5650; font-size: 0.78rem; }
+        .antonio-rechnung-kopf { display: flex; justify-content: space-between; gap: 1.2rem; margin: 0.9rem 0 1rem; }
+        .antonio-rechnung-kopf p { margin: 0.12rem 0; }
+        .antonio-rechnung-meta { margin: 0.4rem 0 0.8rem; }
+        .antonio-rechnung-summe { margin-top: 0.8rem; font-size: 1.15rem; }
+        @media (max-width: 720px) {
+          .antonio-rechnung-kopf { flex-direction: column; }
+        }
         .antonio-druck-karte { border: 1px solid #e4d3c2; border-radius: 10px; padding: 0.65rem 0.75rem; margin-top: 0.55rem; }
         .antonio-druck-karte p { margin: 0.15rem 0; }
         .antonio-handbuch h1 { font-size: 1.55rem; margin: 0 0 0.35rem; }
@@ -420,6 +442,94 @@ export default function RistoranteAntonioDruckPage() {
             </>
           ) : null}
         </>
+      )}
+
+      {art === 'lizenz' && von !== 'admin' && (
+        <div className="antonio-blatt">
+          <div className="innen">
+            <h1>Rechnung</h1>
+            <p>Diese Rechnung ist nur im Alltag.</p>
+          </div>
+        </div>
+      )}
+
+      {art === 'lizenz' && von === 'admin' && (
+        <div className="antonio-blatt">
+          <div className="innen">
+            <h1>Rechnung</h1>
+            <div className="antonio-rechnung-kopf">
+              <div>
+                <p><strong>Aussteller</strong></p>
+                <p>{ANTONIO_LIZENZ_AUSSTELLER_NAME}</p>
+                <p>{ANTONIO_LIZENZ_AUSSTELLER_FIRMA}</p>
+                <p>{ANTONIO_LIZENZ_AUSSTELLER_EMAIL}</p>
+              </div>
+              <div>
+                <p><strong>Rechnungsempfänger</strong></p>
+                <p>{inhalt.name}</p>
+                <p>{inhalt.address}</p>
+                <p>{inhalt.city}</p>
+              </div>
+            </div>
+            <p className="antonio-rechnung-meta"><strong>Rechnungsnr.:</strong> {antonioLizenzRechnungNr(lizenzMonat)} · <strong>Datum:</strong> {antonioLizenzRechnungDatum(lizenzMonat)}</p>
+            <p>Leistung: Benützung der App Ristorante Antonio im {antonioLizenzMonatTitel(lizenzMonat)}. Nur bestätigte Vorgänge.</p>
+            <table className="antonio-liste">
+              <thead>
+                <tr><th>Pos</th><th>Bezeichnung</th><th>Menge</th><th>Betrag</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>5 % auf bestätigte Bestellungen ({antonioLizenzBetragText(lizenzStand.bestellSummeEuro)})</td>
+                  <td>1</td>
+                  <td>{antonioLizenzBetragText(lizenzStand.bestellGebuehrEuro)}</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>1 € pro Reservierungsplatz ohne Bestellung</td>
+                  <td>{lizenzStand.plaetze}</td>
+                  <td>{antonioLizenzBetragText(lizenzStand.platzGebuehrEuro)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="antonio-rechnung-summe"><strong>Gesamtbetrag: {antonioLizenzBetragText(lizenzStand.gesamtEuro)}</strong></p>
+            <p>Zahlbar innerhalb von 14 Tagen nach Rechnungsdatum ohne Abzug.</p>
+            <p><strong>Zahlung per Überweisung</strong></p>
+            {inhalt.lizenzIban.trim() ? (
+              <>
+                <p>{inhalt.lizenzKontoinhaber.trim() || ANTONIO_LIZENZ_AUSSTELLER_NAME}</p>
+                <p>IBAN {inhalt.lizenzIban.trim()}</p>
+                {inhalt.lizenzBic.trim() ? <p>BIC {inhalt.lizenzBic.trim()}</p> : null}
+                <p>Verwendungszweck: {antonioLizenzRechnungNr(lizenzMonat)}</p>
+              </>
+            ) : (
+              <p>Konto fehlt noch. Im Alltag unter Lokal eintragen.</p>
+            )}
+            {lizenzStand.zeilen.length === 0 ? (
+              <p>In diesem Monat noch kein bestätigter Vorgang.</p>
+            ) : (
+              <>
+                <p><strong>Leistungsnachweis</strong></p>
+                <table className="antonio-liste">
+                  <thead>
+                    <tr><th>Tag</th><th>Gast</th><th>Vorgang</th><th>Gebühr</th></tr>
+                  </thead>
+                  <tbody>
+                    {lizenzStand.zeilen.map((zeile) => (
+                      <tr key={zeile.id}>
+                        <td>{zeile.tag}</td>
+                        <td>{zeile.name}</td>
+                        <td>{zeile.text}</td>
+                        <td>{antonioLizenzBetragText(zeile.gebuehrEuro)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+            <p>{ANTONIO_LIZENZ_AUSSTELLER_NAME} · {ANTONIO_LIZENZ_AUSSTELLER_FIRMA}</p>
+          </div>
+        </div>
       )}
 
       {art === 'protokoll' && (

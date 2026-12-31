@@ -1,7 +1,7 @@
 /**
  * Galerie- und Kassa-Daten: eine Function, öffentliche Pfade per Rewrite.
  */
-import { dispatchK2Route } from './_lib/dispatch.js'
+const { dispatchK2Route } = require('./_lib/dispatch.js')
 
 const ROUTES = {
   'gallery-data': './handlers/gallery-data-get.js',
@@ -13,6 +13,6 @@ const ROUTES = {
   'write-kassa-data': './handlers/write-kassa-data.js',
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   return dispatchK2Route(req, res, ROUTES)
 }

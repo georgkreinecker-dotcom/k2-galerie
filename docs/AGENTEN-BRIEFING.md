@@ -1,4 +1,4 @@
-# Anke – Briefing – 30.12.26
+# Anke – Briefing – 31.12.26
 
 > Ankes Briefing für Session-Start. Generiert von `npm run briefing`. Stand, Offen, Proaktiv.
 
@@ -37,7 +37,7 @@
 
 ## Proaktiv (Vorschläge)
 
-- Beim Wiedereinstieg: DIALOG-STAND lesen, dann einen klaren nächsten Schritt wählen.
+- **Uncommitted:** Es gibt noch nicht committete Änderungen – vor Session-Ende: Commit + Push?
 
 ---
 

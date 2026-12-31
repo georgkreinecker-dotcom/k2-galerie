@@ -123,6 +123,10 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (31.12.26):** Wiederkehrende Vercel-Diagnose: zuerst Live-Logs, dann die API an der Quelle reparieren. Nach Hobby-Zusammenlegen müssen Sammel-Einstiege ohne ES-Modul-Meta laufen.
+
+**Session-Reflexion (31.12.26):** Antonio-Benützungsgebühr: nur bestätigte Vorgänge, richtige Rechnung auf Georg Kreinecker, Überweisung auf sein Konto. IBAN nicht erfinden und nicht auf die Kundenseite legen.
+
 **Session-Reflexion (30.12.26, Schluss):** Hobby-Deploy braucht höchstens 12 Functions – zusammenlegen, alte Pfade per Rewrite, dann selbst live prüfen. Georg will Feierabend, keine langen Berichte.
 
 **Session-Reflexion (30.12.26):** Am Mac hat Georg die übergeordnete Kompetenz. Bestätigen und Löschen dürfen dort nicht an Duli oder Toni hängen. Im Protokoll steht Georg.
@@ -412,6 +416,10 @@ Wenn nein: wir lassen es.
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Reservierung las den leeren Tag, obwohl Safari das heutige Datum zeigte. Tag startet jetzt mit heute, Abschicken liest den sichtbaren Formularwert.
 
 **Session-Reflexion (29.12.26):** Ristorante Antonio: WhatsApp mit fertigem Text für Reservierung, Bestellung und Bestätigung. Am Mac bleibt der Klick auf diesem Rechner, der Text wird kopiert.
+
+**Session-Reflexion (30.12.26):** Ristorante Antonio: Stammgast erst ab dem zweiten Besuch, Nummer nur von diesem Gerät. Dankeschön geht nur, wenn der Wirt tippt. Probe nach der Prüfung wieder entfernt.
+
+**Session-Reflexion (31.12.26):** Ristorante Antonio: Wenn das Handy Duli oder Toni erkennt, begrüßt der Alltag die Person kurz. Ohne erkanntes Handy keine erfundene Begrüßung. Probe danach wieder entfernt.
 
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Sichtbare Texte sagen Reservieren statt Anfragen – Gast, Tisch, Tischkarte, Admin und Marketing.
 

@@ -14,19 +14,31 @@ export const ANTONIO_ADMIN_SCHLUESSEL_KEY = 'ristorante-antonio-admin-schluessel
 
 export function loadAntonioAdminSchluessel(): string {
   try {
-    return sessionStorage.getItem(ANTONIO_ADMIN_SCHLUESSEL_KEY) || ''
+    const sitzung = sessionStorage.getItem(ANTONIO_ADMIN_SCHLUESSEL_KEY) || ''
+    if (sitzung) return sitzung
+  } catch {
+    /* Sitzung fehlt. */
+  }
+  try {
+    return localStorage.getItem(ANTONIO_ADMIN_SCHLUESSEL_KEY) || ''
   } catch {
     return ''
   }
 }
 
 export function saveAntonioAdminSchluessel(wert: string): void {
+  const sauber = String(wert || '').trim()
   try {
-    const sauber = String(wert || '').trim()
     if (sauber) sessionStorage.setItem(ANTONIO_ADMIN_SCHLUESSEL_KEY, sauber)
     else sessionStorage.removeItem(ANTONIO_ADMIN_SCHLUESSEL_KEY)
   } catch {
-    /* Ohne Sitzung bleibt der Schlüssel nur in der Eingabe. */
+    /* Ohne Sitzung bleibt der Schlüssel im Gerät. */
+  }
+  try {
+    if (sauber) localStorage.setItem(ANTONIO_ADMIN_SCHLUESSEL_KEY, sauber)
+    else localStorage.removeItem(ANTONIO_ADMIN_SCHLUESSEL_KEY)
+  } catch {
+    /* Ohne Speicher bleibt der Schlüssel nur in der Eingabe. */
   }
 }
 
