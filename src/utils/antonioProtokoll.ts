@@ -169,8 +169,8 @@ export function antonioTagesgruss(stunde: number): string {
 }
 
 /**
- * Begrüßung im Alltag, nur wenn das Handy schon Duli oder Toni erkannt hat.
- * Name kommt von außen aus loadAntonioAdminWer. Keine zweite Identitätslogik.
+ * Kurze Begrüßung im Alltag mit Namen.
+ * Name kommt von außen: Mac Georg, Handy Duli oder Toni. Keine zweite Identitätslogik.
  */
 export function antonioAlltagBegruessung(eingabe: {
   name: string
@@ -181,14 +181,9 @@ export function antonioAlltagBegruessung(eingabe: {
   const name = eingabe.name.trim()
   if (!name) return null
   const stunde = eingabe.stunde ?? new Date().getHours()
-  const wartend = eingabe.wartend ?? 0
-  let satz = 'Schön, dass du da bist. Der Tag kann ruhig anlaufen.'
-  if (wartend === 1) satz = 'Es wartet noch eine Bestätigung.'
-  else if (wartend > 1) satz = `Es warten noch ${wartend} Bestätigungen.`
-  else if (eingabe.ruhetag) satz = 'Heute ist Ruhetag. Der Alltag bleibt trotzdem übersichtlich.'
   return {
     titel: `${antonioTagesgruss(stunde)}, ${name}.`,
-    satz,
+    satz: '',
   }
 }
 

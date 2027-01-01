@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { RISTORANTE_ANTONIO_KUNDE, antonioGastPfad, antonioGerichtZeile, antonioTagIso } from '../config/ristoranteAntonio'
+import { RISTORANTE_ANTONIO_KUNDE, antonioGastPfad, antonioTagIso } from '../config/ristoranteAntonio'
 import AntonioAlltagZurueck, { useAntonioVonAlltag } from '../components/AntonioAlltagZurueck'
 import AntonioAngeboteListe from '../components/AntonioAngeboteListe'
+import AntonioBestellKarte from '../components/AntonioBestellKarte'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
@@ -159,7 +160,7 @@ export default function RistoranteAntonioAbholenPage() {
   return (
     <div className="antonio-ab">
       <style>{`
-        .antonio-ab { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; padding-bottom: 5.4rem; }
+        .antonio-ab { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; padding-top: env(safe-area-inset-top, 0px); padding-bottom: 5.4rem; }
         .antonio-ab-kopf { max-width: 42rem; margin: 0 auto; padding: 1.2rem 1.1rem 0.4rem; text-align: center; }
         .antonio-ab-kopf a { color: #f0dcc8; font-family: ui-sans-serif, system-ui, sans-serif; }
         .antonio-ab-kopf h1 { margin: 0.5rem 0 0.2rem; font-weight: 500; font-size: clamp(1.8rem, 5vw, 2.4rem); }
@@ -167,14 +168,7 @@ export default function RistoranteAntonioAbholenPage() {
         .antonio-ab-shell { max-width: 42rem; margin: 0 auto; padding: 0.6rem 1.1rem 6.5rem; }
         .antonio-ab-karte { background: #fffaf4; color: #1c1a18; border-radius: 16px; padding: 1rem 1.05rem 1.15rem; margin-top: 0.9rem; }
         .antonio-ab-karte h2 { margin: 0 0 0.45rem; font-size: 1.25rem; font-weight: 500; }
-        .antonio-ab-sprung { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0 0.2rem; }
-        .antonio-ab-sprung a { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; color: #1a120e; background: #efe6db; border-radius: 999px; padding: 0.28rem 0.6rem; text-decoration: none; }
-        .antonio-ab-zeile { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid #eadfd2; }
-        .antonio-ab-zeile strong { display: block; font-size: 1.02rem; }
-        .antonio-ab-zeile span { color: #5c5650; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.88rem; }
-        .antonio-ab-menge { display: flex; align-items: center; gap: 0.35rem; font-family: ui-sans-serif, system-ui, sans-serif; }
-        .antonio-ab-menge button { width: 2.1rem; height: 2.1rem; border: 0; border-radius: 999px; background: #c45c26; color: #fff; font-weight: 700; cursor: pointer; }
-        .antonio-ab-menge button.leer { background: #efe6db; color: #1a120e; }
+        .antonio-ab #abholen-daten { scroll-margin-top: 3.4rem; }
         .antonio-ab-form { display: grid; gap: 0.65rem; }
         .antonio-ab-form label { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; font-weight: 700; }
         .antonio-ab-form input, .antonio-ab-form textarea, .antonio-ab-form select {
@@ -259,33 +253,13 @@ export default function RistoranteAntonioAbholenPage() {
 
         <section className="antonio-ab-karte">
           <h2>Gerichte</h2>
-          <nav className="antonio-ab-sprung" aria-label="Bereiche zum Bestellen">
-            {karte.map((block, i) => (
-              <a key={`${block.titel}-${i}`} href={`#abholen-${i}`}>{block.titel}</a>
-            ))}
-          </nav>
-          {karte.map((block, i) => (
-            <div key={`${block.titel}-${i}`} id={`abholen-${i}`}>
-              <h3 style={{ margin: '0.9rem 0 0.2rem', fontWeight: 500 }}>{block.titel}</h3>
-              {block.gerichte.filter((g) => g.name.trim()).map((g, gi) => {
-                const schluessel = antonioGerichtSchluessel(g)
-                const anzahl = anzahlVon(schluessel)
-                return (
-                  <div className="antonio-ab-zeile" key={`${schluessel}-${gi}`}>
-                    <div>
-                      <strong>{antonioGerichtZeile(g)}</strong>
-                      {g.note ? <span>{g.note}</span> : null}
-                    </div>
-                    <div className="antonio-ab-menge">
-                      <button type="button" className={anzahl ? '' : 'leer'} onClick={() => setzen(g, anzahl - 1)} aria-label={`${g.name} weniger`}>−</button>
-                      <strong>{anzahl}</strong>
-                      <button type="button" onClick={() => setzen(g, anzahl + 1)} aria-label={`${g.name} dazu`}>+</button>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          ))}
+          <AntonioBestellKarte
+            karte={karte}
+            anzahlVon={anzahlVon}
+            setzen={setzen}
+            sprungLabel="Bereiche zum Bestellen"
+            ankerId="abholen-gruppe"
+          />
         </section>
 
         <section className="antonio-ab-karte" id="abholen-daten">

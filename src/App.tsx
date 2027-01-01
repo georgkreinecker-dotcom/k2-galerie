@@ -41,6 +41,7 @@ import RistoranteAntonioAbholenPage from './pages/RistoranteAntonioAbholenPage'
 import RistoranteAntonioTischPage from './pages/RistoranteAntonioTischPage'
 import RistoranteAntonioRueckmeldungPage from './pages/RistoranteAntonioRueckmeldungPage'
 import RistoranteAntonioSpeisekartePage from './pages/RistoranteAntonioSpeisekartePage'
+import RistoranteAntonioMarketingPage from './pages/RistoranteAntonioMarketingPage'
 import AntonioGastTor from './components/AntonioGastTor'
 import AntonioAdminTor from './components/AntonioAdminTor'
 import K2YogaPage from './pages/K2YogaPage'
@@ -906,6 +907,7 @@ function App() {
       <Route path={PROJECT_ROUTES['ristorante-antonio'].tisch} element={<AntonioGastTor><RistoranteAntonioTischPage /></AntonioGastTor>} />
       <Route path={PROJECT_ROUTES['ristorante-antonio'].rueckmeldung} element={<AntonioGastTor><RistoranteAntonioRueckmeldungPage /></AntonioGastTor>} />
       <Route path={PROJECT_ROUTES['ristorante-antonio'].speisekarte} element={<AntonioGastTor><RistoranteAntonioSpeisekartePage /></AntonioGastTor>} />
+      <Route path={PROJECT_ROUTES['ristorante-antonio'].marketing} element={<AntonioAdminTor><RistoranteAntonioMarketingPage /></AntonioAdminTor>} />
       <Route path={PROJECT_ROUTES['k2-yoga'].willkommen} element={<K2YogaWillkommenPage />} />
       <Route path={PROJECT_ROUTES['k2-yoga'].admin} element={<K2YogaAdminPage />} />
       <Route path={PROJECT_ROUTES['k2-yoga'].praesentationsmappe} element={<YogaPraesentationsmappePage />} />

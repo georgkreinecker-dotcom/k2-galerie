@@ -1,6 +1,6 @@
 /**
  * Ristorante Antonio – kleine monatliche Benützungsgebühr.
- * Nur bestätigte Vorgänge. 5 % auf Bestellung, 1 € pro Platz ohne Bestellung.
+ * Nur bestätigte Vorgänge. 2 % auf Bestellung, 10 Cent pro Platz ohne Bestellung.
  * Eine Rechnung, viele Aufrufer. Keine K2-/ök2-/VK2-Daten.
  */
 
@@ -14,8 +14,19 @@ import {
   type AntonioBestellzeile,
 } from './antonioBestellung'
 
-export const ANTONIO_LIZENZ_BESTELL_SATZ = 0.05
-export const ANTONIO_LIZENZ_PLATZ_EURO = 1
+export const ANTONIO_LIZENZ_BESTELL_SATZ = 0.02
+export const ANTONIO_LIZENZ_PLATZ_EURO = 0.1
+
+/** Anzeige der Sätze. Eine Quelle für Admin, Rechnung und Marketing. */
+export function antonioLizenzBestellSatzText(): string {
+  return `${Math.round(ANTONIO_LIZENZ_BESTELL_SATZ * 100)} %`
+}
+
+export function antonioLizenzPlatzSatzText(): string {
+  const cent = Math.round(ANTONIO_LIZENZ_PLATZ_EURO * 100)
+  if (cent === 100) return '1 €'
+  return `${cent} Cent`
+}
 
 /** Aussteller der Monatsrechnung. Eine Quelle, keine K2-Stammdaten und keine K2-IBAN. */
 export const ANTONIO_LIZENZ_AUSSTELLER_NAME = 'Georg Kreinecker'

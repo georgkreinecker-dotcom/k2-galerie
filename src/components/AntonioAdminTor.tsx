@@ -53,7 +53,7 @@ export default function AntonioAdminTor({ children }: { children: ReactNode }) {
           background: #1a120e;
           color: #f6efe6;
           font-family: ui-sans-serif, system-ui, sans-serif;
-          padding: 2.2rem 1.2rem 3rem;
+          padding: max(2.2rem, calc(env(safe-area-inset-top, 0px) + 1.2rem)) 1.2rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem));
         }
         .antonio-admin-tor main { max-width: 26rem; margin: 0 auto; }
         .antonio-admin-tor h1 { margin: 0 0 0.55rem; font-size: 1.45rem; }

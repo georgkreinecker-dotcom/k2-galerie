@@ -9,7 +9,6 @@ import {
   RISTORANTE_ANTONIO_SPEISEKARTE,
   RISTORANTE_ANTONIO_RUECKMELDUNG,
   antonioGastPfad,
-  antonioGerichtZeile,
   antonioHeute,
   antonioSondertageSichtbar,
   antonioSondertagText,
@@ -20,6 +19,7 @@ import AntonioAngeboteListe from '../components/AntonioAngeboteListe'
 import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioGastLeiste from '../components/AntonioGastLeiste'
 import AntonioKarteOrt from '../components/AntonioKarteOrt'
+import AntonioBestellKarte from '../components/AntonioBestellKarte'
 import AntonioKundenseiteTeilen from '../components/AntonioKundenseiteTeilen'
 import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
@@ -108,9 +108,16 @@ export default function RistoranteAntonioPage() {
       navigate(antonioGastPfad(RISTORANTE_ANTONIO_SPEISEKARTE, vonAlltag), { replace: true })
       return
     }
+    if (id === 'vorbestellen') {
+      setVorbestellen(true)
+      const tisch = document.getElementById('tisch')
+      if (tisch) tisch.scrollIntoView({ block: 'start' })
+      navigate(`${location.pathname}${location.search}#tisch`, { replace: true })
+      return
+    }
     const ziel = document.getElementById(id)
     if (ziel) ziel.scrollIntoView({ block: 'start' })
-  }, [location.hash, location.pathname, navigate, vonAlltag])
+  }, [location.hash, location.pathname, location.search, navigate, vonAlltag])
 
   useEffect(() => {
     const laden = () => {
@@ -222,6 +229,7 @@ export default function RistoranteAntonioPage() {
           background: #1a120e;
           color: #f6efe6;
           font-family: "Palatino Linotype", Palatino, Georgia, serif;
+          padding-top: env(safe-area-inset-top, 0px);
         }
         .antonio-page.vor-offen { padding-bottom: 6.5rem; }
         .antonio-page.vor-offen .antonio-shell { padding-bottom: 6.5rem; }
@@ -294,6 +302,17 @@ export default function RistoranteAntonioPage() {
         }
         .antonio-status.offen { background: #1f6b3a; color: #fff; }
         .antonio-status.zu { background: #5c4033; color: #f6efe6; }
+        .antonio-vor-hinweis {
+          margin: 0.75rem 0 0;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-size: 0.92rem;
+        }
+        .antonio-vor-hinweis a {
+          color: #f3c7a4;
+          font-weight: 600;
+          text-decoration: underline;
+          text-underline-offset: 0.16em;
+        }
         .antonio-actions {
           display: flex;
           flex-wrap: wrap;
@@ -351,7 +370,8 @@ export default function RistoranteAntonioPage() {
           text-decoration: underline;
           text-underline-offset: 0.18em;
         }
-        .antonio-form { display: grid; gap: 0.65rem; }
+        .antonio-form { display: grid; gap: 0.65rem; min-width: 0; }
+        .antonio-form > * { min-width: 0; }
         .antonio-form label { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; font-weight: 700; }
         .antonio-form input, .antonio-form textarea, .antonio-form select {
           width: 100%;
@@ -375,27 +395,55 @@ export default function RistoranteAntonioPage() {
         }
         .antonio-ok { background: #e8f6ee; border-radius: 12px; padding: 0.9rem 1rem; }
         .antonio-vorwahl {
-          display: flex;
-          gap: 0.65rem;
-          align-items: flex-start;
-          padding: 0.75rem 0.8rem;
+          padding: 0.8rem 0.85rem;
           border-radius: 12px;
           background: #f3e6d8;
         }
-        .antonio-vorwahl input { width: auto; margin-top: 0.25rem; }
         .antonio-vorwahl strong { display: block; }
-        .antonio-vorwahl span { display: block; margin-top: 0.2rem; color: #5c5650; font-weight: 500; }
-        .antonio-vor-sprung { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0 0.2rem; }
-        .antonio-vor-sprung a {
-          font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.78rem; font-weight: 700;
-          color: #1a120e; background: #efe6db; border-radius: 999px; padding: 0.28rem 0.6rem; text-decoration: none;
+        .antonio-vorwahl p { margin: 0.4rem 0 0; color: #5c5650; font-weight: 500; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.88rem; }
+        .antonio-vorwahl-wahl {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.45rem;
+          margin-top: 0.55rem;
         }
-        .antonio-vor-zeile { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid #eadfd2; }
-        .antonio-vor-zeile strong { display: block; font-size: 1.02rem; }
-        .antonio-vor-zeile span { color: #5c5650; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.88rem; }
-        .antonio-vor-menge { display: flex; align-items: center; gap: 0.35rem; font-family: ui-sans-serif, system-ui, sans-serif; }
-        .antonio-vor-menge button { width: 2.1rem; height: 2.1rem; border: 0; border-radius: 999px; background: #c45c26; color: #fff; font-weight: 700; cursor: pointer; }
-        .antonio-vor-menge button.leer { background: #efe6db; color: #1a120e; }
+        .antonio-vorwahl-wahl button {
+          border: 0;
+          border-radius: 10px;
+          padding: 0.65rem 0.55rem;
+          font-family: ui-sans-serif, system-ui, sans-serif;
+          font-weight: 700;
+          font-size: 0.88rem;
+          background: #fff;
+          color: #1a120e;
+          cursor: pointer;
+        }
+        .antonio-vorwahl-wahl button.aktiv { background: #c45c26; color: #fff; }
+        .antonio-card [id^="vor-"] { scroll-margin-top: 3.4rem; }
+        .antonio-card .antonio-karte-sprung-huelle {
+          position: sticky;
+          top: env(safe-area-inset-top, 0px);
+          z-index: 6;
+          background: #fffaf4;
+        }
+        @media (max-width: 520px) {
+          .antonio-actions { display: grid; grid-template-columns: 1fr; }
+          .antonio-actions a, .antonio-actions button { width: 100%; text-align: center; box-sizing: border-box; }
+          .antonio-neben { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+          .antonio-neben a {
+            background: #efe6db;
+            color: #1a120e;
+            text-decoration: none;
+            border-radius: 12px;
+            padding: 0.7rem 0.5rem;
+            text-align: center;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+          }
+        }
         .antonio-vor-leiste {
           position: fixed;
           left: 0.7rem;
@@ -462,6 +510,9 @@ export default function RistoranteAntonioPage() {
             <a className="antonio-book" href="#tisch">Tisch reservieren</a>
             <Link className="antonio-book" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>Zum Mitnehmen</Link>
           </div>
+          <p className="antonio-vor-hinweis">
+            <a href="#vorbestellen">Zum Tisch Speisen vorbestellen möglich!</a>
+          </p>
           <AntonioKundenseiteTeilen dunkel />
         </div>
       </div>
@@ -576,6 +627,36 @@ export default function RistoranteAntonioPage() {
           ) : (
             <form id="antonio-tisch-form" className="antonio-form" onSubmit={anfragen}>
               <p className="antonio-meta">Bitte tragen Sie Ihre Angaben für die Tischreservierung ein.</p>
+              <div className="antonio-vorwahl" id="vorbestellen">
+                <strong>Speisen und Getränke vorbestellen</strong>
+                <p>Die Küche kann die Gerichte vorbereiten. So verkürzt sich die Wartezeit am Tisch.</p>
+                <div className="antonio-vorwahl-wahl" role="group" aria-label="Vorbestellung zum Tisch">
+                  <button
+                    type="button"
+                    className={vorbestellen ? '' : 'aktiv'}
+                    onClick={() => {
+                      setVorbestellen(false)
+                      setKorb([])
+                      setFehler('')
+                      if (location.hash === '#vorbestellen') {
+                        navigate(`${location.pathname}${location.search}#tisch`, { replace: true })
+                      }
+                    }}
+                  >
+                    Nur Tisch
+                  </button>
+                  <button
+                    type="button"
+                    className={vorbestellen ? 'aktiv' : ''}
+                    onClick={() => {
+                      setVorbestellen(true)
+                      setFehler('')
+                    }}
+                  >
+                    Mit Vorbestellung
+                  </button>
+                </div>
+              </div>
               <label>
                 Name
                 <input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
@@ -604,51 +685,16 @@ export default function RistoranteAntonioPage() {
                 Notiz
                 <textarea name="notiz" rows={2} value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Kinderstuhl, Gartenplatz, Geburtstag oder Getränkegröße" />
               </label>
-              <label className="antonio-vorwahl">
-                <input
-                  type="checkbox"
-                  checked={vorbestellen}
-                  onChange={(e) => {
-                    setVorbestellen(e.target.checked)
-                    if (!e.target.checked) setKorb([])
-                    setFehler('')
-                  }}
-                />
-                <span>
-                  <strong>Speisen und Getränke vorbestellen</strong>
-                  <span>Die Küche kann die Gerichte vorbereiten. So verkürzt sich die Wartezeit am Tisch.</span>
-                </span>
-              </label>
               {vorbestellen ? (
                 <div>
                   <p className="antonio-meta">Bitte Speisen und Getränke wählen. Die Reservierung lässt sich in der Leiste absenden. Getränke mit zwei Größen bitte in der Notiz angeben.</p>
-                  <nav className="antonio-vor-sprung" aria-label="Vorbestellung">
-                    {vorbestellKarte.map((block, i) => (
-                      <a key={`${block.titel}-${i}`} href={`#vor-${i}`}>{block.titel}</a>
-                    ))}
-                  </nav>
-                  {vorbestellKarte.map((block, i) => (
-                    <div key={`${block.titel}-${i}`} id={`vor-${i}`}>
-                      <h3 style={{ margin: '0.9rem 0 0.2rem', fontWeight: 500 }}>{block.titel}</h3>
-                      {block.gerichte.filter((g) => g.name.trim()).map((g, gi) => {
-                        const schluessel = antonioGerichtSchluessel(g)
-                        const anzahl = anzahlVon(schluessel)
-                        return (
-                          <div className="antonio-vor-zeile" key={`${schluessel}-${gi}`}>
-                            <div>
-                              <strong>{antonioGerichtZeile(g)}</strong>
-                              {g.note ? <span>{g.note}</span> : null}
-                            </div>
-                            <div className="antonio-vor-menge">
-                              <button type="button" className={anzahl ? '' : 'leer'} onClick={() => setzen(g, anzahl - 1)} aria-label={`${g.name} weniger`}>−</button>
-                              <strong>{anzahl}</strong>
-                              <button type="button" onClick={() => setzen(g, anzahl + 1)} aria-label={`${g.name} dazu`}>+</button>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  ))}
+                  <AntonioBestellKarte
+                    karte={vorbestellKarte}
+                    anzahlVon={anzahlVon}
+                    setzen={setzen}
+                    sprungLabel="Vorbestellung"
+                    ankerId="vor-gruppe"
+                  />
                   {korb.length === 0 ? <p className="antonio-meta">Noch keine Auswahl. Bitte die gewünschten Gerichte hinzufügen.</p> : (
                     <ul className="antonio-meta">
                       {korb.map((z) => (

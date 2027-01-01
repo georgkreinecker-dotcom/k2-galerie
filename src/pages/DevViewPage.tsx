@@ -46,6 +46,7 @@ import RistoranteAntonioGaleriePage from './RistoranteAntonioGaleriePage'
 import RistoranteAntonioAbholenPage from './RistoranteAntonioAbholenPage'
 import RistoranteAntonioTischPage from './RistoranteAntonioTischPage'
 import RistoranteAntonioSpeisekartePage from './RistoranteAntonioSpeisekartePage'
+import RistoranteAntonioMarketingPage from './RistoranteAntonioMarketingPage'
 import K2YogaPage from './K2YogaPage'
 import K2YogaWillkommenPage from './K2YogaWillkommenPage'
 import K2YogaAdminPage from './K2YogaAdminPage'
@@ -539,6 +540,7 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
       case 'ristorante-antonio-flyer': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=flyer`, true)
       case 'ristorante-antonio-tischkarte': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=tischkarte`, true)
       case 'ristorante-antonio-social': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=social`, true)
+      case 'ristorante-antonio-marketing': return PROJECT_ROUTES['ristorante-antonio'].marketing
       case 'mission-control': return PLATFORM_ROUTES.missionControl
       case 'presse':
       case 'oeffentlichkeitsarbeit':
@@ -1152,6 +1154,7 @@ end tell`
     { id: 'ristorante-antonio-flyer', name: 'Ristorante Antonio – Flyer', component: RistoranteAntonioDruckPage },
     { id: 'ristorante-antonio-tischkarte', name: 'Ristorante Antonio – Tischkarte', component: RistoranteAntonioDruckPage },
     { id: 'ristorante-antonio-social', name: 'Ristorante Antonio – Social Media', component: RistoranteAntonioDruckPage },
+    { id: 'ristorante-antonio-marketing', name: 'Ristorante Marketing', component: RistoranteAntonioMarketingPage },
     { id: 'presse', name: 'Events, Medien & Öffentlichkeit (K2)', component: ScreenshotExportAdmin },
     { id: 'handbuch', name: 'Handbuch', component: K2TeamHandbuchPage },
     { id: 'handbuch-galerie', name: 'Handbuch K2 Galerie', component: K2GalerieHandbuchPage },

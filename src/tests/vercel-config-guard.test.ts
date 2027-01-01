@@ -48,12 +48,14 @@ describe('Vercel-Konfigurations-Schranken', () => {
 
   it('package-lock.json: npm ci --omit=dev --dry-run muss grün sein (sonst Vercel Install Failed)', () => {
     // Ursache 11.09.26: Lockfile unvollständig → „Missing: … from lock file“ → alle Deployments rot.
+    // Isoliert ~4s; unter voller Suite oft über der 5s-Vorgabe. Inhalt prüfen, nicht die Uhr.
     const r = spawnSync(
       'npm',
       ['ci', '--omit=dev', '--dry-run'],
       {
         cwd: process.cwd(),
         encoding: 'utf8',
+        timeout: 25000,
         env: {
           ...process.env,
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1',
@@ -64,7 +66,7 @@ describe('Vercel-Konfigurations-Schranken', () => {
     const out = `${r.stdout || ''}\n${r.stderr || ''}`
     expect(r.status, `npm ci --omit=dev --dry-run fehlgeschlagen:\n${out.slice(-800)}`).toBe(0)
     expect(out.includes('Missing:'), 'Lockfile darf keine „Missing: … from lock file“-Fehler haben').toBe(false)
-  })
+  }, 30000)
 
   it('Catch-all-Headers enthalten Content-Security-Policy (Phishing/Schutzstandard)', () => {
     const raw = readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')

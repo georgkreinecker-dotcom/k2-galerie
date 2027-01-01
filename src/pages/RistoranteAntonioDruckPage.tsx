@@ -41,12 +41,14 @@ import {
   ANTONIO_LIZENZ_AUSSTELLER_EMAIL,
   ANTONIO_LIZENZ_AUSSTELLER_FIRMA,
   ANTONIO_LIZENZ_AUSSTELLER_NAME,
+  antonioLizenzBestellSatzText,
   antonioLizenzBetragText,
   antonioLizenzMonatGueltig,
   antonioLizenzMonatRechnung,
   antonioLizenzMonatTitel,
   antonioLizenzRechnungDatum,
   antonioLizenzRechnungNr,
+  antonioLizenzPlatzSatzText,
 } from '../utils/antonioLizenz'
 import { antonioHandbuchHtml, loadAntonioHandbuch, type AntonioHandbuchKapitel } from '../utils/antonioHandbuch'
 import { antonioKundenQrBild } from '../utils/antonioQr'
@@ -134,7 +136,7 @@ export default function RistoranteAntonioDruckPage() {
         .antonio-druck { min-height: 100vh; background: #efe6db; color: #1c1a18; font-family: "Palatino Linotype", Palatino, Georgia, serif; }
         .antonio-druck-bar {
           display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between;
-          padding: 0.7rem 1rem; background: #1a120e; color: #f6efe6;
+          padding: max(0.7rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 0.7rem max(1rem, env(safe-area-inset-left, 0px)); background: #1a120e; color: #f6efe6;
           font-family: ui-sans-serif, system-ui, sans-serif;
         }
         .antonio-druck-bar a { color: #f3c7a4; }
@@ -480,13 +482,13 @@ export default function RistoranteAntonioDruckPage() {
               <tbody>
                 <tr>
                   <td>1</td>
-                  <td>5 % auf bestätigte Bestellungen ({antonioLizenzBetragText(lizenzStand.bestellSummeEuro)})</td>
+                  <td>{antonioLizenzBestellSatzText()} auf bestätigte Bestellungen ({antonioLizenzBetragText(lizenzStand.bestellSummeEuro)})</td>
                   <td>1</td>
                   <td>{antonioLizenzBetragText(lizenzStand.bestellGebuehrEuro)}</td>
                 </tr>
                 <tr>
                   <td>2</td>
-                  <td>1 € pro Reservierungsplatz ohne Bestellung</td>
+                  <td>{antonioLizenzPlatzSatzText()} pro Reservierungsplatz ohne Bestellung</td>
                   <td>{lizenzStand.plaetze}</td>
                   <td>{antonioLizenzBetragText(lizenzStand.platzGebuehrEuro)}</td>
                 </tr>

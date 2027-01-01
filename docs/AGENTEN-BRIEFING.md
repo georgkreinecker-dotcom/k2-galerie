@@ -1,4 +1,4 @@
-# Anke – Briefing – 31.12.26
+# Anke – Briefing – 01.01.27
 
 > Ankes Briefing für Session-Start. Generiert von `npm run briefing`. Stand, Offen, Proaktiv.
 

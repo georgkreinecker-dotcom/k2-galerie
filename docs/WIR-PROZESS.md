@@ -123,7 +123,17 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (31.12.26):** Antonio-Alltag: Einrichtungs-QR und Aufs-Handy-Karten gehören nicht mehr auf die Betriebsseite, auch nicht am Mac.
+
+**Session-Reflexion (31.12.26):** Antonio am Handy: zuerst die Statusleiste freihalten, sonst sind die oberen Knöpfe weg.
+
+**Session-Reflexion (31.12.26):** Antonio-Alltag am Handy der Betreiber: Einrichtung, QR und Anleitungen nur am Mac. Beim Öffnen bleibt der Betrieb.
+
+**Session-Reflexion (31.12.26):** Antonio-Vorbestellung: auf der Hauptseite nur ein leiser Hinweis, im Formular oben die Wahl Nur Tisch oder Mit Vorbestellung. Kein vierter Hauptknopf.
+
 **Session-Reflexion (31.12.26):** Wiederkehrende Vercel-Diagnose: zuerst Live-Logs, dann die API an der Quelle reparieren. Nach Hobby-Zusammenlegen müssen Sammel-Einstiege ohne ES-Modul-Meta laufen.
+
+**Session-Reflexion (01.01.27):** Antonio-Benützungsgebühr bleibt eine Quelle: 2 % auf Bestellung, 10 Cent pro Platz. Nicht neu erfinden, nur nachziehen und den offenen Stand hochbringen.
 
 **Session-Reflexion (31.12.26):** Antonio-Benützungsgebühr: nur bestätigte Vorgänge, richtige Rechnung auf Georg Kreinecker, Überweisung auf sein Konto. IBAN nicht erfinden und nicht auf die Kundenseite legen.
 
@@ -442,6 +452,16 @@ Wenn nein: wir lassen es.
 **Session-Reflexion (30.12.26, Abend):** Push auf main reicht nicht, wenn Vercel Production rot bleibt – ohne Deploy-Logs und ohne Schlüssel können Duli und Toni online noch nicht arbeiten.
 
 **Session-Reflexion (30.12.26):** Ristorante Antonio: Vor dem Online-Gang holen Duli und Toni die App selbst aufs Handy. Die Anleitung sagt ehrlich, was schon gemeinsam ist und was noch am Gerät bleibt.
+
+**Session-Reflexion (31.12.26):** Ristorante Antonio: Beim Bestellen reicht eine Gerichtegruppe. Die ganze Karte auf einmal macht die Seite zu lang.
+
+**Session-Reflexion (31.12.26):** Ristorante Antonio: Die gedruckte Karte gilt auch für die Öffnungszeiten. Alte App-Zeiten 13:30 / 23:00 werden beim Laden durch 14:00 / 22:00 ersetzt, eigene Admin-Zeiten bleiben.
+
+**Session-Reflexion (31.12.26):** Ristorante Antonio: Im Alltag reicht eine kurze Begrüßung mit Namen. Erklärung, wer arbeitet, gehört nicht auf den ersten Blick.
+
+**Session-Reflexion (31.12.26):** Ristorante Antonio: Am Handy muss das Menü in einer Zeile wischen, sonst wird aus vielen Bereichen eine Knopf-Wand.
+
+**Session-Reflexion (31.12.26):** Ristorante Antonio: Die neue gedruckte Karte gilt erst, wenn Code, gespeicherter Stand und die alte Margherita-Preis-Spur gemeinsam umgestellt sind. Getränke ohne neues Blatt bleiben stehen.
 
 **Session-Reflexion (29.12.26):** Ristorante Antonio: Die gedruckte Speisekarte liegt im Admin mit Nummer, Preis und Suche. Abgeschnittene Foto-Ränder nicht als Gasttext stehen lassen; fehlende Zeilen bleiben im Admin ergänzbar.
 

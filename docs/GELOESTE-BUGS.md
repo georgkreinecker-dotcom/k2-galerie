@@ -10,6 +10,30 @@
 
 ---
 
+## BUG-048 · Antonio-Menüführung am Handy holprig (gelöst 31.12.26)
+
+**Symptom:** Georg: „die menüführung ab handy ist noch sehr holprig“.
+
+**Ursache:** Die Speisekarte zeigte 21 Bereiche als umbrechende Knöpfe. Im Alltag lagen die Reiter in zwei Spalten, Drucksorten allein darunter. Auf dem Handy war das eine Wand aus Knöpfen.
+
+**Lösung:** Eine Wischzeile mit kurzen Namen (`AntonioKarteSprung`). Alltag: fünf Reiter in einer Zeile, Beschreibungen nur am großen Schirm. Test in `ristoranteAntonio.test.ts`.
+
+**Status:** ✅ Lokal behoben 31.12.26. Noch nicht auf Vercel, bis Commit und Push.
+
+---
+
+## BUG-047 · Antonio-Alltag am Handy zu weit oben (gelöst 31.12.26)
+
+**Symptom:** Georg: Die Seite am Handy sitzt zu weit oben, die oberen Menüpunkte sind nicht erreichbar.
+
+**Ursache:** Die iPhone-App legt den Inhalt unter die Statusleiste. Der Alltag-Kopf hatte keinen Abstand nach oben. Die Menüpunkte lagen darunter und rutschten beim Scrollen weg.
+
+**Lösung:** Abstand zur Statusleiste. Kopf mit Speichern und Menü bleibt oben. Beim Öffnen startet die Seite oben.
+
+**Status:** ✅ Lokal behoben 31.12.26. Noch nicht auf Vercel, bis Commit und Push.
+
+---
+
 ## BUG-046 · Vercel-Diagnose immer rot: gallery-data HTTP 500 (gelöst 31.12.26)
 
 **Symptom:** Georg sah in der APf immer die rote Meldung „Nicht aktuell: Push fehlt“ und die Vercel-Diagnose: `api/gallery-data` HTTP 500, `write-gallery-data (POST)` nicht erreichbar bzw. 500. `build-info` und `gallery-data.json` waren grün.

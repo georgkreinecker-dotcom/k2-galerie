@@ -10,6 +10,8 @@ import {
   ANTONIO_ANGEBOTE_START,
   ANTONIO_KARTE,
   antonioAngebotArt,
+  antonioIstAlteGedruckteKarte,
+  antonioIstAlteOeffnungszeiten,
   antonioIstPlatzhalterKarte,
   type AntonioAngebot,
   type AntonioGericht,
@@ -125,10 +127,11 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
   const slots = Array.isArray(d.slots) && d.slots.length > 0
     ? d.slots.map((s, i) => ({
         von: text(s?.von, standard.slots[i]?.von ?? '11:30'),
-        bis: text(s?.bis, standard.slots[i]?.bis ?? '13:30'),
+        bis: text(s?.bis, standard.slots[i]?.bis ?? '14:00'),
         name: text(s?.name, standard.slots[i]?.name ?? 'Zeit'),
       }))
     : standard.slots
+  const slotsAktuell = antonioIstAlteOeffnungszeiten(slots) ? standard.slots : slots
   const karteRoh = Array.isArray(d.karte) && d.karte.length > 0
     ? d.karte.map((block) => ({
         titel: text(block?.titel, 'Karte'),
@@ -144,7 +147,9 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
           : [],
       }))
     : standard.karte
-  const karte = antonioIstPlatzhalterKarte(karteRoh) ? standard.karte : karteRoh
+  const karte = antonioIstPlatzhalterKarte(karteRoh) || antonioIstAlteGedruckteKarte(karteRoh)
+    ? standard.karte
+    : karteRoh
   const ruhetag = typeof d.ruhetag === 'number' && d.ruhetag >= 0 && d.ruhetag <= 6 ? d.ruhetag : standard.ruhetag
   const urlaube = Array.isArray(d.urlaube)
     ? d.urlaube.map((e) => ({
@@ -166,6 +171,12 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
         aktiv: a?.aktiv !== false,
       }))
     : standard.angebote
+  const angeboteAktuell = angebote.map((a) => {
+    if (a.id === 'empf-110' && a.preis === '7,50 €') return { ...a, preis: '11,50 €' }
+    if (a.id === 'empf-122' && a.preis === '9,50 €') return { ...a, preis: '14,50 €' }
+    if (a.id === 'spez-123' && a.preis === '9,50 €') return { ...a, preis: '15,50 €' }
+    return a
+  })
   const teamRoh = Array.isArray(d.team)
     ? d.team
         .map((person, i) => ({
@@ -202,10 +213,10 @@ function mergeInhalt(roh: unknown): AntonioInhalt {
     lizenzIban: text(d.lizenzIban, ''),
     lizenzBic: text(d.lizenzBic, ''),
     ruhetag,
-    slots,
+    slots: slotsAktuell,
     urlaube,
     karte,
-    angebote,
+    angebote: angeboteAktuell,
     team,
   }
 }

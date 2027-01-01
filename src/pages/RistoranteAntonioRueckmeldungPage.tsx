@@ -96,7 +96,7 @@ export default function RistoranteAntonioRueckmeldungPage() {
   return (
     <div className="antonio-rueck">
       <style>{`
-        .antonio-rueck { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; }
+        .antonio-rueck { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; padding-top: env(safe-area-inset-top, 0px); }
         .antonio-rueck-kopf { max-width: 42rem; margin: 0 auto; padding: 1.4rem 1.1rem 0.4rem; text-align: center; }
         .antonio-rueck-kopf a { color: #f0dcc8; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; }
         .antonio-rueck-kopf img { width: min(42rem, 100%); height: 180px; object-fit: cover; border-radius: 16px; display: block; margin: 0.7rem auto 0.9rem; }

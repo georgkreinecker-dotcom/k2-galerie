@@ -34,6 +34,7 @@ export const RISTORANTE_ANTONIO_ABHOLEN = `${RISTORANTE_ANTONIO_ROUTE}/abholen` 
 export const RISTORANTE_ANTONIO_TISCH = `${RISTORANTE_ANTONIO_ROUTE}/tisch` as const
 export const RISTORANTE_ANTONIO_RUECKMELDUNG = `${RISTORANTE_ANTONIO_ROUTE}/rueckmeldung` as const
 export const RISTORANTE_ANTONIO_SPEISEKARTE = `${RISTORANTE_ANTONIO_ROUTE}/speisekarte` as const
+export const RISTORANTE_ANTONIO_MARKETING = `${RISTORANTE_ANTONIO_ROUTE}/marketing` as const
 
 /** Willkommensseite für Werbung/Flyer: Zugangsbereich (Anmelden / Zur Ansicht / Erster Entwurf) */
 export const WILLKOMMEN_ROUTE = '/willkommen'
@@ -309,6 +310,7 @@ export const PROJECT_ROUTES = {
     tisch: RISTORANTE_ANTONIO_TISCH,
     rueckmeldung: RISTORANTE_ANTONIO_RUECKMELDUNG,
     speisekarte: RISTORANTE_ANTONIO_SPEISEKARTE,
+    marketing: RISTORANTE_ANTONIO_MARKETING,
   },
   /** K2 YOGA – eigenes APf-Projekt (Lehrgang bleibt sichtbar). Nicht K2-Galerie-Kern. */
   'k2-yoga': {

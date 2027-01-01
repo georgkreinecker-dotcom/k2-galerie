@@ -24,7 +24,7 @@ export default function RistoranteAntonioTischPage() {
   return (
     <div className="antonio-tisch">
       <style>{`
-        .antonio-tisch { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; }
+        .antonio-tisch { min-height: 100vh; background: #1a120e; color: #f6efe6; font-family: "Palatino Linotype", Palatino, Georgia, serif; padding-top: env(safe-area-inset-top, 0px); }
         .antonio-tisch-kopf { max-width: 42rem; margin: 0 auto; padding: 1.4rem 1.1rem 0.4rem; text-align: center; }
         .antonio-tisch-kopf img { width: min(42rem, 100%); height: 180px; object-fit: cover; border-radius: 16px; display: block; margin: 0 auto 0.9rem; }
         .antonio-tisch-kopf h1 { margin: 0; font-weight: 500; font-size: clamp(1.9rem, 5vw, 2.6rem); }
@@ -54,6 +54,7 @@ export default function RistoranteAntonioTischPage() {
           <div className="antonio-tisch-links">
             <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, vonAlltag)}>Speisekarte und Lokal</Link>
             <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#tisch`, vonAlltag)}>Tisch reservieren</Link>
+            <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#vorbestellen`, vonAlltag)}>Zum Tisch Speisen vorbestellen möglich!</Link>
             <Link className="hell" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>Zum Mitnehmen</Link>
             <Link className="hell" to={antonioGastPfad(RISTORANTE_ANTONIO_GALERIE, vonAlltag)}>Bildergalerie</Link>
             <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#angebote`, vonAlltag)}>Aktionen und Empfehlungen</Link>

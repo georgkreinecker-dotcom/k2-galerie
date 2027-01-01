@@ -17,6 +17,8 @@ export const RISTORANTE_ANTONIO_ABHOLEN = `${RISTORANTE_ANTONIO_ROUTE}/abholen` 
 export const RISTORANTE_ANTONIO_TISCH = `${RISTORANTE_ANTONIO_ROUTE}/tisch` as const
 export const RISTORANTE_ANTONIO_RUECKMELDUNG = `${RISTORANTE_ANTONIO_ROUTE}/rueckmeldung` as const
 export const RISTORANTE_ANTONIO_SPEISEKARTE = `${RISTORANTE_ANTONIO_ROUTE}/speisekarte` as const
+/** Marketingcheck nur für Georg in der APf. Keine Kundenseite. */
+export const RISTORANTE_ANTONIO_MARKETING = `${RISTORANTE_ANTONIO_ROUTE}/marketing` as const
 
 export function isAntonioPwaPath(pathname: string): boolean {
   const p = (pathname || '/').replace(/\/$/, '') || '/'
@@ -27,7 +29,7 @@ export function isAntonioPwaPath(pathname: string): boolean {
 /** Alltag auf dem Home-Bildschirm: Icon öffnet den Admin, nicht die geschlossene Kundenseite. */
 export function isAntonioAdminPwaPath(pathname: string): boolean {
   const p = (pathname || '/').replace(/\/$/, '') || '/'
-  return p === RISTORANTE_ANTONIO_ROUTE || p === RISTORANTE_ANTONIO_ADMIN
+  return p === RISTORANTE_ANTONIO_ROUTE || p === RISTORANTE_ANTONIO_ADMIN || p === RISTORANTE_ANTONIO_MARKETING
 }
 
 /** Home-Bildschirm vom Alltag oder vom Zeigen mit von=admin: Admin-Manifest, nicht die Gast-App. */
@@ -173,10 +175,20 @@ export const ANTONIO = {
   /** Mittwoch = 3 */
   ruhetag: 3,
   slots: [
-    { von: '11:30', bis: '13:30', name: 'Mittag' },
-    { von: '17:30', bis: '23:00', name: 'Abend' },
+    { von: '11:30', bis: '14:00', name: 'Mittag' },
+    { von: '17:30', bis: '22:00', name: 'Abend' },
   ],
 } as const
+
+/** Alter App-Stand vor der Karte vom 31.12.26. Nur diese Zeiten ersetzen, eigene Admin-Zeiten bleiben. */
+export function antonioIstAlteOeffnungszeiten(
+  slots: readonly { von?: string; bis?: string }[] | undefined,
+): boolean {
+  const liste = slots ?? []
+  if (liste.length !== 2) return false
+  return liste[0]?.von === '11:30' && liste[0]?.bis === '13:30'
+    && liste[1]?.von === '17:30' && liste[1]?.bis === '23:00'
+}
 
 export const ANTONIO_BILDER = {
   hero: '/ristorante-antonio/img/hero.jpg',
@@ -376,7 +388,7 @@ export type AntonioKartenBlock = {
   gerichte: AntonioGericht[]
 }
 
-export { ANTONIO_KARTE, antonioIstPlatzhalterKarte } from './antonioSpeisekarte'
+export { ANTONIO_KARTE, antonioIstPlatzhalterKarte, antonioIstAlteGedruckteKarte } from './antonioSpeisekarte'
 
 export function antonioGerichtZeile(g: AntonioGericht): string {
   const name = g.nr.trim() ? `${g.nr.trim()}  ${g.name}` : g.name
@@ -441,7 +453,7 @@ export const ANTONIO_ANGEBOTE_START: AntonioAngebot[] = [
     art: 'empfehlung',
     titel: '110 Margherita',
     text: 'mit Tomaten und Mozzarella',
-    preis: '7,50 €',
+    preis: '11,50 €',
     von: '',
     bis: '',
     aktiv: true,
@@ -451,7 +463,7 @@ export const ANTONIO_ANGEBOTE_START: AntonioAngebot[] = [
     art: 'empfehlung',
     titel: '122 Ai Quattro Formaggi',
     text: 'mit vier verschiedenen Käsesorten',
-    preis: '9,50 €',
+    preis: '14,50 €',
     von: '',
     bis: '',
     aktiv: true,
@@ -461,7 +473,7 @@ export const ANTONIO_ANGEBOTE_START: AntonioAngebot[] = [
     art: 'spezial',
     titel: '123 Speciale',
     text: 'mit Tomaten, Mozzarella, Spargel, Gorgonzola und Schinken',
-    preis: '9,50 €',
+    preis: '15,50 €',
     von: '',
     bis: '',
     aktiv: true,

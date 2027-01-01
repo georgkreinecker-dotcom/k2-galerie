@@ -21,6 +21,7 @@ export default function RistoranteAntonioSpeisekartePage() {
           background: #1a120e;
           color: #f6efe6;
           font-family: "Palatino Linotype", Palatino, Georgia, serif;
+          padding-top: env(safe-area-inset-top, 0px);
         }
         .antonio-sk-kopf {
           max-width: 42rem;
