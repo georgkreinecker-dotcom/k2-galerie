@@ -1,7 +1,8 @@
 /**
  * Kassa-Snapshot vom Blob lesen (GET). Query: tenantId, optional vk2PilotId
+ * Blob 403: kein 500. Vorhandene Datei wenn da, sonst geschützter Status. Nie leer schreiben.
  */
-import { get } from '@vercel/blob'
+import { leseKassaDatenMitFallback } from '../blobLesenMitFallback.js'
 
 function isSafeTenantId(id) {
   if (!id || typeof id !== 'string') return false
@@ -52,21 +53,24 @@ export default async function handler(req, res) {
   const pathname = getBlobPath(tenantId, pilotRaw && tenantId === 'vk2' ? pilotRaw : null)
 
   try {
-    const result = await get(pathname, { access: 'public' })
-    if (!result || result.statusCode !== 200 || !result.stream) {
-      return res.status(404).json({ error: 'Noch kein Kassa-Stand', hint: 'Zuerst „Kassa schließen & an Server senden“ auf dem Gerät mit dem Verkauf.' })
+    const gelesen = await leseKassaDatenMitFallback({ req, tenantId, blobPfad: pathname })
+    if (!gelesen?.buffer) {
+      return res.status(503).json({
+        error: 'Kassa-Stand gerade nicht lesbar',
+        hint: 'Lokaler Kassa-Stand bleibt. Bitte später erneut.',
+      })
     }
-    const chunks = []
-    for await (const chunk of result.stream) chunks.push(chunk)
-    const buffer = Buffer.concat(chunks)
     res.setHeader('Content-Type', 'application/json')
-    return res.end(buffer)
+    return res.end(gelesen.buffer)
   } catch (err) {
     const msg = (err?.message || String(err)).trim()
     if (/not found|404|No blob/i.test(msg)) {
       return res.status(404).json({ error: 'Noch kein Kassa-Stand' })
     }
     console.error('kassa-data-get GET:', err)
-    return res.status(500).json({ error: 'Laden fehlgeschlagen', hint: msg.substring(0, 200) })
+    return res.status(503).json({
+      error: 'Kassa-Stand gerade nicht lesbar',
+      hint: 'Lokaler Kassa-Stand bleibt. Bitte später erneut.',
+    })
   }
 }

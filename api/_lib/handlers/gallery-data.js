@@ -2,8 +2,9 @@
  * Vercel Serverless: gallery-data aus Vercel Blob lesen und ausliefern.
  * Tenantfähig: ?tenantId=k2|oeffentlich|vk2| oder beliebiger sicherer Mandant (a-z0-9-, max 64 Zeichen).
  * Mandantenzahl = nur durch Speicher begrenzt (ein Blob pro Mandant).
+ * Blob 403: vorhandene gallery-data.json ausliefern, niemals leer, niemals K2 in ök2.
  */
-import { get } from '@vercel/blob'
+import { leseGalleryDatenMitFallback } from '../blobLesenMitFallback.js'
 
 const LEGACY_TENANTS = ['k2', 'oeffentlich', 'vk2']
 
@@ -45,26 +46,30 @@ export default async function handler(req, res) {
   const pathname = getBlobPath(effectiveTenantId)
 
   try {
-    const result = await get(pathname, { access: 'public' })
-    if (!result || result.statusCode !== 200 || !result.stream) {
+    const gelesen = await leseGalleryDatenMitFallback({
+      req,
+      tenantId: effectiveTenantId,
+      blobPfad: pathname,
+    })
+    if (!gelesen?.buffer) {
+      if (effectiveTenantId === 'k2') {
+        return res.status(503).json({
+          error: 'Galerie-Stand gerade nicht lesbar',
+          hint: 'Vorhandene Daten bleiben. Bitte später erneut.',
+        })
+      }
       return res.status(404).json({ error: 'Noch keine Daten', hint: 'Zuerst am iPad/Mac „Daten an Server senden“ tippen.' })
     }
-    const chunks = []
-    for await (const chunk of result.stream) chunks.push(chunk)
-    const buffer = Buffer.concat(chunks)
     res.setHeader('Content-Type', 'application/json')
-    return res.end(buffer)
+    if (gelesen.quelle !== 'blob') {
+      res.setHeader('X-K2-Gallery-Quelle', gelesen.quelle)
+    }
+    return res.end(gelesen.buffer)
   } catch (err) {
     console.error('gallery-data GET:', err)
-    const msg = (err?.message || String(err)).trim()
-    const isToken = /token|BLOB_READ_WRITE|authorization/i.test(msg)
-    const isSuspended = /BlobStoreSuspendedError|suspended|store has been suspended/i.test(msg)
-    let hint = msg.substring(0, 300)
-    if (isToken) hint = 'In Vercel: Storage → Blob Store anlegen. Danach ist BLOB_READ_WRITE_TOKEN automatisch gesetzt.'
-    else if (isSuspended) hint = 'Vercel Blob Store pausiert. Vercel Dashboard → Storage → Blob prüfen; ggf. vercel.com/help.'
-    return res.status(500).json({
-      error: isToken ? 'Blob-Speicher nicht eingerichtet' : isSuspended ? 'Blob-Speicher pausiert' : 'Laden fehlgeschlagen',
-      hint
+    return res.status(503).json({
+      error: 'Galerie-Stand gerade nicht lesbar',
+      hint: 'Vorhandene Daten bleiben. Bitte später erneut.',
     })
   }
 }

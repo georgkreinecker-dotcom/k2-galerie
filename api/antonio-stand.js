@@ -4,6 +4,7 @@
  * Vercel Blob, eigener Pfad. Niemals gallery-data.json.
  */
 import { get, put, list } from '@vercel/blob'
+import { istBlobZugriffFehler, leseErsteVorhandeneDatei, jsonAusBuffer } from './_lib/blobLesenMitFallback.js'
 import {
   ANTONIO_STAND_BLOB,
   ANTONIO_STAND_MAX_BYTES,
@@ -31,13 +32,25 @@ async function leseBlobJson() {
   } catch {
     /* Fallback: get, falls list gerade nicht geht. */
   }
-  const result = await get(ANTONIO_STAND_BLOB, { access: 'public', useCache: false })
-  if (!result || result.statusCode !== 200 || !result.stream) return null
-  const chunks = []
-  for await (const chunk of result.stream) chunks.push(chunk)
-  const text = Buffer.concat(chunks).toString('utf8')
-  if (!text) return null
-  return JSON.parse(text)
+  try {
+    const result = await get(ANTONIO_STAND_BLOB, { access: 'public', useCache: false })
+    if (!result || result.statusCode !== 200 || !result.stream) return lokaleAntonioStandDatei()
+    const chunks = []
+    for await (const chunk of result.stream) chunks.push(chunk)
+    const text = Buffer.concat(chunks).toString('utf8')
+    if (!text) return lokaleAntonioStandDatei()
+    return JSON.parse(text)
+  } catch (err) {
+    const lokal = lokaleAntonioStandDatei()
+    if (lokal) return lokal
+    throw err
+  }
+}
+
+function lokaleAntonioStandDatei() {
+  const buffer = leseErsteVorhandeneDatei(['data/ristorante-antonio/stand.json'])
+  const roh = jsonAusBuffer(buffer)
+  return roh && typeof roh === 'object' ? roh : null
 }
 
 export default async function handler(req, res) {
@@ -63,7 +76,16 @@ export default async function handler(req, res) {
       if (/not found|404|No blob/i.test(msg)) {
         return res.status(404).json({ error: 'Noch kein gemeinsamer Stand' })
       }
-      return res.status(500).json({ error: 'Laden fehlgeschlagen', hint: msg.substring(0, 200) })
+      if (istBlobZugriffFehler(err) || /403|Forbidden/i.test(msg)) {
+        return res.status(503).json({
+          error: 'Stand gerade nicht lesbar',
+          hint: 'Lokaler Stand bleibt. Vorhandener Stand wird nicht überschrieben.',
+        })
+      }
+      return res.status(503).json({
+        error: 'Stand gerade nicht lesbar',
+        hint: 'Lokaler Stand bleibt. Vorhandener Stand wird nicht überschrieben.',
+      })
     }
   }
 
@@ -97,7 +119,13 @@ export default async function handler(req, res) {
     let bisher = null
     try {
       bisher = antonioStandPaketNorm(await leseBlobJson())
-    } catch {
+    } catch (err) {
+      if (istBlobZugriffFehler(err) || /403|Forbidden/i.test(String(err?.message || err))) {
+        return res.status(503).json({
+          error: 'Stand gerade nicht lesbar',
+          hint: 'Vorhandener Stand bleibt. Speichern später erneut.',
+        })
+      }
       bisher = null
     }
     if (!antonioStandDarfErstesSchreiben(bisher, antonioStandIstHochbringen(req.headers))) {
