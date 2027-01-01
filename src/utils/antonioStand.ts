@@ -133,7 +133,7 @@ export async function zieheAntonioStand(optionen?: { serverGewinnt?: boolean }):
     }
     const serverZeit = server.paket.updatedAt || ''
     const lokalZeit = lokaleZeit()
-    if (server.quelle !== 'blob' && lokalZeit) {
+    if (server.quelle !== 'blob' && server.quelle !== 'github' && lokalZeit) {
       return { ok: true, gezogen: false, gesendet: false, hinweis: '' }
     }
     if (!optionen?.serverGewinnt && lokalZeit && serverZeit && serverZeit <= lokalZeit) {

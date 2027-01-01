@@ -123,6 +123,8 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 ## Session-Reflexion (wird ergänzt)
 
+**Session-Reflexion (01.01.27, Session-Ende):** Gelernt: GET 200 über die Ersatzdatei ist nicht POST 200; Ankündigung ohne sichtbaren Beweis und Reload, den Georg selbst machen musste, zählen nicht als erledigt; Handy-Hochbringen bleibt offen, bis live POST 200 belegt ist.
+
 **Session-Reflexion (31.12.26):** Antonio-Alltag: Einrichtungs-QR und Aufs-Handy-Karten gehören nicht mehr auf die Betriebsseite, auch nicht am Mac.
 
 **Session-Reflexion (31.12.26):** Antonio am Handy: zuerst die Statusleiste freihalten, sonst sind die oberen Knöpfe weg.
@@ -132,6 +134,8 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 **Session-Reflexion (31.12.26):** Antonio-Vorbestellung: auf der Hauptseite nur ein leiser Hinweis, im Formular oben die Wahl Nur Tisch oder Mit Vorbestellung. Kein vierter Hauptknopf.
 
 **Session-Reflexion (31.12.26):** Wiederkehrende Vercel-Diagnose: zuerst Live-Logs, dann die API an der Quelle reparieren. Nach Hobby-Zusammenlegen müssen Sammel-Einstiege ohne ES-Modul-Meta laufen.
+
+**Session-Reflexion (01.01.27):** Antonio-Stand hochbringen: Blob 403 darf das Schreiben nicht mit 503 abbrechen. Vorhandenen Stand behalten, nie leer schreiben, sonst GitHub ohne Konto.
 
 **Session-Reflexion (01.01.27):** Antonio-Benützungsgebühr bleibt eine Quelle: 2 % auf Bestellung, 10 Cent pro Platz. Nicht neu erfinden, nur nachziehen und den offenen Stand hochbringen.
 
