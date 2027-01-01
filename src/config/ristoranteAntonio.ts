@@ -5,6 +5,8 @@
  * Fotos: echte Aufnahmen vom Lokal (Restaurant / öffentliche Quellen), Entwurf.
  */
 
+import { ANTONIO_KUNDENSEITE_OFFEN as ANTONIO_KUNDENSEITE_OFFEN_SCHALTER } from '../../api/_lib/antonioKundenseiteOffen.js'
+
 export const RISTORANTE_ANTONIO_ROUTE = '/projects/ristorante-antonio' as const
 /** Kurzer App-Link zum Teilen und für den Home-Bildschirm. Dieselbe Kundenseite. */
 export const RISTORANTE_ANTONIO_APP = '/antonio' as const
@@ -17,8 +19,17 @@ export const RISTORANTE_ANTONIO_ABHOLEN = `${RISTORANTE_ANTONIO_ROUTE}/abholen` 
 export const RISTORANTE_ANTONIO_TISCH = `${RISTORANTE_ANTONIO_ROUTE}/tisch` as const
 export const RISTORANTE_ANTONIO_RUECKMELDUNG = `${RISTORANTE_ANTONIO_ROUTE}/rueckmeldung` as const
 export const RISTORANTE_ANTONIO_SPEISEKARTE = `${RISTORANTE_ANTONIO_ROUTE}/speisekarte` as const
+/** Öffentliches PDF der aktuellen Speisekarte. Erreichbar, auch wenn die Kundenseite zu ist. */
+export const ANTONIO_SPEISEKARTE_PDF = '/ristorante-antonio/speisekarte.pdf' as const
 /** Marketingcheck nur für Georg in der APf. Keine Kundenseite. */
 export const RISTORANTE_ANTONIO_MARKETING = `${RISTORANTE_ANTONIO_ROUTE}/marketing` as const
+
+/** Gästeseite und Am Tisch: Hinweis zur Vorbestellung. Wortlaut von Georg. */
+export const ANTONIO_TEXT_VORBESTELLEN =
+  'Bei Tischreservierung kannst du auch Speisen und Getränke vorbestellen' as const
+
+/** Knopf, Seitentitel und Admin-Kachel: Speisen zur Abholung. */
+export const ANTONIO_TEXT_ABHOLEN = 'Speisen bestellen zum Abholen' as const
 
 export function isAntonioPwaPath(pathname: string): boolean {
   const p = (pathname || '/').replace(/\/$/, '') || '/'
@@ -65,8 +76,8 @@ export const ANTONIO_HANDY_LAN_HOST = '192.168.0.31'
 export const ANTONIO_HANDY_QUERY = 'handy'
 /** Öffentliche App-Adresse. QR nach dem Online-Schritt, nicht die LAN-IP. */
 export const ANTONIO_OEFFENTLICHE_BASIS = 'https://k2-galerie.vercel.app'
-/** Kundenseite bleibt Entwurf, bis das Lokal wirklich öffnet. */
-export const ANTONIO_KUNDENSEITE_OFFEN = false
+/** Kundenseite bleibt Entwurf, bis das Lokal wirklich öffnet. Eine Quelle: api/_lib/antonioKundenseiteOffen.js */
+export const ANTONIO_KUNDENSEITE_OFFEN = ANTONIO_KUNDENSEITE_OFFEN_SCHALTER
 export const ANTONIO_ADMIN_SCHLUESSEL_HEADER = 'X-Antonio-Schluessel'
 export const ANTONIO_HOCHBRINGEN_HEADER = 'X-Antonio-Hochbringen'
 
@@ -250,6 +261,7 @@ export type AntonioDruckArt =
   | 'protokoll'
   | 'handbuch'
   | 'lizenz'
+  | 'vertrag'
 
 export const ANTONIO_DRUCK_LISTEN: AntonioDruckArt[] = ['reservierungen', 'bestellungen', 'kunden', 'feedback', 'protokoll', 'lizenz']
 
@@ -284,7 +296,7 @@ export const ANTONIO_MARKETING: {
   },
   {
     id: 'abholen',
-    titel: 'Zum Mitnehmen',
+    titel: ANTONIO_TEXT_ABHOLEN,
     text: 'Pizza und andere Gerichte wählen und zur Abholung bestellen.',
     to: RISTORANTE_ANTONIO_ABHOLEN,
     bild: ANTONIO_BILDER.pizza,
@@ -353,7 +365,8 @@ export function antonioDruckArt(raw: string | null): AntonioDruckArt {
     raw === 'feedback' ||
     raw === 'protokoll' ||
     raw === 'handbuch' ||
-    raw === 'lizenz'
+    raw === 'lizenz' ||
+    raw === 'vertrag'
   ) {
     return raw
   }

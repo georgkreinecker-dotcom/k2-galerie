@@ -1,16 +1,19 @@
 # Dialog-Stand
 
-**Was wir JETZT tun:** Ristorante Antonio – lokalen Stand auf Vercel bringen. Kundeseite bleibt öffentlich zu.
+**Was wir JETZT tun:** Session beendet. Kundeseite bleibt öffentlich zu.
 
-**Einordnung:** Georg: Benützungsgebühr 2 % auf Bestellung und 10 Cent pro Platz. Offene Antonio-Änderungen committen und pushen. Handy beim Öffnen soll denselben Stand wie der Server holen.
+**Einordnung:** 01.01.27 Fehlerbehebung Antonio-Stand. GET nach Fallback live 200 (Commit 26194ab9). POST/Handy-Hochbringen live weiter 503. Lehren gespeichert, damit Ankündigung ohne Beweis und GET≠POST nicht wiederkommen.
 
-**Nächster Schritt:** Nach Deploy Ready prüft Georg am Handy: App öffnen, Stand-Label muss zum Server passen. Kundeseite /antonio bleibt „Noch nicht geöffnet“.
+**Nächster Schritt:** Handy-Stand / Stand hochbringen. Live POST `/api/antonio-stand` muss 200 sein, bevor das als behoben gilt. Kundeseite bleibt zu. Georgs Reservierung (georg, 06641046337, 2026-12-31 12:30) nicht anfassen.
 
-**Daneben offen:** Mac und Handy teilen Reservierung und Bestellung noch nicht. Georgs Reservierung (georg, 06641046337, 2026-12-31 12:30) nicht anfassen.
+**Daneben offen:** Mac und Handy teilen Reservierung und Bestellung noch nicht. gallery-data live HTTP 200. Blob weiter 403. Antonio GET liefert Ersatzdatei (Quelle datei, updatedAt 2026-12-31T12:01:42.034Z). Live POST 01.01.27 18:34: HTTP 503 „Stand gerade nicht lesbar / Speichern später erneut.“ Lokaler Commit ba62d77f (Schreib-Fix) war bei Session-Ende noch nicht auf origin/main. Speisekarten-PDF und SEO mit diesem Session-Ende-Push.
+
+**Merken 01.01.27:** Stillstand nach Allow – Auftrag bleibt dran bis live belegt oder klar blockiert. Ankündigung nur mit Beweis. GET 200 ist nicht POST 200. Regeln: `.cursor/rules/stillstand-selbst-melden.mdc`, `.cursor/rules/ankuendigung-nur-mit-beweis.mdc`.
 
 **Was zuletzt gemacht:**
-- Benützungsgebühr 01.01.27: eine Quelle `antonioLizenz.ts` – 2 % auf bestätigte Bestellung, 10 Cent pro Platz ohne Bestellung. Admin, Rechnung und Marketing lesen dieselben Texte. Tests 1013 grün, Build grün.
-- Bestellen 31.12.26: Mitnehmen und Vorbestellung zeigen eine Gerichtegruppe. Bereiche und Zurück/Weiter wechseln die Gruppe. Auswahl bleibt.
-- Öffnungszeiten 31.12.26: Mittag 11:30–14:00, Abend 17:30–22:00, Mittwoch Ruhetag.
-- Alltag, Handy-Menü, Speisekarte aus dem PDF, neues App-Symbol, Vorbestellung-Hinweis: lokal fertig, gehen mit diesem Push auf Vercel.
-- Sammel-APIs wieder live: gallery-data HTTP 200. Commit 1dee52e1. Stand 31.12.26 09:52.
+- Session-Ende 01.01.27: Lehren festgehalten. Live belegt: GET antonio-stand 200, POST 503. Handy-Hochbringen nicht als behoben gespeichert. BUG-049 aus Gelöste-Bugs genommen, weil live nicht behoben.
+- Antonio GET-Fallback Commit 26194ab9 auf origin/main. Mac nach Cmd+R grün. Handy nicht gleicher Stand.
+- Speisekarten-PDF 01.01.27: `public/ristorante-antonio/speisekarte.pdf`. Kundeseite bleibt zu. Google nicht geändert.
+- Vertrag 01.01.27: KGM Immobilien GmbH. Smart Panel zeigt Vertrag und Projekthandbuch.
+- Antonio SEO 01.01.27: solange zu noindex. Kundeseite bleibt zu.
+- gallery-data live HTTP 200 (Commit e662f4e2). Blob weiter 403, Fallback liefert vorhandene gallery-data.json.

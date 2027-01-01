@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { RISTORANTE_ANTONIO_KUNDE, antonioGastPfad, antonioTagIso } from '../config/ristoranteAntonio'
+import { ANTONIO_TEXT_ABHOLEN, RISTORANTE_ANTONIO_KUNDE, antonioGastPfad, antonioTagIso } from '../config/ristoranteAntonio'
 import AntonioAlltagZurueck, { useAntonioVonAlltag } from '../components/AntonioAlltagZurueck'
 import AntonioAngeboteListe from '../components/AntonioAngeboteListe'
 import AntonioBestellKarte from '../components/AntonioBestellKarte'
@@ -34,7 +34,7 @@ import { antonioGastStandAufDiesemGeraet, antonioStammgastGruss } from '../utils
 export default function RistoranteAntonioAbholenPage() {
   const { inhalt } = useAntonioInhalt()
   const vonAlltag = useAntonioVonAlltag()
-  useAntonioGastTitel('Zum Mitnehmen')
+  useAntonioGastTitel(ANTONIO_TEXT_ABHOLEN)
   const [jetzt, setJetzt] = useState(() => new Date())
   const karte = useMemo(() => antonioAbholKarte(inhalt.karte), [inhalt.karte])
   const startTag = useMemo(() => antonioNaechsterAbholtag(inhalt, jetzt), [inhalt, jetzt])
@@ -206,7 +206,7 @@ export default function RistoranteAntonioAbholenPage() {
       <AntonioAlltagZurueck />
       <div className="antonio-ab-kopf">
         <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, vonAlltag)}>← Zurück zum Lokal</Link>
-        <h1>Zum Mitnehmen</h1>
+        <h1>{ANTONIO_TEXT_ABHOLEN}</h1>
         {stammgastGruss ? <p>{stammgastGruss}</p> : null}
         <p>Bitte Gerichte und Abholzeit wählen. Telefonisch erreichen Sie uns unter {inhalt.phoneDisplay}.</p>
       </div>

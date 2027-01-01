@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ANTONIO_FOTO_HINWEIS,
   ANTONIO_FOTO_SLOTS,
+  ANTONIO_TEXT_ABHOLEN,
+  ANTONIO_TEXT_VORBESTELLEN,
   antonioFotoHatBild,
   RISTORANTE_ANTONIO_ABHOLEN,
   RISTORANTE_ANTONIO_GALERIE,
@@ -20,6 +22,7 @@ import AntonioCopyrightFuss from '../components/AntonioCopyrightFuss'
 import AntonioGastLeiste from '../components/AntonioGastLeiste'
 import AntonioKarteOrt from '../components/AntonioKarteOrt'
 import AntonioBestellKarte from '../components/AntonioBestellKarte'
+import AntonioAufBildschirm from '../components/AntonioAufBildschirm'
 import AntonioKundenseiteTeilen from '../components/AntonioKundenseiteTeilen'
 import AntonioWhatsAppKnopf from '../components/AntonioWhatsAppKnopf'
 import { useAntonioGastTitel } from '../hooks/useAntonioGastTitel'
@@ -508,11 +511,12 @@ export default function RistoranteAntonioPage() {
           <div className="antonio-actions">
             <a className="antonio-call" href={`tel:${inhalt.phoneTel}`}>Anrufen</a>
             <a className="antonio-book" href="#tisch">Tisch reservieren</a>
-            <Link className="antonio-book" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>Zum Mitnehmen</Link>
+            <Link className="antonio-book" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>{ANTONIO_TEXT_ABHOLEN}</Link>
           </div>
           <p className="antonio-vor-hinweis">
-            <a href="#vorbestellen">Zum Tisch Speisen vorbestellen möglich!</a>
+            <a href="#vorbestellen">{ANTONIO_TEXT_VORBESTELLEN}</a>
           </p>
+          <AntonioAufBildschirm dunkel />
           <AntonioKundenseiteTeilen dunkel />
         </div>
       </div>

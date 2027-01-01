@@ -1,0 +1,35 @@
+---
+description: Auftrag bleibt dran bis live belegt oder klar blockiert. Hänger selbst melden, nicht warten bis Georg fragt.
+alwaysApply: true
+---
+
+# Stillstand selbst melden (Lehre 01.01.27)
+
+## Was passiert ist
+
+- Fix für `api/gallery-data` HTTP 500 / Blob 403 startete um 10:39.
+- Um 10:40 blieb er stehen, sehr wahrscheinlich an Allow.
+- Danach 5 Stunden keine Arbeit, kein Commit, kein Live-Check, keine Meldung an Georg.
+- Georg musste um 16:14 fragen, ob der Fehler behoben ist. Er war es nicht.
+- Georg: „so können wir nicht arbeiten“ und „was musst du anders machen damit das funktioniert und wir nicht zeit verschwenden“.
+
+## Unveränderliche Regel
+
+1. **Auftrag gestartet = ich bleibe dran** bis live belegt oder klar blockiert.
+2. **Hänger selbst melden:** Wenn ein Auftrag hängt, nach Allow stehen bleibt oder lange keine Meldung kommt: selbst nachsehen, neu starten, Georg kurz sagen. Nicht warten, bis er fragt.
+3. **Nach Fix live prüfen.** Rot bleibt rot, bis HTTP 200 belegt ist.
+4. **Blob 403 / gallery-data 500:** Nicht mit 500 stehen lassen. Vorhandene `gallery-data.json` ausliefern. Nie leer schreiben. Nie K2-Daten löschen.
+5. **Georg muss während der Behebung nicht daneben sitzen.** Ich melde Start, Hänger und Ergebnis.
+
+## Handlungsanweisung
+
+- Start melden, dann durcharbeiten.
+- Hängt es (Allow, Stille, kein Fortschritt): selbst nachsehen, neu starten, Georg kurz sagen.
+- Nach dem Fix live prüfen. Ohne 200 kein „behoben“.
+- Bei gallery-data 500 / Blob 403: vorhandene Datei ausliefern, nie leer schreiben, nie K2-Daten löschen.
+
+## Kurzfassung
+
+**Auftrag gestartet = dranbleiben bis live belegt oder klar blockiert. Hänger selbst nachsehen und Georg kurz sagen. Rot bleibt rot bis 200. gallery-data 500 nicht stehen lassen.**
+
+Verweis: `docs/FEHLERANALYSEPROTOKOLL.md` (Eintrag 01.01.27 Stillstand nach Allow / gallery-data 500). Ergänzt, schwächt nicht: `deploy-rot-ursache-selbst-finden.mdc`, `niemals-kundendaten-loeschen.mdc`, `ursache-erkannt-sofort-fixen.mdc`.

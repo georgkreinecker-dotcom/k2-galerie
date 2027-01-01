@@ -34,9 +34,13 @@ Am Ruhetag steht im Beitrag Heute der Ruhetag. Ein Angebot erscheint nur, wenn e
 
 ## Ansehen
 
-Kundenseite, Bildergalerie, Zum Mitnehmen, Aktionen und Am Tisch öffnen. Oben steht dann Zurück zu Admin, damit Sie zurückkommen. Der Gast sieht diesen Weg nicht.
+Kundenseite, Bildergalerie, Speisen bestellen zum Abholen, Aktionen und Am Tisch öffnen. Oben steht dann Zurück zu Admin, damit Sie zurückkommen. Der Gast sieht diesen Weg nicht.
 
 Rückmeldung ist ein eigener Knopf. Er öffnet die Rückmeldeseite, nicht die Angebote.
+
+## Bei Google gefunden werden
+
+Gäste finden das Lokal bei Google über das kostenlose Unternehmensprofil. Die Schritte stehen im Kapitel Bei Google gefunden werden. Keine Anzeigen. Website erst eintragen, wenn die Kundenseite offen ist.
 
 ## Handbuch drucken
 

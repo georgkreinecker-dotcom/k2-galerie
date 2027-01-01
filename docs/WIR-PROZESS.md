@@ -125,6 +125,8 @@ Das ist keine Theorie. Das sind 65 Jahre gelebte Erfahrung.
 
 **Session-Reflexion (01.01.27, Session-Ende):** Gelernt: GET 200 über die Ersatzdatei ist nicht POST 200; Ankündigung ohne sichtbaren Beweis und Reload, den Georg selbst machen musste, zählen nicht als erledigt; Handy-Hochbringen bleibt offen, bis live POST 200 belegt ist.
 
+**Session-Reflexion (01.01.27):** Antonio: Das öffentliche Speisekarten-PDF kommt aus dem bestehenden Druckweg und dem gemeinsamen Stand. Kundeseite bleibt zu; Google braucht danach den Inhaber-Zugang.
+
 **Session-Reflexion (31.12.26):** Antonio-Alltag: Einrichtungs-QR und Aufs-Handy-Karten gehören nicht mehr auf die Betriebsseite, auch nicht am Mac.
 
 **Session-Reflexion (31.12.26):** Antonio am Handy: zuerst die Statusleiste freihalten, sonst sind die oberen Knöpfe weg.

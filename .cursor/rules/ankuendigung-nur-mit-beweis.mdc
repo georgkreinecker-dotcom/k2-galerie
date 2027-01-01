@@ -1,0 +1,31 @@
+---
+description: Keine Ankündigung ohne sichtbaren Beweis. GET 200 ist nicht POST 200. Reload nur melden, wenn die Seite wirklich neu ist.
+alwaysApply: true
+---
+
+# Ankündigung nur mit Beweis (Lehre 01.01.27)
+
+## Was passiert ist
+
+- Stundenlang Ankündigungen, bei Georg kein sichtbares Ergebnis.
+- Seite wurde nicht neu geladen, bis Georg selbst Cmd+R drückte. Screenshot 19:12: weiter „Antonio-Stand rot“.
+- GET `/api/antonio-stand` nach Fallback HTTP 200. POST blieb HTTP 503. Handy: „Stand hochbringen gerade nicht möglich. Lokal gespeichert.“
+
+## Unveränderliche Regel
+
+1. **Keine Ankündigung ohne danach gelieferten Beweis.** Nicht „ich lade neu“ oder „gleich kommt das Ergebnis“ sagen, wenn es bei Georg noch nicht sichtbar ist.
+2. **Nach Fix live prüfen:** HTTP-Code und kurzer Body. **GET 200 ist nicht POST 200.** Lesen über Ersatzdatei heißt nicht, dass Hochbringen geht.
+3. **Reload nur melden, wenn die Seite wirklich neu ist.** Wenn Safari-Steuerung scheitert: ehrlich sagen. Georg nicht so tun lassen, als sei es passiert.
+4. **Handy-Meldung erst als behoben speichern, wenn POST live 200.** Lokaler Fix, Worker gestartet oder Commit ohne Live-POST = noch offen.
+
+## Handlungsanweisung
+
+- Erst tun, dann mit Beleg melden (Statuscode, Hash, sichtbarer Seitenstand).
+- Bei „Stand hochbringen“ / Speichern: POST live prüfen, nicht nur GET.
+- Stillstand-Regel bleibt: Auftrag dran bis live belegt. Diese Regel ergänzt sie, schwächt sie nicht.
+
+## Kurzfassung
+
+**Ankündigung nur mit Beweis. GET 200 ≠ POST 200. Reload nur wenn die Seite wirklich neu ist. Handy-Hochbringen erst nach live POST 200 als behoben speichern.**
+
+Verweis: `docs/FEHLERANALYSEPROTOKOLL.md` (Eintrag 01.01.27 Antonio 503 / Ankündigung / Handy). Ergänzt, schwächt nicht: `stillstand-selbst-melden.mdc`, `sicherheit-evidenz-beweis.mdc`, `deploy-rot-ursache-selbst-finden.mdc`.

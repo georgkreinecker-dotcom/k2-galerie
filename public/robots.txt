@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /antonio
+Disallow: /projects/ristorante-antonio
 
 # Sitemap für Suchmaschinen (Sichtbarkeit – Internet gefunden werden)
 Sitemap: https://k2-galerie.vercel.app/sitemap.xml

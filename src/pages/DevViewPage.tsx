@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react'
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { PROJECT_ROUTES, PLATFORM_ROUTES, getAllProjectIds, isBareK2GalerieApfHubSearch, HUNDRED_GENERATION_ROUTE, HUNDRED_GENERATION_FLAECHE_ROUTE, HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, K2_YOGA_ROUTE, RISTORANTE_ANTONIO_ROUTE } from '../config/navigation'
-import { antonioGastPfad } from '../config/ristoranteAntonio'
+import { ANTONIO_TEXT_ABHOLEN, antonioGastPfad } from '../config/ristoranteAntonio'
+import {
+  antonioStandDiagnoseOk,
+  antonioStandDiagnoseZeile,
+  apfAntonioDiagnoseUrl,
+  apfK2DiagnoseUrls,
+  istAntonioApfSeite,
+} from '../utils/apfDiagnoseTrennung'
 import { usePersistentBoolean } from '../hooks/usePersistentState'
 import { checkMobileUpdates } from '../utils/supabaseClient'
 import { filterK2ArtworksOnly, downloadAllDeveloperVollbackupsSequentially } from '../utils/autoSave'
@@ -124,6 +131,9 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
   const [devVollbackupBusy, setDevVollbackupBusy] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
   const autoDiagnoseLockRef = React.useRef(false)
+  const apfDiagnoseSeiteRef = React.useRef(
+    String(normalizeApfPageId(pageFromUrl) ?? pageFromUrl ?? defaultPage ?? '')
+  )
   const [deployHealth, setDeployHealth] = useState<{
     state: DeployHealthState
     text: string
@@ -214,16 +224,37 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
       }
     }
 
+    const antonioAnsicht = istAntonioApfSeite(apfDiagnoseSeiteRef.current)
+
     try {
+      if (antonioAnsicht) {
+        const stand = await withTimeout(apfAntonioDiagnoseUrl())
+        const allGood = antonioStandDiagnoseOk(stand.status)
+        const details = [antonioStandDiagnoseZeile(stand.status, stand.statusText)]
+        setDeployHealth((prev) => ({
+          ...prev,
+          state: allGood ? 'ok' : 'error',
+          text: allGood ? 'Antonio-Stand grün' : 'Antonio-Stand rot',
+          details: allGood
+            ? 'Antonio-Stand erreichbar. K2-Galerie-Daten gehören nicht hierher.'
+            : 'Antonio-Stand ist rot. Das ist kein K2-Werke-Fehler.'
+        }))
+        if (source === 'manual') {
+          alert(`${allGood ? '✅' : '⚠️'} Antonio-Diagnose\n\n${details.join('\n')}`)
+        }
+        return
+      }
+
+      const k2 = apfK2DiagnoseUrls()
       const checks = await Promise.allSettled([
-        withTimeout('https://k2-galerie.vercel.app/build-info.json?t=' + Date.now()),
-        withTimeout('https://k2-galerie.vercel.app/api/build-info?t=' + Date.now()),
-        withTimeout('https://k2-galerie.vercel.app/api/gallery-data?t=' + Date.now()),
-        withTimeout('https://k2-galerie.vercel.app/gallery-data.json?t=' + Date.now()),
+        withTimeout(k2.buildInfoJson),
+        withTimeout(k2.apiBuildInfo),
+        withTimeout(k2.galleryData),
+        withTimeout(k2.galleryDataJson),
         // WICHTIG: POST-Test (nicht GET), sonst kommt HTTP 405 "Method Not Allowed" und versteckt den echten Schreib-Fehler.
         // Wir nutzen einen Dry-Run (schreibt NICHTS), damit die Diagnose echte 200/401/500 liefern kann.
         withTimeout(
-          'https://k2-galerie.vercel.app/api/write-gallery-data?t=' + Date.now(),
+          k2.writeGalleryData,
           9000,
           { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun: true }) }
         )
@@ -309,8 +340,23 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
       }
 
       if (serverTs >= BUILD_TIMESTAMP) {
+        if (istAntonioApfSeite(apfDiagnoseSeiteRef.current)) {
+          setDeployHealth({
+            state: 'ok',
+            text: 'Aktuell auf Vercel',
+            details: `Server-Stand ${buildInfo?.label || 'ok'} ist gleich/neu gegenüber lokal.`,
+            serverTimestamp: serverTs
+          })
+          if (!opts?.skipAutoDiagnose && !autoDiagnoseLockRef.current) {
+            autoDiagnoseLockRef.current = true
+            void runOneClickDiagnose('auto').finally(() => {
+              autoDiagnoseLockRef.current = false
+            })
+          }
+          return
+        }
         try {
-          const blobApiOptionsRes = await fetch('https://k2-galerie.vercel.app/api/blob-handle-virtual-tour', { method: 'OPTIONS', cache: 'no-store' })
+          const blobApiOptionsRes = await fetch(apfK2DiagnoseUrls().videoApi, { method: 'OPTIONS', cache: 'no-store' })
           if (!blobApiOptionsRes.ok) {
             setDeployHealth({
               state: 'missing_api',
@@ -373,10 +419,6 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
     await runOneClickDiagnose('manual')
   }
 
-  useEffect(() => {
-    checkDeployAmpel()
-  }, [])
-  
   // Auto-Desktop für localhost
   const isLocalhost = typeof window !== 'undefined' && (
     window.location.hostname === 'localhost' || 
@@ -411,6 +453,7 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
     } catch (_) { /* ignore */ }
     return defaultPage || 'desktop-leer'
   })
+  apfDiagnoseSeiteRef.current = currentPage
   const [mobileZoom, setMobileZoom] = useState(1)
   const [desktopZoom, setDesktopZoom] = useState(1)
 
@@ -419,6 +462,11 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
     if (currentPage && currentPage !== 'desktop-leer' && typeof window !== 'undefined') {
       localStorage.setItem(APF_LAST_PAGE_KEY, currentPage)
     }
+  }, [currentPage])
+
+  useEffect(() => {
+    apfDiagnoseSeiteRef.current = currentPage
+    void checkDeployAmpel()
   }, [currentPage])
 
   // Admin-Chunk (ScreenshotExportAdmin) im Hintergrund vorladen, damit Öffentlichkeitsarbeit/Admin-Panel zuverlässig öffnet
@@ -541,6 +589,8 @@ const DevViewPage = ({ defaultPage }: { defaultPage?: string }) => {
       case 'ristorante-antonio-tischkarte': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=tischkarte`, true)
       case 'ristorante-antonio-social': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=social`, true)
       case 'ristorante-antonio-marketing': return PROJECT_ROUTES['ristorante-antonio'].marketing
+      case 'ristorante-antonio-vertrag': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=vertrag`, true)
+      case 'ristorante-antonio-handbuch': return antonioGastPfad(`${PROJECT_ROUTES['ristorante-antonio'].druck}?art=handbuch`, true)
       case 'mission-control': return PLATFORM_ROUTES.missionControl
       case 'presse':
       case 'oeffentlichkeitsarbeit':
@@ -1145,7 +1195,7 @@ end tell`
     { id: 'ristorante-antonio-admin', name: 'Ristorante Antonio – Alltag', component: RistoranteAntonioAdminPage },
     { id: 'ristorante-antonio-kunde', name: 'Ristorante Antonio – Kundenseite', component: RistoranteAntonioPage },
     { id: 'ristorante-antonio-galerie', name: 'Ristorante Antonio – Bildergalerie', component: RistoranteAntonioGaleriePage },
-    { id: 'ristorante-antonio-abholen', name: 'Ristorante Antonio – Zum Mitnehmen', component: RistoranteAntonioAbholenPage },
+    { id: 'ristorante-antonio-abholen', name: `Ristorante Antonio – ${ANTONIO_TEXT_ABHOLEN}`, component: RistoranteAntonioAbholenPage },
     { id: 'ristorante-antonio-tisch', name: 'Ristorante Antonio – Am Tisch', component: RistoranteAntonioTischPage },
     { id: 'ristorante-antonio-karte', name: 'Ristorante Antonio – Speisekarte Gast', component: RistoranteAntonioSpeisekartePage },
     { id: 'ristorante-antonio-homepage', name: 'Ristorante Antonio – Kundenseite', component: RistoranteAntonioPage },
@@ -1155,6 +1205,8 @@ end tell`
     { id: 'ristorante-antonio-tischkarte', name: 'Ristorante Antonio – Tischkarte', component: RistoranteAntonioDruckPage },
     { id: 'ristorante-antonio-social', name: 'Ristorante Antonio – Social Media', component: RistoranteAntonioDruckPage },
     { id: 'ristorante-antonio-marketing', name: 'Ristorante Marketing', component: RistoranteAntonioMarketingPage },
+    { id: 'ristorante-antonio-vertrag', name: 'Ristorante Antonio – Vertrag Benützung und Inhaberschaft', component: RistoranteAntonioDruckPage },
+    { id: 'ristorante-antonio-handbuch', name: 'Ristorante Antonio – Projekthandbuch', component: RistoranteAntonioDruckPage },
     { id: 'presse', name: 'Events, Medien & Öffentlichkeit (K2)', component: ScreenshotExportAdmin },
     { id: 'handbuch', name: 'Handbuch', component: K2TeamHandbuchPage },
     { id: 'handbuch-galerie', name: 'Handbuch K2 Galerie', component: K2GalerieHandbuchPage },
@@ -1793,6 +1845,8 @@ end tell`
             Demo bearbeiten
           </Link>
         )}
+        {!istAntonioApfSeite(currentPage) && (
+        <>
         <button
           onClick={() => {
             publishMobile()
@@ -1869,6 +1923,8 @@ end tell`
         >
           {devVollbackupBusy ? '⏳ Vollbackups…' : '💾 Alle Vollbackups (4×)'}
         </button>
+        </>
+        )}
         <div
           style={{
             display: 'flex',
@@ -1921,7 +1977,7 @@ end tell`
               whiteSpace: 'nowrap',
               opacity: diagnoseRunning ? 0.7 : 1
             }}
-            title="Stand mit Vercel vergleichen und alle kritischen Endpunkte prüfen"
+            title={istAntonioApfSeite(currentPage) ? 'Antonio-Stand prüfen' : 'Stand mit Vercel vergleichen und alle kritischen Endpunkte prüfen'}
           >
             {diagnoseRunning ? '⏳ …' : 'Jetzt prüfen'}
           </button>

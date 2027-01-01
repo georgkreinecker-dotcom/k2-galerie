@@ -34,4 +34,12 @@ Gerichte suchen, ändern und speichern. Aktionen, Spezialangebote und Empfehlung
 
 Jede Drucksorte mit Foto und Text pflegen, drucken, Social-Media-Beiträge holen.
 
+8. [Bei Google gefunden werden](08-GOOGLE.md)
+
+Kostenloses Unternehmensprofil. Name, Adresse, Telefon, Zeiten, echte Fotos. Website erst wenn die Kundenseite offen ist.
+
+9. [Vertrag zur Benützung](09-VERTRAG.md)
+
+KGM Immobilien GmbH bleibt Inhaberin. Duli und Toni dürfen benützen. Gebühr 2 % auf Bestellung und 10 Cent pro Platz.
+
 Button Drucken / PDF: das ganze Handbuch als PDF oder auf Papier. Die Musterseiten kommen mit.

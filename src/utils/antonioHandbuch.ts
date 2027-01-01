@@ -5,6 +5,9 @@
 
 export const ANTONIO_HANDBUCH_ORDNER = '/ristorante-antonio-handbuch'
 
+/** Eine Quelle für Handbuch-Kapitel und Smart-Panel-Druck. */
+export const ANTONIO_VERTRAG_DATEI = '09-VERTRAG.md'
+
 export const ANTONIO_HANDBUCH_KAPITEL: { datei: string; titel: string }[] = [
   { datei: '00-INDEX.md', titel: 'Inhalt' },
   { datei: '01-EINSTIEG.md', titel: 'Einstieg' },
@@ -14,6 +17,8 @@ export const ANTONIO_HANDBUCH_KAPITEL: { datei: string; titel: string }[] = [
   { datei: '04-LOKAL.md', titel: 'Lokal' },
   { datei: '05-KARTE.md', titel: 'Speisekarte' },
   { datei: '06-ZEIGEN.md', titel: 'Drucksorten' },
+  { datei: '08-GOOGLE.md', titel: 'Bei Google gefunden werden' },
+  { datei: '09-VERTRAG.md', titel: 'Vertrag zur Benützung' },
 ]
 
 export type AntonioHandbuchKapitel = {
@@ -30,6 +35,15 @@ export async function loadAntonioHandbuch(): Promise<AntonioHandbuchKapitel[]> {
     kapitel.push({ ...eintrag, text })
   }
   return kapitel
+}
+
+/** Dieselbe Datei wie im Handbuch. Kein zweiter Vertragstext. */
+export async function loadAntonioHandbuchKapitel(datei: string): Promise<AntonioHandbuchKapitel | null> {
+  const eintrag = ANTONIO_HANDBUCH_KAPITEL.find((k) => k.datei === datei)
+  if (!eintrag) return null
+  const antwort = await fetch(`${ANTONIO_HANDBUCH_ORDNER}/${eintrag.datei}`)
+  const text = antwort.ok ? await antwort.text() : ''
+  return { ...eintrag, text }
 }
 
 function escapeHtml(wert: string): string {

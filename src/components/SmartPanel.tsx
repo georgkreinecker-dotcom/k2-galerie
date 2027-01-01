@@ -8,7 +8,7 @@ const HANDBUCH_DOC_QUERY = 'doc' as const
 const HANDBUCH_DOC_KOMPASS = '24-TEXTE-BRIEFE-KOMPASS.md'
 const HANDBUCH_DOC_ZENTRALE_THEMEN = '16-ZENTRALE-THEMEN-FUER-NUTZER.md'
 const HANDBUCH_DOC_NOTFALL = '23-NOTFALL-CHECKLISTE.md'
-import { PROJECT_ROUTES, PLATFORM_ROUTES, MOK2_ROUTE, ENTDECKEN_ROUTE, HUNDRED_GENERATION_ROUTE, HUNDRED_GENERATION_FLAECHE_ROUTE, HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, K2_YOGA_ROUTE, K2_APF_HANDY_QR_URL, RISTORANTE_ANTONIO_ROUTE, RISTORANTE_ANTONIO_KUNDE, RISTORANTE_ANTONIO_MARKETING } from '../config/navigation'
+import { PROJECT_ROUTES, PLATFORM_ROUTES, MOK2_ROUTE, ENTDECKEN_ROUTE, HUNDRED_GENERATION_ROUTE, HUNDRED_GENERATION_FLAECHE_ROUTE, HUNDRED_GENERATION_ENTWURFSMAPPE_ROUTE, K2_YOGA_ROUTE, K2_APF_HANDY_QR_URL, RISTORANTE_ANTONIO_ROUTE, RISTORANTE_ANTONIO_KUNDE, RISTORANTE_ANTONIO_MARKETING, RISTORANTE_ANTONIO_DRUCK } from '../config/navigation'
 import { YOGA_AKADEMIE_LIZENZ } from '../config/licencePricing'
 import { K2_FAMILIE_APP_SHORT_PATH } from '../utils/k2FamiliePwaBranding'
 import { prepareFreshOek2VisitorSession } from '../utils/oek2FreshStart'
@@ -118,6 +118,8 @@ const DEFAULT_ITEMS: PanelItem[] = [
   { id: 'ristorante-antonio', label: '🍝 Alltag', page: 'ristorante-antonio', url: RISTORANTE_ANTONIO_ROUTE, color: 'linear-gradient(135deg, rgba(196,92,38,0.28), rgba(120,53,15,0.14))', border: 'rgba(232,168,120,0.55)' },
   { id: 'ristorante-antonio-kunde', label: '🏠 Kundenseite', page: 'ristorante-antonio-kunde', url: `${RISTORANTE_ANTONIO_KUNDE}?von=admin`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
   { id: 'ristorante-antonio-marketing', label: '📋 Ristorante Marketing', page: 'ristorante-antonio-marketing', url: RISTORANTE_ANTONIO_MARKETING, color: 'linear-gradient(135deg, rgba(196,92,38,0.26), rgba(120,53,15,0.14))', border: 'rgba(232,168,120,0.5)' },
+  { id: 'ristorante-antonio-vertrag', label: '📄 Vertrag Benützung und Inhaberschaft', page: 'ristorante-antonio-vertrag', url: `${RISTORANTE_ANTONIO_DRUCK}?art=vertrag&von=admin`, color: 'linear-gradient(135deg, rgba(196,92,38,0.24), rgba(120,53,15,0.13))', border: 'rgba(232,168,120,0.5)' },
+  { id: 'ristorante-antonio-handbuch', label: '📘 Projekthandbuch', page: 'ristorante-antonio-handbuch', url: `${RISTORANTE_ANTONIO_DRUCK}?art=handbuch&von=admin`, color: 'linear-gradient(135deg, rgba(196,92,38,0.22), rgba(120,53,15,0.12))', border: 'rgba(232,168,120,0.45)' },
   { id: 'presse', label: '📰 Events, Medien & Öffentlichkeit (K2)', page: 'presse', url: '/admin?tab=eventplan&eventplan=öffentlichkeitsarbeit', color: 'linear-gradient(135deg, rgba(59,130,246,0.15), rgba(37,99,235,0.08))', border: 'rgba(59,130,246,0.35)' },
   { id: 'notizen', label: '📝 Notizen', page: 'notizen', url: PROJECT_ROUTES['k2-galerie'].notizen, color: 'linear-gradient(135deg, rgba(196,181,253,0.15), rgba(139,92,246,0.08))', border: 'rgba(196,181,253,0.35)' },
   { id: 'handbuch', label: '🧠 Handbuch', page: 'handbuch', url: '/k2team-handbuch', color: 'rgba(95,251,241,0.08)', border: 'rgba(95,251,241,0.2)' },
@@ -149,7 +151,7 @@ function loadOrder(): string[] {
       return mergePanelOrderWithDefaults(base)
     }
   } catch { /* ignore */ }
-  return ['k2', 'oek2', 'k2-familie', 'vk2', 'mok2', 'k2-agentur', 'kampagne', 'k2-welt-strategie', 'k2-markt', 'k2-yoga', 'k2-yoga-willkommen', 'k2-yoga-admin', 'k2-yoga-akademie', 'k2-yoga-kurs', 'k2-yoga-mappe', 'k2-yoga-gespraechsmappe', 'k2-yoga-detailplan', '100-generation', '100-generation-entwurfsmappe', '100-generation-flaeche', 'ristorante-antonio', 'ristorante-antonio-marketing', 'presse', 'notizen', 'handbuch']
+  return ['k2', 'oek2', 'k2-familie', 'vk2', 'mok2', 'k2-agentur', 'kampagne', 'k2-welt-strategie', 'k2-markt', 'k2-yoga', 'k2-yoga-willkommen', 'k2-yoga-admin', 'k2-yoga-akademie', 'k2-yoga-kurs', 'k2-yoga-mappe', 'k2-yoga-gespraechsmappe', 'k2-yoga-detailplan', '100-generation', '100-generation-entwurfsmappe', '100-generation-flaeche', 'ristorante-antonio', 'ristorante-antonio-marketing', 'ristorante-antonio-vertrag', 'ristorante-antonio-handbuch', 'presse', 'notizen', 'handbuch']
 }
 
 function saveOrder(order: string[]) {
@@ -185,7 +187,7 @@ const MAPPEN: SmartPanelMappe[] = [
   { id: 'vk2-mappe', label: 'VK2 Vereinsplattform', icon: '🏛️', itemIds: ['vk2'], parent: 'k2-ordner' },
   { id: 'mok2-mappe', label: 'mök2 – Vertrieb & Promotion', icon: '📋', itemIds: ['mok2'], parent: 'k2-ordner' },
   { id: '100-generation', label: '100 Generationen', icon: '🏺', itemIds: ['100-generation', '100-generation-entwurfsmappe', '100-generation-flaeche'] },
-  { id: 'ristorante-antonio', label: 'Ristorante Antonio', icon: '🍝', itemIds: ['ristorante-antonio', 'ristorante-antonio-kunde', 'ristorante-antonio-marketing'] },
+  { id: 'ristorante-antonio', label: 'Ristorante Antonio', icon: '🍝', itemIds: ['ristorante-antonio', 'ristorante-antonio-kunde', 'ristorante-antonio-marketing', 'ristorante-antonio-vertrag', 'ristorante-antonio-handbuch'] },
   { id: 'notizen', label: 'Notizen', icon: '📝', itemIds: ['notizen'] },
   { id: 'vermaechtnis', label: 'Vermächtnis', icon: '🏛️', itemIds: ['handbuch'] },
 ]
@@ -305,6 +307,8 @@ export default function SmartPanel({ currentPage, onNavigate }: SmartPanelProps)
   }, [])
   const activePage = useMemo(() => {
     if (browserPath.startsWith('/projects/ristorante-antonio/marketing')) return 'ristorante-antonio-marketing'
+    if (browserPath.startsWith('/projects/ristorante-antonio/druck') && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') === 'vertrag') return 'ristorante-antonio-vertrag'
+    if (browserPath.startsWith('/projects/ristorante-antonio/druck') && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') === 'handbuch') return 'ristorante-antonio-handbuch'
     if (browserPath.startsWith('/projects/ristorante-antonio')) return 'ristorante-antonio'
     if (browserPath.startsWith('/projects/vk2')) return 'vk2'
     if (browserPath.startsWith('/projects/k2-familie')) return 'k2-familie'
@@ -1271,7 +1275,7 @@ export default function SmartPanel({ currentPage, onNavigate }: SmartPanelProps)
                 {mappe.id === 'ristorante-antonio' && (
                   <>
                     <p style={{ margin: '0 0 0.4rem 0', fontSize: '0.72rem', color: 'rgba(255,255,255,0.55)', lineHeight: 1.45 }}>
-                      Alltag ist der Einstieg. Kundenseite ist für Gäste. Ristorante Marketing ist der Marktcheck.
+                      Alltag ist der Einstieg. Kundenseite ist für Gäste. Ristorante Marketing ist der Marktcheck. Vertrag und Projekthandbuch liegen hier zum Lesen und Drucken.
                     </p>
                     {items.map(item => (
                       <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>

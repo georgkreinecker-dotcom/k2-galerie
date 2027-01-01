@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import {
   ANTONIO_FOTO_HINWEIS,
+  ANTONIO_TEXT_ABHOLEN,
+  ANTONIO_TEXT_VORBESTELLEN,
   RISTORANTE_ANTONIO_ABHOLEN,
   RISTORANTE_ANTONIO_GALERIE,
   RISTORANTE_ANTONIO_KUNDE,
@@ -54,8 +56,8 @@ export default function RistoranteAntonioTischPage() {
           <div className="antonio-tisch-links">
             <Link to={antonioGastPfad(RISTORANTE_ANTONIO_KUNDE, vonAlltag)}>Speisekarte und Lokal</Link>
             <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#tisch`, vonAlltag)}>Tisch reservieren</Link>
-            <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#vorbestellen`, vonAlltag)}>Zum Tisch Speisen vorbestellen möglich!</Link>
-            <Link className="hell" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>Zum Mitnehmen</Link>
+            <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#vorbestellen`, vonAlltag)}>{ANTONIO_TEXT_VORBESTELLEN}</Link>
+            <Link className="hell" to={antonioGastPfad(RISTORANTE_ANTONIO_ABHOLEN, vonAlltag)}>{ANTONIO_TEXT_ABHOLEN}</Link>
             <Link className="hell" to={antonioGastPfad(RISTORANTE_ANTONIO_GALERIE, vonAlltag)}>Bildergalerie</Link>
             <Link className="hell" to={antonioGastPfad(`${RISTORANTE_ANTONIO_KUNDE}#angebote`, vonAlltag)}>Aktionen und Empfehlungen</Link>
             <Link className="hell" to={antonioGastPfad(RISTORANTE_ANTONIO_RUECKMELDUNG, vonAlltag)}>Rückmeldung</Link>

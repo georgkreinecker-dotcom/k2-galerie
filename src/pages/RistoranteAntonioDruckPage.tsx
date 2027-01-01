@@ -50,7 +50,7 @@ import {
   antonioLizenzRechnungNr,
   antonioLizenzPlatzSatzText,
 } from '../utils/antonioLizenz'
-import { antonioHandbuchHtml, loadAntonioHandbuch, type AntonioHandbuchKapitel } from '../utils/antonioHandbuch'
+import { ANTONIO_VERTRAG_DATEI, antonioHandbuchHtml, loadAntonioHandbuch, loadAntonioHandbuchKapitel, type AntonioHandbuchKapitel } from '../utils/antonioHandbuch'
 import { antonioKundenQrBild } from '../utils/antonioQr'
 import AntonioKundenQr from '../components/AntonioKundenQr'
 
@@ -62,6 +62,7 @@ export default function RistoranteAntonioDruckPage() {
   const sondertage = antonioSondertageSichtbar(inhalt.urlaube)
   const [qr, setQr] = useState('')
   const [handbuch, setHandbuch] = useState<AntonioHandbuchKapitel[]>([])
+  const [vertrag, setVertrag] = useState<AntonioHandbuchKapitel | null>(null)
   const [socialStand, setSocialStand] = useState('')
   const socialBeitraege = antonioSocialBeitraege(inhalt)
   useAntonioGastTitel('Druck')
@@ -91,6 +92,17 @@ export default function RistoranteAntonioDruckPage() {
     }
   }, [art])
 
+  useEffect(() => {
+    if (art !== 'vertrag') return
+    let cancelled = false
+    void loadAntonioHandbuchKapitel(ANTONIO_VERTRAG_DATEI).then((kapitel) => {
+      if (!cancelled) setVertrag(kapitel)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [art])
+
   const titel =
     art === 'flyer'
       ? 'Flyer'
@@ -114,9 +126,11 @@ export default function RistoranteAntonioDruckPage() {
                         ? 'Bedienerhandbuch'
                         : art === 'lizenz'
                           ? 'Rechnung'
-                          : 'Einladungskarte'
+                          : art === 'vertrag'
+                            ? 'Vertrag Benützung und Inhaberschaft'
+                            : 'Einladungskarte'
   const von = params.get('von')
-  const zurueck = art === 'handbuch' || antonioDruckIstListe(art) || von === 'admin'
+  const zurueck = art === 'handbuch' || art === 'vertrag' || antonioDruckIstListe(art) || von === 'admin'
     ? { to: RISTORANTE_ANTONIO_ADMIN, text: 'Zurück zu Admin' }
     : von === 'gast'
       ? { to: RISTORANTE_ANTONIO_SPEISEKARTE, text: '← Speisekarte' }
@@ -236,7 +250,9 @@ export default function RistoranteAntonioDruckPage() {
           <p className="antonio-druck-hinweis">Text kopieren, Bild speichern, dann bei Facebook oder Instagram einfügen. Auf dem Bild sitzt der Kunden-QR.</p>
         ) : (
           <>
-            {von === 'admin' || antonioDruckIstListe(art) || art === 'handbuch' ? (
+            {art === 'vertrag' ? (
+              <p className="antonio-druck-pflege">Derselbe Text wie im Handbuch. Eine Quelle.</p>
+            ) : von === 'admin' || antonioDruckIstListe(art) || art === 'handbuch' ? (
               <p className="antonio-druck-pflege">Diese Drucksorte nimmt den aktuellen Stand aus Drucksorten, Lokal und Karte.</p>
             ) : null}
             <p className="antonio-druck-hinweis">Im Druckfenster bitte Als PDF wählen oder drucken.</p>
@@ -444,6 +460,32 @@ export default function RistoranteAntonioDruckPage() {
             </>
           ) : null}
         </>
+      )}
+
+      {art === 'vertrag' && von !== 'admin' && (
+        <div className="antonio-blatt">
+          <div className="innen">
+            <h1>Vertrag Benützung und Inhaberschaft</h1>
+            <p>Dieser Vertrag ist nur im Alltag.</p>
+          </div>
+        </div>
+      )}
+
+      {art === 'vertrag' && von === 'admin' && (
+        <div className="antonio-blatt antonio-handbuch">
+          <div className="innen">
+            {vertrag ? (
+              <div
+                className="antonio-handbuch-kapitel"
+                dangerouslySetInnerHTML={{
+                  __html: antonioHandbuchHtml(vertrag.text.replace(/^\[SEITENUMBRUCH\]\s*/m, '')),
+                }}
+              />
+            ) : (
+              <p>Vertrag wird geladen.</p>
+            )}
+          </div>
+        </div>
       )}
 
       {art === 'lizenz' && von !== 'admin' && (

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ANTONIO, ANTONIO_ANGEBOTE_START, ANTONIO_BILDER, ANTONIO_FOTO_FOKUS, ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, ANTONIO_HANDY_SEITE, ANTONIO_KARTE, ANTONIO_MARKETING, ANTONIO_OEFFENTLICHE_BASIS, antonioAngeboteSichtbar, antonioDruckArt, antonioDruckPfad, antonioFotoHatBild, antonioGastPfad, antonioGastQrDarfZeigen, antonioGeorgAdminQrUrl, antonioGeorgMitnehmenAdminQrUrl, antonioGeorgMitnehmenZeigenQrUrl, antonioGeorgZeigenQrUrl, antonioGerichtZeile, antonioHandyQrBasis, antonioHeute, antonioIstAlteOeffnungszeiten, antonioKundenseiteDarfZeigen, antonioLizenzDruckPfad, antonioNutztAdminManifest, antonioOeffentlicheAppBereit, antonioPaechterQrUrl, antonioStandBrauchtSchutz, antonioVonAlltag, isAntonioAdminPwaPath, isAntonioPwaPath } from '../config/ristoranteAntonio'
+import { ANTONIO, ANTONIO_ANGEBOTE_START, ANTONIO_BILDER, ANTONIO_FOTO_FOKUS, ANTONIO_FOTO_HINWEIS, ANTONIO_FOTO_SLOTS, ANTONIO_HANDY_SEITE, ANTONIO_KARTE, ANTONIO_MARKETING, ANTONIO_OEFFENTLICHE_BASIS, ANTONIO_SPEISEKARTE_PDF, ANTONIO_TEXT_ABHOLEN, ANTONIO_TEXT_VORBESTELLEN, antonioAngeboteSichtbar, antonioDruckArt, antonioDruckPfad, antonioFotoHatBild, antonioGastPfad, antonioGastQrDarfZeigen, antonioGeorgAdminQrUrl, antonioGeorgMitnehmenAdminQrUrl, antonioGeorgMitnehmenZeigenQrUrl, antonioGeorgZeigenQrUrl, antonioGerichtZeile, antonioHandyQrBasis, antonioHeute, antonioIstAlteOeffnungszeiten, antonioKundenseiteDarfZeigen, antonioLizenzDruckPfad, antonioNutztAdminManifest, antonioOeffentlicheAppBereit, antonioPaechterQrUrl, antonioStandBrauchtSchutz, antonioVonAlltag, isAntonioAdminPwaPath, isAntonioPwaPath } from '../config/ristoranteAntonio'
 import {
   antonioStandDarfErstesSchreiben,
   antonioStandPaketOhneKonto,
@@ -7,6 +7,16 @@ import {
 } from '../../api/_lib/antonioStandShared.js'
 import { ANTONIO_KUNDEN_QR_TEXT } from '../utils/antonioQr'
 import { antonioKundenseiteTeilUrl } from '../utils/antonioTeilen'
+import {
+  ANTONIO_BILDSCHIRM_ANDROID,
+  ANTONIO_BILDSCHIRM_IPHONE,
+  ANTONIO_BILDSCHIRM_IPHONE_SAFARI,
+  ANTONIO_BILDSCHIRM_KNOPF,
+  antonioBildschirmArt,
+  antonioBildschirmHinweis,
+  antonioBildschirmSchonDa,
+  antonioIstIPhoneOhneSafari,
+} from '../utils/antonioBildschirm'
 import { PROJECT_ROUTES } from '../config/navigation'
 import { ANTONIO_INHALT_KEY, antonioHandyZiele, antonioPaechterVonHandy, applyAntonioInhaltLokal, loadAntonioInhalt, saveAntonioInhalt, antonioStandardInhalt, ANTONIO_PAECHTER } from '../utils/antonioInhalt'
 import { antonioFotoPosition, deleteAntonioFoto, loadAntonioFotoBibliothek, saveAntonioFoto, saveAntonioFotoFokus } from '../utils/antonioFotos'
@@ -61,7 +71,7 @@ import {
   antonioWiederKnopf,
   antonioWiederSatz,
 } from '../utils/antonioGastStand'
-import { ANTONIO_HANDBUCH_KAPITEL, antonioHandbuchHtml } from '../utils/antonioHandbuch'
+import { ANTONIO_HANDBUCH_KAPITEL, ANTONIO_VERTRAG_DATEI, antonioHandbuchHtml } from '../utils/antonioHandbuch'
 import {
   ANTONIO_FEEDBACK_KEY,
   antonioFeedbackAnalyse,
@@ -212,12 +222,17 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(kunde).toContain('Tisch reservieren')
     expect(kunde).not.toContain('Tisch anfragen')
     expect(kunde).toContain('Tisch reservieren')
-    expect(kunde).toContain('Zum Tisch Speisen vorbestellen möglich!')
+    expect(ANTONIO_TEXT_VORBESTELLEN).toBe('Bei Tischreservierung kannst du auch Speisen und Getränke vorbestellen')
+    expect(ANTONIO_TEXT_ABHOLEN).toBe('Speisen bestellen zum Abholen')
+    expect(kunde).toContain('ANTONIO_TEXT_VORBESTELLEN')
+    expect(kunde).toContain('ANTONIO_TEXT_ABHOLEN')
+    expect(kunde).not.toContain('Zum Tisch Speisen vorbestellen möglich!')
+    expect(kunde).not.toContain('Zum Mitnehmen')
     expect(kunde).toContain('href="#vorbestellen"')
     expect(kunde).toContain('Mit Vorbestellung')
     expect(kunde).toContain('Nur Tisch')
     expect(kunde.indexOf('id="vorbestellen"')).toBeLessThan(kunde.indexOf('name="name"'))
-    expect(kunde.indexOf('className="antonio-actions"')).toBeLessThan(kunde.indexOf('Zum Tisch Speisen vorbestellen möglich!'))
+    expect(kunde.indexOf('className="antonio-actions"')).toBeLessThan(kunde.indexOf('{ANTONIO_TEXT_VORBESTELLEN}'))
     expect(kunde).toContain("navigate(`${location.pathname}${location.search}#tisch`, { replace: true })")
     expect(kunde).toContain('AntonioWhatsAppKnopf')
     expect(kunde).toContain('Per WhatsApp an')
@@ -232,11 +247,35 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(kunde).toContain('AntonioAlltagZurueck')
     expect(kunde).toContain('antonioGastPfad')
     expect(kunde).toContain('AntonioKundenseiteTeilen')
-    expect(kunde.indexOf('className="antonio-hero"')).toBeLessThan(kunde.indexOf('<AntonioKundenseiteTeilen dunkel'))
+    expect(kunde).toContain('AntonioAufBildschirm')
+    expect(kunde.indexOf('className="antonio-hero"')).toBeLessThan(kunde.indexOf('<AntonioAufBildschirm dunkel'))
+    expect(kunde.indexOf('<AntonioAufBildschirm dunkel')).toBeLessThan(kunde.indexOf('<AntonioKundenseiteTeilen dunkel'))
     expect(kunde).toContain('<AntonioKundenseiteTeilen dunkel')
     const teilen = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'AntonioKundenseiteTeilen.tsx'), 'utf8')
     expect(teilen).toContain('Wir würden uns freuen, wenn Sie unsere App mit Ihren Freunden teilen.')
     expect(teilen).not.toContain('Link teilen oder kopieren. Danach lässt sich die Kundenseite aufs Handy legen.')
+    const bildschirm = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'AntonioAufBildschirm.tsx'), 'utf8')
+    expect(bildschirm).toContain('ANTONIO_BILDSCHIRM_KNOPF')
+    expect(bildschirm).toContain('beforeinstallprompt')
+    expect(bildschirm).toContain('appinstalled')
+    expect(bildschirm).toContain('if (schonDa) return null')
+    expect(bildschirm).not.toContain('PWA')
+    expect(bildschirm).not.toContain('Auf den Bildschirm legen')
+    expect(ANTONIO_BILDSCHIRM_KNOPF).toBe('App auf Bildschirm legen')
+    expect(ANTONIO_BILDSCHIRM_IPHONE).toContain('Zum Home-Bildschirm')
+    expect(ANTONIO_BILDSCHIRM_ANDROID).toContain('Menü')
+    expect(antonioBildschirmArt({ navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' } })).toBe('iphone')
+    expect(antonioBildschirmArt({ navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14)' } })).toBe('android')
+    expect(antonioBildschirmArt({ navigator: { userAgent: 'Mozilla/5.0', standalone: true } })).toBe('schon-da')
+    expect(antonioBildschirmSchonDa({ navigator: { standalone: true } })).toBe(true)
+    expect(antonioBildschirmSchonDa({ matchMedia: (q) => ({ matches: q.includes('standalone') }) })).toBe(true)
+    expect(antonioBildschirmSchonDa({ navigator: { userAgent: 'Mozilla/5.0' }, matchMedia: () => ({ matches: false }) })).toBe(false)
+    expect(antonioIstIPhoneOhneSafari({ navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) WhatsApp' } })).toBe(true)
+    expect(antonioBildschirmHinweis('iphone')).toBe(ANTONIO_BILDSCHIRM_IPHONE)
+    expect(antonioBildschirmHinweis('iphone', true)).toBe(ANTONIO_BILDSCHIRM_IPHONE_SAFARI)
+    expect(antonioBildschirmHinweis('android')).toBe(ANTONIO_BILDSCHIRM_ANDROID)
+    const alltagBildschirm = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioAdminPage.tsx'), 'utf8')
+    expect(alltagBildschirm).not.toContain('AntonioAufBildschirm')
     const karte = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioSpeisekartePage.tsx'), 'utf8')
     expect(karte).toContain('AntonioSpeisekarteListe')
     expect(karte).toContain('AntonioGastLeiste')
@@ -288,12 +327,16 @@ describe('Ristorante Antonio Entwurf', () => {
       'social',
     ])
     expect(ANTONIO_MARKETING.find((i) => i.id === 'galerie')?.titel).toBe('Bildergalerie')
+    expect(ANTONIO_MARKETING.find((i) => i.id === 'abholen')?.titel).toBe(ANTONIO_TEXT_ABHOLEN)
     expect(ANTONIO_MARKETING[0].titel).toBe('Kundenseite')
     expect(antonioDruckArt('flyer')).toBe('flyer')
     expect(antonioDruckArt('unbekannt')).toBe('einladung')
     expect(antonioDruckArt('protokoll')).toBe('protokoll')
     expect(antonioDruckArt('handbuch')).toBe('handbuch')
     expect(antonioDruckArt('lizenz')).toBe('lizenz')
+    expect(antonioDruckArt('vertrag')).toBe('vertrag')
+    expect(antonioDruckPfad('vertrag', 'admin')).toContain('art=vertrag')
+    expect(antonioDruckPfad('vertrag', 'admin')).toContain('von=admin')
     expect(antonioLizenzDruckPfad('2026-12')).toContain('art=lizenz')
     expect(antonioLizenzDruckPfad('2026-12')).toContain('monat=2026-12')
     expect(antonioLizenzDruckPfad('2026-12')).toContain('von=admin')
@@ -342,6 +385,21 @@ describe('Ristorante Antonio Entwurf', () => {
     const panel = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'SmartPanel.tsx'), 'utf8')
     expect(panel).toContain('Ristorante Marketing')
     expect(panel).toContain('ristorante-antonio-marketing')
+    expect(panel).toContain('Vertrag Benützung und Inhaberschaft')
+    expect(panel).toContain('ristorante-antonio-vertrag')
+    expect(panel).toContain('art=vertrag&von=admin')
+    expect(panel).toContain('Projekthandbuch')
+    expect(panel).toContain('ristorante-antonio-handbuch')
+    expect(panel).toContain('art=handbuch&von=admin')
+    const druckSeite = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioDruckPage.tsx'), 'utf8')
+    expect(druckSeite).toContain('ANTONIO_VERTRAG_DATEI')
+    expect(druckSeite).toContain("art === 'vertrag'")
+    expect(druckSeite).toContain("art === 'handbuch'")
+    const apf = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'DevViewPage.tsx'), 'utf8')
+    expect(apf).toContain('ristorante-antonio-vertrag')
+    expect(apf).toContain('art=vertrag')
+    expect(apf).toContain('ristorante-antonio-handbuch')
+    expect(apf).toContain('art=handbuch')
     expect(isAntonioPwaPath('/antonio')).toBe(true)
     expect(isAntonioPwaPath('/projects/ristorante-antonio/kunde')).toBe(true)
     expect(isAntonioPwaPath('/galerie')).toBe(false)
@@ -353,6 +411,9 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(antonioNutztAdminManifest('/antonio', '')).toBe(false)
     expect(antonioNutztAdminManifest('/projects/ristorante-antonio/admin', '')).toBe(true)
     expect(ANTONIO_HANDY_SEITE).toBe('/ristorante-antonio/handy.html')
+    expect(ANTONIO_SPEISEKARTE_PDF).toBe('/ristorante-antonio/speisekarte.pdf')
+    expect(ANTONIO_KARTE.flatMap((b) => b.gerichte).find((g) => g.nr === '110')?.preis).toBe('11,50 €')
+    expect(ANTONIO_KARTE.flatMap((b) => b.gerichte).find((g) => g.name === 'Kir Royal')?.preis).toBe('7,50 €')
     expect(antonioKundenseiteTeilUrl('http://192.168.0.31:5177')).toBe('http://192.168.0.31:5177/antonio')
     const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'manifest-ristorante-antonio.json'), 'utf8')) as {
       id?: string
@@ -379,6 +440,9 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(adminManifest.short_name).toBe('Antonio')
     expect(adminManifest.id).not.toBe(manifest.id)
     expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio', 'handy.html'))).toBe(true)
+    const speisekartePdf = path.join(process.cwd(), 'public', 'ristorante-antonio', 'speisekarte.pdf')
+    expect(fs.existsSync(speisekartePdf)).toBe(true)
+    expect(fs.readFileSync(speisekartePdf).subarray(0, 5).toString('utf8')).toBe('%PDF-')
     expect(fs.existsSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioMarketingPage.tsx'))).toBe(true)
   })
 
@@ -1075,9 +1139,15 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(abholen).toContain('form="antonio-abholen-form"')
     expect(abholen).toContain('Bestellung absenden')
     expect(abholen).not.toContain('Zur Abholung')
+    expect(abholen).toContain('ANTONIO_TEXT_ABHOLEN')
+    expect(abholen).not.toContain('Zum Mitnehmen')
     const tisch = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioTischPage.tsx'), 'utf8')
     expect(tisch).toContain('RISTORANTE_ANTONIO_RUECKMELDUNG')
     expect(tisch).toContain('Rückmeldung')
+    expect(tisch).toContain('ANTONIO_TEXT_VORBESTELLEN')
+    expect(tisch).toContain('ANTONIO_TEXT_ABHOLEN')
+    expect(tisch).not.toContain('Zum Tisch Speisen vorbestellen möglich!')
+    expect(tisch).not.toContain('Zum Mitnehmen')
     expect(tisch).not.toContain('antonioFormularWert')
     expect(tisch).not.toContain('Kontakt und Rückmeldung')
     const rueck = fs.readFileSync(path.join(process.cwd(), 'src', 'pages', 'RistoranteAntonioRueckmeldungPage.tsx'), 'utf8')
@@ -1358,6 +1428,40 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(karteKapitel).toContain('Musterseite Speisekarte und Angebote')
     const zeigenKapitel = fs.readFileSync(path.join(process.cwd(), 'public', 'ristorante-antonio-handbuch', '06-ZEIGEN.md'), 'utf8')
     expect(zeigenKapitel).toContain('Muster der Drucksorten')
+    expect(zeigenKapitel).toContain('Bei Google gefunden werden')
+    expect(index).toContain('8. [Bei Google gefunden werden](08-GOOGLE.md)')
+    const googleKapitel = fs.readFileSync(path.join(process.cwd(), 'public', 'ristorante-antonio-handbuch', '08-GOOGLE.md'), 'utf8')
+    expect(googleKapitel).toContain('Ristorante Antonio')
+    expect(googleKapitel).toContain('Schlossergasse 1a')
+    expect(googleKapitel).toContain('07272 20656')
+    expect(googleKapitel).toContain('Mittwoch Ruhetag')
+    expect(googleKapitel).toContain('nur echte Aufnahmen')
+    expect(googleKapitel).toContain('keinen Website-Link')
+    expect(googleKapitel).toContain('/antonio')
+    expect(googleKapitel).not.toContain('https://')
+    expect(googleKapitel).not.toContain('APf')
+    expect(index).toContain('9. [Vertrag zur Benützung](09-VERTRAG.md)')
+    const vertragKapitel = fs.readFileSync(path.join(process.cwd(), 'public', 'ristorante-antonio-handbuch', '09-VERTRAG.md'), 'utf8')
+    expect(vertragKapitel).toContain('KGM Immobilien GmbH')
+    expect(vertragKapitel).toContain('Georg Kreinecker')
+    expect(vertragKapitel).toContain('Lizenzrechte für die KGM')
+    expect(vertragKapitel).toContain('Schlossergasse 1a')
+    expect(vertragKapitel).toContain('4070 Eferding')
+    expect(vertragKapitel).toContain('Duli, Pächter')
+    expect(vertragKapitel).toContain('Toni, Pächter')
+    expect(vertragKapitel).toContain('07272 20656')
+    expect(vertragKapitel).toContain('2 %')
+    expect(vertragKapitel).toContain('10 Cent')
+    expect(vertragKapitel).toContain('bestätigten Tisch ohne Bestellung')
+    expect(vertragKapitel).toContain('Kundenseite bleibt zu')
+    expect(vertragKapitel).toContain('Google-Unternehmensprofil')
+    expect(vertragKapitel).toContain('Wechselt der Pächter')
+    expect(vertragKapitel).toContain('keine Inhaber der Lizenz')
+    expect(vertragKapitel).not.toContain('Inhaber ist Georg')
+    expect(vertragKapitel).not.toContain('https://')
+    expect(vertragKapitel).not.toContain('k2-')
+    expect(ANTONIO_HANDBUCH_KAPITEL.some((k) => k.datei === '09-VERTRAG.md')).toBe(true)
+    expect(ANTONIO_VERTRAG_DATEI).toBe('09-VERTRAG.md')
     for (const kapitel of ANTONIO_HANDBUCH_KAPITEL) {
       expect(fs.existsSync(path.join(process.cwd(), 'public', 'ristorante-antonio-handbuch', kapitel.datei))).toBe(true)
     }
@@ -1550,6 +1654,10 @@ describe('Ristorante Antonio Entwurf', () => {
     expect(getBlock).toContain('pruefen=1')
     expect(api).toContain('pruefen=1')
     expect(api).toContain('antonioStandPaketOhneKonto')
+    expect(api).toContain('leseAntonioStandMitFallback')
+    expect(api).toContain('X-Antonio-Stand-Quelle')
+    const standClient = fs.readFileSync(path.join(process.cwd(), 'src', 'utils', 'antonioStand.ts'), 'utf8')
+    expect(standClient).toContain("server.quelle !== 'blob'")
     const ohneKonto = antonioStandPaketOhneKonto({
       version: 1,
       updatedAt: '2026-12-31T00:00:00.000Z',
