@@ -112,14 +112,16 @@ export async function wendeAntonioStandPaketAn(roh: unknown): Promise<boolean> {
   return true
 }
 
-async function holeServerStand(): Promise<AntonioStandPaket | null> {
+async function holeServerStand(): Promise<{ paket: AntonioStandPaket; quelle: string } | null> {
   if (typeof fetch === 'undefined') return null
   const antwort = await fetch(ANTONIO_STAND_API, { cache: 'no-store', headers: antonioStandFetchKopf() })
   if (antwort.status === 404) return null
   if (antwort.status === 401) throw new Error('Alltag-Schlüssel fehlt')
   if (!antwort.ok) throw new Error('Stand laden fehlgeschlagen')
   const roh = await antwort.json()
-  return antonioStandPaketBrauchbar(roh) ? roh : null
+  if (!antonioStandPaketBrauchbar(roh)) return null
+  const quelle = String(antwort.headers.get('X-Antonio-Stand-Quelle') || 'blob').trim() || 'blob'
+  return { paket: roh, quelle }
 }
 
 export async function zieheAntonioStand(optionen?: { serverGewinnt?: boolean }): Promise<AntonioStandErgebnis> {
@@ -129,12 +131,15 @@ export async function zieheAntonioStand(optionen?: { serverGewinnt?: boolean }):
     if (!server) {
       return { ok: true, gezogen: false, gesendet: false, hinweis: '' }
     }
-    const serverZeit = server.updatedAt || ''
+    const serverZeit = server.paket.updatedAt || ''
     const lokalZeit = lokaleZeit()
+    if (server.quelle !== 'blob' && lokalZeit) {
+      return { ok: true, gezogen: false, gesendet: false, hinweis: '' }
+    }
     if (!optionen?.serverGewinnt && lokalZeit && serverZeit && serverZeit <= lokalZeit) {
       return { ok: true, gezogen: false, gesendet: false, hinweis: '' }
     }
-    const ok = await wendeAntonioStandPaketAn(server)
+    const ok = await wendeAntonioStandPaketAn(server.paket)
     return {
       ok,
       gezogen: ok,
@@ -155,7 +160,7 @@ export async function sendeAntonioStand(): Promise<AntonioStandErgebnis> {
     let serverFotos: AntonioStandPaket['fotos'] | undefined
     try {
       const server = await holeServerStand()
-      serverFotos = server?.fotos
+      serverFotos = server?.paket.fotos
     } catch {
       serverFotos = undefined
     }

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  antonioStandDatenBrauchbar,
+  antonioStandFallbackDateipfade,
   galleryDatenHabenWerke,
   galleryFallbackDateipfade,
   kassaFallbackDateipfade,
@@ -43,9 +45,17 @@ describe('Blob 403: gallery-data Fallback ohne leeres Schreiben', () => {
     expect(kassa).toContain('leseKassaDatenMitFallback')
     expect(kassa).not.toContain('status(500)')
     expect(kassa).toContain('Lokaler Kassa-Stand bleibt')
+    expect(antonio).toContain('leseAntonioStandMitFallback')
     expect(antonio).toContain('istBlobZugriffFehler')
     expect(antonio).toContain('Vorhandener Stand bleibt')
-    expect(antonio).toContain('status(503)')
+    expect(antonio).toContain('status(200)')
     expect(antonio).not.toContain("status(500).json({ error: 'Laden fehlgeschlagen'")
+    const fallback = readFileSync(join(process.cwd(), 'public/ristorante-antonio/stand-fallback.json'))
+    expect(antonioStandDatenBrauchbar(fallback)).toBe(true)
+    expect(antonioStandFallbackDateipfade()).toContain('public/ristorante-antonio/stand-fallback.json')
+    expect(antonioStandFallbackDateipfade().some((p) => p.includes('gallery-data'))).toBe(false)
+    const stand = JSON.parse(fallback.toString('utf8')) as { inhalt?: { lizenzIban?: string; karte?: unknown[] } }
+    expect((stand.inhalt?.karte ?? []).length).toBeGreaterThan(0)
+    expect(String(stand.inhalt?.lizenzIban || '').trim()).toBe('')
   })
 })

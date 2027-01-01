@@ -2,9 +2,16 @@
  * Ristorante Antonio – gemeinsamer Admin-Stand lesen und schreiben.
  * GET: aktuellen Stand. POST: nach bewusstem Speichern.
  * Vercel Blob, eigener Pfad. Niemals gallery-data.json.
+ * Blob 403: vorhandene Fallback-Datei ausliefern, niemals leer schreiben.
  */
-import { get, put, list } from '@vercel/blob'
-import { istBlobZugriffFehler, leseErsteVorhandeneDatei, jsonAusBuffer } from './_lib/blobLesenMitFallback.js'
+import { list, put } from '@vercel/blob'
+import {
+  antonioStandDatenBrauchbar,
+  istBlobZugriffFehler,
+  jsonAusBuffer,
+  leseAntonioStandMitFallback,
+  leseBlobAlsBuffer,
+} from './_lib/blobLesenMitFallback.js'
 import {
   ANTONIO_STAND_BLOB,
   ANTONIO_STAND_MAX_BYTES,
@@ -16,7 +23,7 @@ import {
   antonioStandSchutzOk,
 } from './_lib/antonioStandShared.js'
 
-async function leseBlobJson() {
+async function leseStandMitQuelle(req) {
   try {
     const listed = await list({ prefix: ANTONIO_STAND_BLOB, limit: 20 })
     const blob = (listed?.blobs || []).find((eintrag) => eintrag.pathname === ANTONIO_STAND_BLOB)
@@ -26,37 +33,29 @@ async function leseBlobJson() {
       const antwort = await fetch(`${blob.url}${trenner}v=${stand}`, { cache: 'no-store' })
       if (antwort.ok) {
         const text = await antwort.text()
-        if (text) return JSON.parse(text)
+        if (text) {
+          const roh = JSON.parse(text)
+          if (antonioStandDatenBrauchbar(Buffer.from(JSON.stringify(roh)))) {
+            return { roh, quelle: 'blob' }
+          }
+        }
       }
     }
   } catch {
-    /* Fallback: get, falls list gerade nicht geht. */
+    /* Fallback: get, Datei, Host. */
   }
-  try {
-    const result = await get(ANTONIO_STAND_BLOB, { access: 'public', useCache: false })
-    if (!result || result.statusCode !== 200 || !result.stream) return lokaleAntonioStandDatei()
-    const chunks = []
-    for await (const chunk of result.stream) chunks.push(chunk)
-    const text = Buffer.concat(chunks).toString('utf8')
-    if (!text) return lokaleAntonioStandDatei()
-    return JSON.parse(text)
-  } catch (err) {
-    const lokal = lokaleAntonioStandDatei()
-    if (lokal) return lokal
-    throw err
-  }
-}
-
-function lokaleAntonioStandDatei() {
-  const buffer = leseErsteVorhandeneDatei(['data/ristorante-antonio/stand.json'])
-  const roh = jsonAusBuffer(buffer)
-  return roh && typeof roh === 'object' ? roh : null
+  const gelesen = await leseAntonioStandMitFallback({ req, blobPfad: ANTONIO_STAND_BLOB })
+  if (!gelesen?.buffer) return null
+  const roh = jsonAusBuffer(gelesen.buffer)
+  if (!roh) return null
+  return { roh, quelle: gelesen.quelle || 'blob' }
 }
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Antonio-Schluessel, X-Antonio-Hochbringen')
+  res.setHeader('Access-Control-Expose-Headers', 'X-Antonio-Stand-Quelle')
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0')
   if (req.method === 'OPTIONS') return res.status(200).end()
 
@@ -66,21 +65,18 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Alltag-Schlüssel fehlt oder stimmt nicht.' })
     }
     try {
-      const stand = await leseBlobJson()
-      const paket = antonioStandPaketNorm(stand)
+      const gelesen = await leseStandMitQuelle(req)
+      const paket = antonioStandPaketNorm(gelesen?.roh)
       if (!paket) return res.status(404).json({ error: 'Noch kein gemeinsamer Stand' })
+      if (gelesen.quelle && gelesen.quelle !== 'blob') {
+        res.setHeader('X-Antonio-Stand-Quelle', gelesen.quelle)
+      }
       const darfKonto = antonioStandSchutzOk(req.headers)
       return res.status(200).json(darfKonto ? paket : antonioStandPaketOhneKonto(paket))
     } catch (err) {
       const msg = (err?.message || String(err)).trim()
       if (/not found|404|No blob/i.test(msg)) {
         return res.status(404).json({ error: 'Noch kein gemeinsamer Stand' })
-      }
-      if (istBlobZugriffFehler(err) || /403|Forbidden/i.test(msg)) {
-        return res.status(503).json({
-          error: 'Stand gerade nicht lesbar',
-          hint: 'Lokaler Stand bleibt. Vorhandener Stand wird nicht überschrieben.',
-        })
       }
       return res.status(503).json({
         error: 'Stand gerade nicht lesbar',
@@ -118,7 +114,8 @@ export default async function handler(req, res) {
   try {
     let bisher = null
     try {
-      bisher = antonioStandPaketNorm(await leseBlobJson())
+      const blob = await leseBlobAlsBuffer(ANTONIO_STAND_BLOB)
+      bisher = antonioStandPaketNorm(jsonAusBuffer(blob))
     } catch (err) {
       if (istBlobZugriffFehler(err) || /403|Forbidden/i.test(String(err?.message || err))) {
         return res.status(503).json({

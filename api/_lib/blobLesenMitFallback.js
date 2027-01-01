@@ -73,6 +73,27 @@ export function kassaFallbackDateipfade(tenantId) {
   return []
 }
 
+/** Antonio-Stand: eigene Datei, niemals gallery-data oder K2. */
+export function antonioStandFallbackDateipfade() {
+  return [
+    'data/ristorante-antonio/stand.json',
+    'public/ristorante-antonio/stand-fallback.json',
+    'dist/ristorante-antonio/stand-fallback.json',
+    'ristorante-antonio/stand-fallback.json',
+  ]
+}
+
+export function antonioStandDatenBrauchbar(buffer) {
+  const daten = jsonAusBuffer(buffer)
+  if (!daten || typeof daten !== 'object') return false
+  const inhalt = daten.inhalt
+  return Boolean(
+    inhalt && typeof inhalt === 'object'
+    && typeof inhalt.name === 'string' && inhalt.name.trim()
+    && Array.isArray(inhalt.karte) && inhalt.karte.length > 0
+  )
+}
+
 function hostAusReq(req) {
   const forwarded = req?.headers?.['x-forwarded-host']
   const host = typeof forwarded === 'string' && forwarded.trim()
@@ -144,6 +165,29 @@ export async function leseKassaDatenMitFallback({ req, tenantId, blobPfad }) {
   const datei = leseErsteVorhandeneDatei(kassaFallbackDateipfade(tenantId))
   if (datei && kassaDatenSindJsonObjekt(datei)) {
     return { buffer: datei, quelle: 'datei' }
+  }
+
+  return null
+}
+
+export async function leseAntonioStandMitFallback({ req, blobPfad }) {
+  try {
+    const blob = await leseBlobAlsBuffer(blobPfad)
+    if (blob && antonioStandDatenBrauchbar(blob)) {
+      return { buffer: blob, quelle: 'blob' }
+    }
+  } catch (err) {
+    console.error('antonio blob lesen:', blobFehlerText(err).substring(0, 200))
+  }
+
+  const datei = leseErsteVorhandeneDatei(antonioStandFallbackDateipfade())
+  if (datei && antonioStandDatenBrauchbar(datei)) {
+    return { buffer: datei, quelle: 'datei' }
+  }
+
+  const statisch = await leseStatischesJsonVomHost(req, '/ristorante-antonio/stand-fallback.json')
+  if (statisch && antonioStandDatenBrauchbar(statisch)) {
+    return { buffer: statisch, quelle: 'statisch' }
   }
 
   return null
